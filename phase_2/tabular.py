@@ -2,7 +2,7 @@ from values import Policy, Rates, Row, Table, Target
 
 
 def update(current: float, target: Target, rates: Rates) -> float:
-    """The caller supplies the best next value, or zero after delivery."""
+    """Use the best next value, or zero after delivery."""
     error = target.reward + rates.gamma * target.future - current
     return current + rates.alpha * error
 
