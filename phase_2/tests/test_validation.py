@@ -50,7 +50,7 @@ class Layout(TestCase):
 
     def test_goal_outside_board(self) -> None:
         data = parse(CONFIG)
-        board = data.transport._replace(goal=data.transport.size**2)
+        board = data.transport._replace(goal=data.transport.size ** 2)
         with self.assertRaisesRegex(ConfigurationError, "board goal"):
             validate(data._replace(transport=board))
 
@@ -75,3 +75,13 @@ class Layout(TestCase):
     def test_invalid_geometry(self) -> None:
         with self.assertRaises(ConfigurationError):
             check_lake(LAKE._replace(size=4))
+
+    def test_invalid_rate(self) -> None:
+        data = parse(CONFIG)
+        with self.assertRaises(ConfigurationError):
+            validate(data._replace(rovers=data.rovers._replace(flip=0.0)))
+
+    def test_configured_limits(self) -> None:
+        board = validate(parse(CONFIG)).transport
+        self.assertEqual(board.test_limit, 10)
+        self.assertLess(board.episodes, 20_000)

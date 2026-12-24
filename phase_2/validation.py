@@ -27,7 +27,7 @@ def check_learning(settings: Settings) -> None:
 
 def check_board(board: Transport) -> None:
     require(board.size >= MIN_BOARD_SIZE, "board size")
-    require(board.goal in range(board.size**2), "board goal")
+    require(board.goal in range(board.size ** 2), "board goal")
     require(0 < board.decay, "decay")
     require(board.test_limit == LIMIT, "steps")
 

@@ -4,8 +4,9 @@ import json
 import sys
 from pathlib import Path
 from collections.abc import Iterator
-from tests.limits import Function, Cell, Result, FUNCTIONS
+from tests.limits import Code, Function, Result, FUNCTIONS, RECEIVERS
 from settings import ROOT
+from tests.sources import sources
 from tests.limits import LIMIT, WIDTH, LINES, NEGATIVE, PARAMETERS, TEXT_WIDTH
 
 
@@ -22,18 +23,17 @@ def parameters(args: ast.arguments) -> tuple[ast.arg, ...]:
 def is_typed(node: Function, args: tuple[ast.arg, ...]) -> bool:
     if isinstance(node, ast.Lambda):
         return False
-    required = (arg for arg in args if arg.arg not in ("self", "cls"))
-    has_types = all(arg.annotation for arg in required)
+    has_types = all(arg.annotation or arg.arg in RECEIVERS for arg in args)
     return all((node.returns, has_types))
 
 
 def inspect(name: str, node: Function) -> Result:
     lines = end_line(node) - node.lineno + 1
     args = parameters(node.args)
-    is_short = lines <= LINES
-    has_limit = len(args) <= PARAMETERS
-    is_valid = all((is_short, has_limit, is_typed(node, args)))
-    return name, node.lineno, lines, len(args), "" if is_valid else "def"
+    is_valid = all((lines <= LINES, len(args) <= PARAMETERS,
+                    is_typed(node, args)))
+    code = Code.OK if is_valid else Code.FUNCTION
+    return Result(name, node.lineno, lines, len(args), code)
 
 
 def is_simple(node: ast.If) -> bool:
@@ -49,49 +49,48 @@ def nodes(name: str, node: ast.AST) -> Iterator[Result]:
     if isinstance(node, FUNCTIONS):
         yield inspect(name, node)
     if isinstance(node, ast.If):
-        yield name, node.lineno, 0, 0, "" if is_simple(node) else "guard"
+        yield guard(name, node)
     if isinstance(node, ast.ClassDef):
         yield from sizes(name, node)
 
 
+def guard(name: str, node: ast.If) -> Result:
+    code = Code.OK if is_simple(node) else Code.GUARD
+    return Result(name, node.lineno, 0, 0, code)
+
+
 def sizes(name: str, node: ast.ClassDef) -> Iterator[Result]:
     if end_line(node) - node.lineno >= LIMIT:
-        yield name, node.lineno, 0, 0, "class"
+        yield Result(name, node.lineno, 0, 0, Code.CLASS)
 
 
 def scan(name: str, text: str) -> Iterator[Result]:
     for index, line in enumerate(text.splitlines(), 1):
         width = TEXT_WIDTH if line.lstrip().startswith(("#", '"""')) else WIDTH
         if len(line) > width:
-            yield name, index, 0, 0, "width"
+            yield Result(name, index, 0, 0, Code.WIDTH)
     for node in ast.walk(ast.parse(text, filename=name)):
         yield from nodes(name, node)
 
 
-def notebook(path: Path) -> Iterator[Result]:
-    cells: list[Cell] = json.loads(path.read_bytes())["cells"]
-    for index, cell in enumerate(cells, 1):
-        if cell["cell_type"] == "code":
-            yield from scan(f"{path.name}:{index}", "".join(cell["source"]))
-
-
-def source(path: Path) -> Iterator[Result]:
-    text = path.read_text(encoding="utf8")
-    if len(text.splitlines()) > LIMIT:
-        yield path.name, 1, 0, 0, "file"
-    yield from scan(path.name, text)
-
-
 def audit(path: Path) -> Iterator[Result]:
-    return notebook(path) if path.suffix == ".ipynb" else source(path)
+    for name, text in sources(path):
+        is_long = len(text.splitlines()) > LIMIT
+        is_oversized = all((name == path.name, is_long))
+        if is_oversized:
+            yield Result(name, 1, 0, 0, Code.FILE)
+        yield from scan(name, text)
 
 
 if __name__ == "__main__":
     paths = map(Path, sys.argv[1:]) if sys.argv[1:] else ROOT.rglob("*.py")
     rows = tuple(item for path in paths for item in audit(path))
-    errors = tuple(row for row in rows if row[-1])
-    print(json.dumps(dict(definitions=sum(row[2] > 0 for row in rows),
-                          max_lines=max((row[2] for row in rows), default=0),
-                          max_parameters=max((r[3] for r in rows), default=0),
-                          violations=errors)))
+    errors = tuple(row for row in rows if row.code)
+    definitions = tuple(row for row in rows if row.lines)
+    print(json.dumps(dict(
+        definitions=len(definitions),
+        max_lines=max((row.lines for row in definitions), default=0),
+        max_parameters=max((row.parameters for row in definitions), default=0),
+        violations=errors,
+    )))
     sys.exit(int(bool(errors)))

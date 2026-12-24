@@ -38,7 +38,7 @@ try {
 }
 ```
 
-The two runners exercise the same tests. Coverage must reach 80%. The source checker flags function length, parameter count, missing annotations and selected style violations. Use typed functions for callbacks because Python lambdas cannot declare parameter or return types. Review behavior and naming manually too.
+The two runners exercise the same tests. Coverage must reach 80%. It includes the style checker and source readers. Test cases and command-line entry points are excluded. The source checker flags function length, parameter count, missing annotations and selected style violations. Use typed functions for callbacks because Python lambdas cannot declare parameter or return types. Review behavior and naming manually too.
 
 ## Settings and behavior
 

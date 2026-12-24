@@ -1,10 +1,12 @@
 import json
+from logging import ERROR
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest import TestCase
 
-from configuration import CONFIG, is_type, parse, section, validate
-from settings import ConfigurationError, Json, Settings, Transport
+from configuration import CONFIG, is_type, parse, section
+from settings import BOARD_KEY, LAKE_KEY
+from settings import ConfigurationError, Json, Rovers, Settings, Transport
 
 
 class InvalidInput(TestCase):
@@ -24,26 +26,34 @@ class InvalidInput(TestCase):
         for key in Settings._fields:
             self.assert_rejected(json.dumps(data | {key: []}), key)
 
+    def assert_logged(self, text: str, reason: str) -> None:
+        with self.assertLogs("json_input", level=ERROR):
+            self.assert_rejected(text, reason)
+
+    def test_oversized_reward(self) -> None:
+        data: dict[str, dict[str, Json]] = json.loads(CONFIG.read_bytes())
+        board = data[BOARD_KEY] | {"move": 10 ** 400}
+        self.assert_rejected(json.dumps(data | {BOARD_KEY: board}), "move")
+
     def test_malformed_json(self) -> None:
-        with self.assertLogs("json_input", level="ERROR"):
-            self.assert_rejected('{"transport":', "Invalid JSON")
+        self.assert_logged('{"transport":', "Invalid JSON")
 
     def test_excessive_nesting_is_logged_and_rejected(self) -> None:
         text = "[" * 50_000 + "]" * 50_000
-        with self.assertLogs("json_input", level="ERROR"):
-            self.assert_rejected(text, "Invalid JSON")
+        self.assert_logged(text, "Invalid JSON")
+
+    def test_nonfinite_json_number(self) -> None:
+        self.assert_logged('{"transport": NaN}', "nan")
 
     def test_duplicate_keys(self) -> None:
-        with self.assertLogs("json_input", level="ERROR"):
-            self.assert_rejected('{"size": 5, "size": 3}', "Duplicate")
+        self.assert_logged('{"size": 5, "size": 3}', "Duplicate")
 
     def test_exponent_overflow(self) -> None:
-        with self.assertLogs("json_input", level="ERROR"):
-            self.assert_rejected('{"size": 1e999}', "Nonfinite")
+        self.assert_logged('{"size": 1e999}', "Nonfinite")
 
     def test_missing_file(self) -> None:
         with TemporaryDirectory() as folder:
-            with self.assertLogs("json_input", level="ERROR"):
+            with self.assertLogs("json_input", level=ERROR):
                 with self.assertRaises(ConfigurationError):
                     parse(Path(folder) / CONFIG.name)
 
@@ -56,11 +66,6 @@ class Validation(TestCase):
             path.write_text(json.dumps(data, sort_keys=True), encoding="utf8")
             self.assertEqual(parse(path), parse(CONFIG))
 
-    def test_configured_limits(self) -> None:
-        board = validate(parse(CONFIG)).transport
-        self.assertEqual(board.test_limit, 10)
-        self.assertLess(board.episodes, 20_000)
-
     def test_boolean_is_not_a_number(self) -> None:
         self.assertFalse(is_type(True, int))
         self.assertFalse(is_type(False, float))
@@ -70,14 +75,6 @@ class Validation(TestCase):
         self.assertFalse(is_type((10,), tuple[int, int]))
         self.assertFalse(is_type((10, 2.5), tuple[int, int]))
         self.assertFalse(is_type(10, tuple[int, int]))
-
-    def test_nonfinite_json_number(self) -> None:
-        with TemporaryDirectory() as folder:
-            path = Path(folder) / CONFIG.name
-            path.write_text('{"transport": NaN}', encoding="utf8")
-            with self.assertLogs("json_input", level="ERROR"):
-                with self.assertRaisesRegex(ConfigurationError, "nan"):
-                    parse(path)
 
     def test_fixed_tuple_matches_each_declared_position(self) -> None:
         self.assertTrue(is_type((1, 2.5, 3), tuple[int, float, int]))
@@ -93,7 +90,9 @@ class Validation(TestCase):
         with self.assertRaises(ConfigurationError):
             section(Transport, {})
 
-    def test_invalid_rate(self) -> None:
-        data = parse(CONFIG)
-        with self.assertRaises(ConfigurationError):
-            validate(data._replace(rovers=data.rovers._replace(flip=0.0)))
+    def test_invalid_numeric_fields(self) -> None:
+        data: dict[str, Json] = json.loads(CONFIG.read_bytes())[LAKE_KEY]
+        invalid: list[Json] = [None, "10", True, [1], {"value": 1}]
+        for bad in invalid:
+            with self.assertRaisesRegex(ConfigurationError, "pads"):
+                section(Rovers, data | {"pads": [10, bad]})

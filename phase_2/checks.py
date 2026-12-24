@@ -2,11 +2,11 @@
 
 import unittest
 
-from settings import ROOT
+from settings import TEST_DIRECTORY
 
 
 def suite() -> int:
-    tests = unittest.TestLoader().discover(str(ROOT / "tests"))
+    tests = unittest.TestLoader().discover(str(TEST_DIRECTORY))
     result = unittest.TextTestRunner().run(tests)
     is_valid = all((result.testsRun, result.wasSuccessful()))
     if is_valid:

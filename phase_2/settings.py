@@ -75,12 +75,13 @@ class ConfigurationError(ValueError):
 
 
 ROOT = Path(__file__).resolve().parent
+TEST_DIRECTORY = ROOT / "tests"
 CONFIG = ROOT / "config.json"
 Model = TypeVar("Model", Transport, Rovers, Evaluation, Experiment)
 type Number = int | float
 type Field = Number | tuple[Number, ...]
-type Section = dict[str, Field]
 type Json = Number | str | None | list[Json] | dict[str, Json]
+type RawSection = dict[str, Json]
 type Pairs = list[tuple[str, Json]]
 
 BOARD_KEY, LAKE_KEY, TEST_KEY, STUDY_KEY = Settings._fields
