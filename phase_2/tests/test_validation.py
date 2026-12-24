@@ -6,6 +6,30 @@ from validation import check_lake, validate
 
 
 class Layout(TestCase):
+    def test_zero_rover_learning_rate(self) -> None:
+        data = parse(CONFIG)
+        lake = data.rovers._replace(alpha=0.0)
+        with self.assertRaisesRegex(ConfigurationError, "rover alpha"):
+            validate(data._replace(rovers=lake))
+
+    def test_disabled_learning_rejected(self) -> None:
+        data = parse(CONFIG)
+        board = data.transport._replace(alpha=0.0)
+        with self.assertRaisesRegex(ConfigurationError, "alpha"):
+            validate(data._replace(transport=board))
+
+    def test_unit_discount_rejected(self) -> None:
+        data = parse(CONFIG)
+        study = data.experiment._replace(gammas=(1.0,))
+        with self.assertRaisesRegex(ConfigurationError, "gamma"):
+            validate(data._replace(experiment=study))
+
+    def test_transport_discount_limit(self) -> None:
+        data = parse(CONFIG)
+        board = data.transport._replace(gamma=1.0)
+        with self.assertRaisesRegex(ConfigurationError, "gamma"):
+            validate(data._replace(transport=board))
+
     def test_episode_limit_is_exclusive(self) -> None:
         data = parse(CONFIG)
         board = data.transport._replace(episodes=MAX_EPISODES)

@@ -1,9 +1,46 @@
+import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest import TestCase
 
 from configuration import CONFIG, is_type, parse, section, validate
-from settings import ConfigurationError, Transport
+from settings import ConfigurationError, Json, Transport
+
+
+class InvalidInput(TestCase):
+    def assert_rejected(self, text: str, reason: str) -> None:
+        with TemporaryDirectory() as folder:
+            path = Path(folder) / CONFIG.name
+            path.write_text(text, encoding="utf8")
+            with self.assertRaisesRegex(ConfigurationError, reason):
+                parse(path)
+
+    def test_invalid_root(self) -> None:
+        for text in ("null", "42", "true", "[]", '"transport"'):
+            self.assert_rejected(text, "root")
+
+    def test_invalid_sections(self) -> None:
+        data: dict[str, Json] = json.loads(CONFIG.read_bytes())
+        for key in ("transport", "rovers", "evaluation", "experiment"):
+            self.assert_rejected(json.dumps(data | {key: []}), key)
+
+    def test_malformed_json(self) -> None:
+        with self.assertLogs("configuration", level="ERROR"):
+            self.assert_rejected('{"transport":', "Invalid JSON")
+
+    def test_duplicate_keys(self) -> None:
+        with self.assertLogs("configuration", level="ERROR"):
+            self.assert_rejected('{"size": 5, "size": 3}', "Duplicate")
+
+    def test_exponent_overflow(self) -> None:
+        with self.assertLogs("configuration", level="ERROR"):
+            self.assert_rejected('{"size": 1e999}', "Nonfinite")
+
+    def test_missing_file(self) -> None:
+        with TemporaryDirectory() as folder:
+            with self.assertLogs("configuration", level="ERROR"):
+                with self.assertRaises(ConfigurationError):
+                    parse(Path(folder) / CONFIG.name)
 
 
 class Validation(TestCase):
@@ -26,8 +63,9 @@ class Validation(TestCase):
         with TemporaryDirectory() as folder:
             path = Path(folder) / CONFIG.name
             path.write_text('{"transport": NaN}', encoding="utf8")
-            with self.assertRaisesRegex(ConfigurationError, "NaN"):
-                parse(path)
+            with self.assertLogs("configuration", level="ERROR"):
+                with self.assertRaisesRegex(ConfigurationError, "nan"):
+                    parse(path)
 
     def test_invalid_grid(self) -> None:
         data = parse(CONFIG)

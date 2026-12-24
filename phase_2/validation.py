@@ -12,8 +12,17 @@ def require(is_valid: bool, message: str) -> None:
 
 def validate(settings: Settings) -> Settings:
     check_board(settings.transport)
+    check_learning(settings)
     check_limits(settings)
     return settings
+
+
+def check_learning(settings: Settings) -> None:
+    board, lake, _, study = settings
+    require(0 < board.alpha <= 1, "transport alpha")
+    require(0 < lake.alpha <= 1, "rover alpha")
+    require(0 <= board.gamma < 1, "transport gamma")
+    require(all(0 < g < 1 for g in study.gammas), "experiment gamma")
 
 
 def check_board(board: Transport) -> None:
@@ -36,7 +45,7 @@ def check_limits(settings: Settings) -> None:
     board, lake, test, study = settings
     check_lake(lake)
     require(0 < board.episodes < MAX_EPISODES, "episodes")
-    require(all(0 <= rate <= 1 for rate in rates(settings)), "rates")
+    require(all(0 <= p <= 1 for p in probabilities(settings)), "rates")
     require(min(counts(settings)) > 0, "positive counts")
     require(all((test.seeds, study.seeds, study.gammas)), "trials")
 
@@ -50,9 +59,6 @@ def counts(settings: Settings) -> tuple[int, ...]:
     )
 
 
-def rates(settings: Settings) -> tuple[float, ...]:
-    board, lake, test, study = settings
-    return (
-        board.alpha, board.gamma, board.floor, lake.alpha, lake.floor,
-        *test.diagnostics, *study.gammas,
-    )
+def probabilities(settings: Settings) -> tuple[float, ...]:
+    board, lake, test, _ = settings
+    return board.floor, lake.floor, *test.diagnostics

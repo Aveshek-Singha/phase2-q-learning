@@ -6,11 +6,51 @@ How can a courier learn to deliver an item, and how can two groups of rovers lea
 
 ## Current status
 
-This change contains the design and repository settings. A private practice version exists. The public project will integrate reviewed work in stages and record its own results.
+The foundation includes typed settings, input validation, grid movement, action selection, Q-value updates and automated checks. A private practice version informed this work. This branch has no training loop, notebook or measured delivery results.
+
+## Run the foundation checks
+
+Use Python 3.12. From the repository root in PowerShell, create a virtual environment once and install the runtime and test dependencies.
+
+```powershell
+py -3.12 -m venv .venv
+$python = (Resolve-Path .venv/Scripts/python.exe).Path
+& $python -m pip install -r phase_2/requirements.txt -r phase_2/requirements-dev.txt
+& $python -m pip check
+```
+
+Run these checks from the repository root. Each command must succeed.
+
+```powershell
+$python = (Resolve-Path .venv/Scripts/python.exe).Path
+Push-Location phase_2
+try {
+    & $python checks.py
+    if ($LASTEXITCODE) { throw "Unit tests failed" }
+    & $python -m tests.style
+    if ($LASTEXITCODE) { throw "Code checks failed" }
+    & $python -m pytest -q --cov --cov-config=coverage.ini --cov-report=term-missing
+    if ($LASTEXITCODE) { throw "Tests or coverage failed" }
+    & $python -m mypy --strict .
+    if ($LASTEXITCODE) { throw "Type checks failed" }
+} finally {
+    Pop-Location
+}
+```
+
+The two runners exercise the same tests. Coverage must reach 80%. The source checker flags function length, parameter count, missing annotations and selected style violations. Review behavior and naming manually too.
+
+## Settings and behavior
+
+[config.json](phase_2/config.json) contains four required objects. The transport and rover sections define the grid, rewards and learning settings. The evaluation and experiment sections reserve settings for later comparisons. The loader checks all four together. Invalid files and malformed settings raise `ConfigurationError`.
+
+The training configuration requires a positive learning rate up to 1 and a discount below 1. Transport allows a zero discount. Rover training and its experiment grid use positive discounts. The courier test limit is 10 moves and training must stay below 20,000 episodes.
+
+The shared grid keeps an agent in place when a move crosses a boundary. Transport supports eight directions. Rovers have four directions plus wait. The Q update uses the best future score supplied by the caller, which must be zero on delivery. Training can explore or break ties randomly. A frozen policy chooses the first highest-scoring action.
 
 ## Planned milestones
 
-1. Set up configuration, movement rules and tested Q-learning updates.
+1. Foundation complete in this branch — configuration, movement rules and tested Q-learning updates.
 2. Build the transport notebook and evaluate all start and pickup pairs.
 3. Add simultaneous rover movement and training.
 4. Test crossing safety and deliveries independently.

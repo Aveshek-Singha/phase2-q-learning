@@ -80,6 +80,8 @@ Model = TypeVar("Model", Transport, Rovers, Evaluation, Experiment)
 type Number = int | float
 type Field = Number | tuple[Number, ...]
 type Section = dict[str, Field]
+type Json = Number | str | None | list[Json] | dict[str, Json]
+type Pairs = list[tuple[str, Json]]
 
 LAKE_LAYOUT = (5, 12)
 ENDPOINTS = ((10, 2), (14, 22))
