@@ -11,7 +11,7 @@ def replace(row: Row, action: int, value: float) -> Row:
     return row[:action] + (value,) + row[action + 1:]
 
 
-def epsilon(step: int, horizon: float, floor: float) -> float:
+def calculate_epsilon(step: int, horizon: float, floor: float) -> float:
     if step >= horizon:
         return floor
     return 1 - (1 - floor) * step / horizon

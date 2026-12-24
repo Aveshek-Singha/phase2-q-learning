@@ -45,12 +45,12 @@ def check_limits(settings: Settings) -> None:
     board, lake, test, study = settings
     check_lake(lake)
     require(0 < board.episodes < MAX_EPISODES, "episodes")
-    require(all(0 <= rate <= 1 for rate in probabilities(settings)), "rates")
-    require(min(counts(settings)) > 0, "positive counts")
+    require(all(0 <= rate <= 1 for rate in list_rates(settings)), "rates")
+    require(min(list_counts(settings)) > 0, "positive counts")
     require(all((test.seeds, study.seeds, study.gammas)), "trials")
 
 
-def counts(settings: Settings) -> tuple[int, ...]:
+def list_counts(settings: Settings) -> tuple[int, ...]:
     grid, lake, test, study = settings
     return (
         grid.checkpoint, grid.cap_factor, lake.per_type,
@@ -59,6 +59,6 @@ def counts(settings: Settings) -> tuple[int, ...]:
     )
 
 
-def probabilities(settings: Settings) -> tuple[float, ...]:
+def list_rates(settings: Settings) -> tuple[float, ...]:
     board, lake, test, _ = settings
     return board.floor, lake.floor, *test.diagnostics

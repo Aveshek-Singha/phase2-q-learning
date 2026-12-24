@@ -4,7 +4,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest import TestCase
 
-from configuration import CONFIG, is_type, parse, section
+from configuration import CONFIG, is_type, parse, parse_section
 from settings import BOARD_KEY, LAKE_KEY
 from settings import ConfigurationError, Json, Rovers, Settings, Transport
 
@@ -88,11 +88,11 @@ class Validation(TestCase):
 
     def test_missing_settings(self) -> None:
         with self.assertRaises(ConfigurationError):
-            section(Transport, {})
+            parse_section(Transport, {})
 
     def test_invalid_numeric_fields(self) -> None:
         data: dict[str, Json] = json.loads(CONFIG.read_bytes())[LAKE_KEY]
         invalid: list[Json] = [None, "10", True, [1], {"value": 1}]
         for bad in invalid:
             with self.assertRaisesRegex(ConfigurationError, "pads"):
-                section(Rovers, data | {"pads": [10, bad]})
+                parse_section(Rovers, data | {"pads": [10, bad]})

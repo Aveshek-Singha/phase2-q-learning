@@ -19,7 +19,7 @@ Codex ran the standard-library test suite, pytest with coverage, the source audi
 | Area | Assistance and verification |
 | --- | --- |
 | Foundation review | Claude reviewed the foundation before it was merged, reran its checks and found two style issues. |
-| Style fixes | Claude corrected the spacing in the configuration loader, simplified the annotation check and added a test for it. |
+| Style fixes | Claude corrected the spacing in the configuration loader, simplified the annotation check and added a test for it. It later renamed several helper functions to start with a verb. |
 | Environment | Claude adapted the private practice environment and wrote its tests. They cover walls, automatic pickup and delivery, overlapping locations, state numbers and invalid layouts. A finished path now stays unchanged, which the practice version did not guarantee. |
 | Review fixes | Claude reviewed the environment and then made it reject unknown actions, renamed the reward function and replaced single-letter names in the rules and tests. A second review inserted deliberate faults to find weak tests. Claude then added tests for the move limit, seed, logged rewards and tie-breaking, and moved the rewards into the board that each layout carries. |
 | Learning | Claude adapted the private practice training loop and policy test, simplified the training record and wrote new tests. They cover hand-worked Q updates, delivery, the training cap, the stopping rule and all 625 pairs. |

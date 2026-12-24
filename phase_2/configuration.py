@@ -37,7 +37,7 @@ def is_tuple_valid(items: tuple[Number, ...], kind: type[Field]) -> bool:
     return False
 
 
-def number(value: Json, name: str) -> Number:
+def parse_number(value: Json, name: str) -> Number:
     if isinstance(value, bool):
         raise ConfigurationError(name)
     if isinstance(value, (int, float)):
@@ -46,19 +46,21 @@ def number(value: Json, name: str) -> Number:
     raise ConfigurationError(name)
 
 
-def field(value: Json, name: str, kind: type[Field]) -> Field:
+def parse_field(value: Json, name: str, kind: type[Field]) -> Field:
     if isinstance(value, list):
-        result: Field = tuple(number(item, name) for item in value)
+        result: Field = tuple(parse_number(item, name) for item in value)
     else:
-        result = number(value, name)
+        result = parse_number(value, name)
     require(is_type(result, kind), name)
     return result
 
 
-def section(model: type[Model], data: RawSection) -> Model:
+def parse_section(model: type[Model], data: RawSection) -> Model:
     require(set(data) == set(model._fields), model.__name__)
     schema = model.__annotations__
-    values = (field(data[key], key, schema[key]) for key in model._fields)
+    values = (
+        parse_field(data[key], key, schema[key]) for key in model._fields
+    )
     return model._make(values)
 
 
@@ -83,10 +85,10 @@ def unpack(data: RawSection) -> Settings:
 
 def build(data: RawSection) -> Settings:
     return Settings(
-        section(Transport, get_section(data, BOARD_KEY)),
-        section(Rovers, get_section(data, LAKE_KEY)),
-        section(Evaluation, get_section(data, TEST_KEY)),
-        section(Experiment, get_section(data, STUDY_KEY)),
+        parse_section(Transport, get_section(data, BOARD_KEY)),
+        parse_section(Rovers, get_section(data, LAKE_KEY)),
+        parse_section(Evaluation, get_section(data, TEST_KEY)),
+        parse_section(Experiment, get_section(data, STUDY_KEY)),
     )
 
 

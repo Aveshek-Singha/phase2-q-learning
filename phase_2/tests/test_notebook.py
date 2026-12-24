@@ -9,7 +9,7 @@ from unittest.mock import patch
 
 from json_input import decode_file
 from settings import ROOT, Json
-from tests.sources import cell_list, code_text, get_cell, get_cells
+from tests.sources import get_cell, get_cells, join_code, parse_cells
 from tests.style import audit
 
 NOTEBOOK_PATH = ROOT.parent / "01_transport.ipynb"
@@ -25,13 +25,13 @@ def list_code_cells() -> list[dict[str, Json]]:
 
 def read_output(cell: dict[str, Json]) -> str:
     """Join the printed text. A chart has none."""
-    outputs = map(get_cell, cell_list(cell.get("outputs")))
-    return "".join(code_text(output.get("text", "")) for output in outputs)
+    outputs = map(get_cell, parse_cells(cell.get("outputs")))
+    return "".join(join_code(output.get("text", "")) for output in outputs)
 
 
 def run_cell(cell: dict[str, Json], names: dict[str, object]) -> str:
     with redirect_stdout(StringIO()) as output:
-        exec(code_text(cell.get("source")), names)
+        exec(join_code(cell.get("source")), names)
     return output.getvalue()
 
 

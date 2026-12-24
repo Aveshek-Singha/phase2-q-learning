@@ -7,7 +7,7 @@ from directions import EIGHT
 from driver import attempt
 from journey import Check, Layout, Lesson, Progress, Session, Trip
 from settings import Transport
-from tabular import epsilon, freeze
+from tabular import calculate_epsilon, freeze
 from transport_eval import evaluate, has_passed, summarize
 from values import Table
 
@@ -22,7 +22,7 @@ def draw_lesson(session: Session, index: int) -> Lesson:
     board, rng = session
     cells = board.size ** 2
     start, item = rng.randrange(cells), rng.randrange(cells)
-    chance = epsilon(index, board.decay, board.floor)
+    chance = calculate_epsilon(index, board.decay, board.floor)
     return Lesson(Layout(board, item, start), rng, chance)
 
 

@@ -1,6 +1,8 @@
 from unittest import TestCase
 
-from tabular import choose, epsilon, freeze, greedy, replace, update
+from tabular import (
+    calculate_epsilon, choose, freeze, greedy, replace, update,
+)
 from values import Rates, Table, Target
 
 
@@ -12,7 +14,7 @@ class Bellman(TestCase):
 
     def test_exploration(self) -> None:
         self.assertEqual(choose((2.0, 0.0), (0.09, 0.5), 0.1), 1)
-        self.assertEqual(epsilon(13, 10.0, 0.05), 0.05)
+        self.assertEqual(calculate_epsilon(13, 10.0, 0.05), 0.05)
 
     def test_tie(self) -> None:
         self.assertEqual(choose((3.0, 3.0), (0.8, 0.7), 0.0), 1)
@@ -38,9 +40,9 @@ class Bellman(TestCase):
         self.assertEqual(freeze(table), (1, 0))
 
     def test_decay_stops_at_floor(self) -> None:
-        self.assertEqual(epsilon(0, 10.0, 0.05), 1.0)
-        self.assertAlmostEqual(epsilon(5, 10.0, 0.05), 0.525)
-        self.assertEqual(epsilon(10, 10.0, 0.05), 0.05)
+        self.assertEqual(calculate_epsilon(0, 10.0, 0.05), 1.0)
+        self.assertAlmostEqual(calculate_epsilon(5, 10.0, 0.05), 0.525)
+        self.assertEqual(calculate_epsilon(10, 10.0, 0.05), 0.05)
 
     def test_exploration_boundary_uses_best_action(self) -> None:
         row = (-4.0, -1.0, -3.0)
