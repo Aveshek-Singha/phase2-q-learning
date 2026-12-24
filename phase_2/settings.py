@@ -83,6 +83,8 @@ type Section = dict[str, Field]
 type Json = Number | str | None | list[Json] | dict[str, Json]
 type Pairs = list[tuple[str, Json]]
 
+BOARD_KEY, LAKE_KEY, TEST_KEY, STUDY_KEY = Settings._fields
+MIN_BOARD_SIZE = 2
 LAKE_LAYOUT = (5, 12)
 ENDPOINTS = ((10, 2), (14, 22))
 MAX_EPISODES = 20_000

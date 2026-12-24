@@ -1,6 +1,6 @@
 from settings import (
-    ENDPOINTS, LAKE_LAYOUT, LIMIT, MAX_EPISODES, ConfigurationError, Rovers,
-    Settings, Transport,
+    ENDPOINTS, LAKE_LAYOUT, LIMIT, MAX_EPISODES, MIN_BOARD_SIZE,
+    ConfigurationError, Rovers, Settings, Transport,
 )
 
 
@@ -26,7 +26,7 @@ def check_learning(settings: Settings) -> None:
 
 
 def check_board(board: Transport) -> None:
-    require(board.size >= 2, "board size")
+    require(board.size >= MIN_BOARD_SIZE, "board size")
     require(board.goal in range(board.size**2), "board goal")
     require(0 < board.decay, "decay")
     require(board.test_limit == LIMIT, "steps")

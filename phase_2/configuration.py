@@ -5,7 +5,8 @@ from json_input import decode_file
 from settings import CONFIG as CONFIG
 from settings import ROOT as ROOT
 from settings import (
-    ConfigurationError, Evaluation, Experiment, Field, Json, Model,
+    BOARD_KEY, LAKE_KEY, STUDY_KEY, TEST_KEY,
+    ConfigurationError, Evaluation, Experiment, Field, Json, Model, Number,
     Rovers, Section, Settings, Transport,
 )
 from validation import require
@@ -22,10 +23,16 @@ def is_type(value: Field, kind: type[Field]) -> bool:
 
 def is_sequence(value: Field, kind: type[Field]) -> bool:
     if isinstance(value, tuple):
-        element, length = get_args(kind)
-        is_size_valid = any((length is Ellipsis, len(value) == 2))
-        is_valid = all(is_type(item, element) for item in value)
-        return all((is_size_valid, is_valid))
+        return is_tuple_valid(value, kind)
+    return False
+
+
+def is_tuple_valid(items: tuple[Number, ...], kind: type[Field]) -> bool:
+    types = get_args(kind)
+    if types[-1:] == (Ellipsis,):
+        return all(is_type(item, types[0]) for item in items)
+    if len(items) == len(types):
+        return all(is_type(item, spec) for item, spec in zip(items, types))
     return False
 
 
@@ -48,9 +55,6 @@ def unpack(data: dict[str, Json]) -> Settings:
     for key, value in data.items():
         require(isinstance(value, dict), f"Expected object for {key}")
     return build(cast(dict[str, Section], data))
-
-
-BOARD_KEY, LAKE_KEY, TEST_KEY, STUDY_KEY = Settings._fields
 
 
 def build(data: dict[str, Section]) -> Settings:

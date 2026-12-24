@@ -79,10 +79,15 @@ class Validation(TestCase):
                 with self.assertRaisesRegex(ConfigurationError, "nan"):
                     parse(path)
 
-    def test_invalid_grid(self) -> None:
-        data = parse(CONFIG)
-        with self.assertRaises(ConfigurationError):
-            validate(data._replace(transport=data.transport._replace(size=1)))
+    def test_fixed_tuple_matches_each_declared_position(self) -> None:
+        self.assertTrue(is_type((1, 2.5, 3), tuple[int, float, int]))
+        self.assertFalse(is_type((1, 2.5), tuple[int, float, int]))
+        self.assertFalse(is_type((1, 2.5, 3, 4), tuple[int, float, int]))
+        self.assertFalse(is_type((1, 2.5, 3.5), tuple[int, float, int]))
+
+    def test_variable_tuple_checks_all_items(self) -> None:
+        self.assertTrue(is_type((1, 2, 3), tuple[int, ...]))
+        self.assertFalse(is_type((1, 2, 3.5), tuple[int, ...]))
 
     def test_missing_settings(self) -> None:
         with self.assertRaises(ConfigurationError):

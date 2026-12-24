@@ -6,6 +6,18 @@ from validation import check_lake, validate
 
 
 class Layout(TestCase):
+    def test_minimum_board_size(self) -> None:
+        data = parse(CONFIG)
+        board = data.transport._replace(size=2, goal=0)
+        result = validate(data._replace(transport=board))
+        self.assertEqual(result.transport, board)
+
+    def test_invalid_grid(self) -> None:
+        data = parse(CONFIG)
+        board = data.transport._replace(size=1, goal=0)
+        with self.assertRaisesRegex(ConfigurationError, "board size"):
+            validate(data._replace(transport=board))
+
     def test_zero_rover_learning_rate(self) -> None:
         data = parse(CONFIG)
         lake = data.rovers._replace(alpha=0.0)
