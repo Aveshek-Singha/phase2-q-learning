@@ -33,6 +33,17 @@ def has_passed(check: Check) -> bool:
     return all(is_delivered(*trip) for trip in check.trips)
 
 
+def is_distinct(layout: Layout) -> bool:
+    places = (layout.board.goal, layout.item, layout.start)
+    return len(set(places)) == len(places)
+
+
+def select_distinct(check: Check) -> Check:
+    """Leave out cases where the start, item or goal overlap."""
+    trips = tuple(trip for trip in check.trips if is_distinct(trip.layout))
+    return Check(check.episode, trips)
+
+
 def count_steps(trip: Trip) -> int:
     return len(trip.path.cells) - 1
 
@@ -50,9 +61,13 @@ def calculate_shortest(layout: Layout) -> int:
     return pickup + calculate_distance(item, board.goal, board.size)
 
 
+def measure_trip(trip: Trip) -> int:
+    return calculate_shortest(trip.layout)
+
+
 def summarize(check: Check) -> Summary:
     delivered = tuple(trip for trip in check.trips if is_delivered(*trip))
-    shortest = sum(calculate_shortest(trip.layout) for trip in delivered)
+    shortest = sum(map(measure_trip, delivered))
     extra = sum(map(count_steps, delivered)) - shortest
     worst = max(map(count_steps, check.trips))
     cases = len(check.trips)

@@ -7,6 +7,7 @@ GRID = BOARD._replace(
     size=SIZE, goal=GOAL, move=-1, pickup=5, delivery=20,
     alpha=0.25, gamma=0.95, cap_factor=2, test_limit=10,
 )
+SMALL = GRID._replace(size=3, goal=8, episodes=60, checkpoint=25)
 CELLS = SIZE ** 2
 CASES = CELLS ** 2
 STATES = CASES + CELLS

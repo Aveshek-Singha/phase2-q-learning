@@ -8,7 +8,7 @@ from tests.layouts import list_layouts, travel
 from transport import is_delivered, reset
 from transport_eval import (
     calculate_shortest, count_steps, evaluate, follow_policy, has_passed,
-    summarize,
+    is_distinct, select_distinct, summarize,
 )
 
 STUCK, DIAGONAL = (UP,) * STATES, (DOWN_RIGHT,) * STATES
@@ -44,6 +44,13 @@ class Coverage(TestCase):
         for limit in (LIMIT, LIMIT - 1):
             trips = evaluate(STUCK, GRID._replace(test_limit=limit))
             self.assertEqual(max(map(count_steps, trips)), limit)
+
+    def test_distinct_cases_exclude_overlaps(self) -> None:
+        check = select_distinct(Check(0, evaluate(STUCK, GRID)))
+        self.assertEqual(len(check.trips), 24 * 23)
+        self.assertTrue(all(is_distinct(trip.layout) for trip in check.trips))
+        self.assertFalse(is_distinct(Layout(GRID, GOAL, 0)))
+        self.assertFalse(is_distinct(Layout(GRID, 3, 3)))
 
     def test_one_failure_fails_the_check(self) -> None:
         done = Trip(LAYOUT, travel(LAYOUT, (DOWN_RIGHT,) * 3))

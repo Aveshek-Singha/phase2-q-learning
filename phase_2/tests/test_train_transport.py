@@ -1,25 +1,19 @@
 """Train from an empty table and test the frozen policy."""
-from functools import lru_cache
 from random import Random
 from unittest import TestCase
 
 from configuration import BOARD
 from directions import EIGHT
-from journey import Progress, Session, Trip
+from journey import Session, Trip
 from settings import LIMIT, MAX_EPISODES
 from tabular import freeze
-from tests.constants import CASES, GOAL, GRID, SIZE, STATES
+from tests.constants import CASES, GOAL, GRID, SIZE, SMALL, STATES
+from tests.runs import train_once
 from train_transport import create_table, draw_lesson, learn_transport
 from transport import has_item, is_delivered
 from transport_eval import count_steps, evaluate, has_passed
 
-SMALL = GRID._replace(size=3, goal=4, episodes=60, checkpoint=25)
 HARD = SMALL._replace(size=SIZE, goal=GOAL)
-
-
-@lru_cache(maxsize=1)
-def train_once() -> Progress:
-    return learn_transport()
 
 
 def replay_reward(trip: Trip) -> int:
@@ -76,13 +70,13 @@ class Schedule(TestCase):
 
 class Target(TestCase):
     def test_frozen_policy_delivers_every_case_in_time(self) -> None:
-        trips = evaluate(freeze(train_once().table), BOARD)
+        trips = evaluate(freeze(train_once(BOARD).table), BOARD)
         self.assertEqual(len(trips), CASES)
         self.assertTrue(all(is_delivered(*trip) for trip in trips))
         self.assertLessEqual(max(map(count_steps, trips)), LIMIT)
 
     def test_training_stops_at_first_passing_check(self) -> None:
-        run = train_once()
+        run = train_once(BOARD)
         passed = tuple(has_passed(check) for check in run.checks)
         self.assertEqual(passed.index(True), len(passed) - 1)
         self.assertEqual(run.checks[-1].episode, len(run.trips))

@@ -6,7 +6,7 @@ How can a courier learn to deliver an item, and how can two groups of rovers lea
 
 ## Current status
 
-The courier environment, training loop and frozen policy test are complete. The notebook, plots and saved results for Part 1 are still to come. Rover work has not started. A private practice version informed this work.
+The courier environment, training loop, frozen policy test, saved results and plots are complete. The notebook for Part 1 is still to come. Rover work has not started. A private practice version informed this work.
 
 With the settings in `config.json` and seed 17, training stopped after 1,500 episodes. The frozen policy then delivered the item in all 625 start and pickup pairs. The longest route took 9 moves against a limit of 10. Across all pairs, the routes used 58 more moves in total than the shortest possible routes.
 
@@ -66,6 +66,27 @@ The test covers every pair the courier can meet on this board, and it also decid
 
 The board size, goal and rewards can change. On a 7 × 7 or larger board with the goal in a corner, some shortest routes need more than 10 moves. Training there runs to the episode limit because not every pair can pass.
 
+## Save results and plots
+
+This trains the courier again and saves the run in a new folder under `outputs/phase_2/`. Git ignores that folder, and an existing run is never replaced.
+
+```powershell
+$python = (Resolve-Path .venv/Scripts/python.exe).Path
+& $python phase_2/evidence.py
+```
+
+| File | Contents |
+| --- | --- |
+| `episodes.csv` | Every training episode with its start, pickup, reward and path |
+| `cases.csv` | The final test of all 625 pairs |
+| `checks.csv` | Results of the test every 500 episodes |
+| `summary.json` | Settings and final results, for all pairs and for the 552 pairs without overlapping cells |
+| `q_table.npy` | The learned values, one row per state and one column per action |
+| `learning.png` | Deliveries, training reward and the result for each pickup cell |
+| `routes.png` | One long trip before, during and after training |
+
+Cells in the tables are numbered from 0, row by row. The plots number rows and columns from 1. A pickup cell stays blank and shows "failed" if any start could not deliver from it. The average training reward stays negative because the courier was still exploring often when training stopped.
+
 ## Settings and behavior
 
 [config.json](phase_2/config.json) contains four required objects. The transport and rover sections define the grid, rewards and learning settings. The evaluation and experiment sections reserve settings for later comparisons. The loader checks all four together. Invalid files and malformed settings raise `ConfigurationError`.
@@ -77,7 +98,7 @@ The shared grid keeps an agent in place when a move crosses a boundary. Transpor
 ## Planned milestones
 
 1. Foundation complete — configuration, movement rules and tested Q-learning updates.
-2. Transport in progress — training and the test of all pairs are complete. Plots and the notebook remain.
+2. Transport in progress — training, the test of all pairs, saved results and plots are complete. The notebook remains.
 3. Add simultaneous rover movement and training.
 4. Test crossing safety and deliveries independently.
 5. Compare settings and integrate the rover notebook.
