@@ -6,9 +6,20 @@ How can a courier learn to deliver an item, and how can two groups of rovers lea
 
 ## Current status
 
-The foundation includes typed settings, input validation, grid movement, action selection, Q-value updates and automated checks. A private practice version informed this work. This branch has no training loop, notebook or measured delivery results.
+The courier environment, training loop and frozen policy test are complete. The notebook, plots and saved results for Part 1 are still to come. Rover work has not started. A private practice version informed this work.
 
-## Run the foundation checks
+With the settings in `config.json` and seed 17, training stopped after 1,500 episodes. The frozen policy then delivered the item in all 625 start and pickup pairs. The longest route took 9 moves against a limit of 10. Across all pairs, the routes used 58 more moves in total than the shortest possible routes.
+
+| Training episodes | Pairs delivered within 10 moves |
+| ---: | ---: |
+| 0 | 1 of 625 |
+| 500 | 526 of 625 |
+| 1,000 | 615 of 625 |
+| 1,500 | 625 of 625 |
+
+The one delivery before training is the pair where the start, pickup and goal share a cell.
+
+## Run the checks
 
 Use Python 3.12. From the repository root in PowerShell, create a virtual environment once and install the runtime and test dependencies.
 
@@ -40,6 +51,21 @@ try {
 
 The two runners exercise the same tests. Coverage must reach 80%. It includes the style checker and source readers. Test cases and command-line entry points are excluded. The source checker flags function length, parameter count, missing annotations and selected style violations. Use typed functions for callbacks because Python lambdas cannot declare parameter or return types. Review behavior and naming manually too.
 
+## Train the courier
+
+After the setup above, run this from the repository root. It trains from an empty Q-table and prints a summary.
+
+```powershell
+$python = (Resolve-Path .venv/Scripts/python.exe).Path
+& $python phase_2/train_transport.py
+```
+
+Each episode draws a random start and pickup cell. It ends on delivery or after 50 moves. Every 500 episodes the policy is frozen and tested on all 625 pairs without exploration or learning. Training stops at the first test with no failures, or at 19,500 episodes. Exploration decays slowly over 12,000 episodes, so it was still high when this run stopped. The test uses only the best learned action in each state.
+
+The test covers every pair the courier can meet on this board, and it also decides when to stop. It is a complete check of the task, not an estimate on unseen boards.
+
+The board size, goal and rewards can change. On a 7 × 7 or larger board with the goal in a corner, some shortest routes need more than 10 moves. Training there runs to the episode limit because not every pair can pass.
+
 ## Settings and behavior
 
 [config.json](phase_2/config.json) contains four required objects. The transport and rover sections define the grid, rewards and learning settings. The evaluation and experiment sections reserve settings for later comparisons. The loader checks all four together. Invalid files and malformed settings raise `ConfigurationError`.
@@ -50,8 +76,8 @@ The shared grid keeps an agent in place when a move crosses a boundary. Transpor
 
 ## Planned milestones
 
-1. Foundation complete in this branch — configuration, movement rules and tested Q-learning updates.
-2. Build the transport notebook and evaluate all start and pickup pairs.
+1. Foundation complete — configuration, movement rules and tested Q-learning updates.
+2. Transport in progress — training and the test of all pairs are complete. Plots and the notebook remain.
 3. Add simultaneous rover movement and training.
 4. Test crossing safety and deliveries independently.
 5. Compare settings and integrate the rover notebook.

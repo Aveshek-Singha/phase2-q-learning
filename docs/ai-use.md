@@ -12,7 +12,7 @@ A private practice version of both Phase 2 tasks predates this repository. ChatG
 | Checks | Codex adapted the test runner and source checker, added tests for their failure paths and shortened a docstring. |
 | Corrections | Codex reproduced invalid input failures, added regression tests, improved error handling and learning parameter checks, and updated these documents. |
 
-Codex ran the standard-library test suite, pytest with coverage, the source audit and strict type checks locally. These checks cover the foundation. No training or notebook execution took place in this branch. Private practice scores are excluded.
+Codex ran the standard-library test suite, pytest with coverage, the source audit and strict type checks locally. These checks cover the foundation. No training or notebook execution took place during the foundation work. Private practice scores are excluded.
 
 ## Transport work
 
@@ -21,5 +21,8 @@ Codex ran the standard-library test suite, pytest with coverage, the source audi
 | Foundation review | Claude reviewed the foundation before it was merged, reran its checks and found two style issues. |
 | Style fixes | Claude corrected the spacing in the configuration loader, simplified the annotation check and added a test for it. |
 | Environment | Claude adapted the private practice environment and wrote its tests. They cover walls, automatic pickup and delivery, overlapping locations, state numbers and invalid layouts. A finished path now stays unchanged, which the practice version did not guarantee. |
+| Review fixes | Claude reviewed the environment and then made it reject unknown actions, renamed the reward function and replaced single-letter names in the rules and tests. A second review inserted deliberate faults to find weak tests. Claude then added tests for the move limit, seed, logged rewards and tie-breaking, and moved the rewards into the board that each layout carries. |
+| Learning | Claude adapted the private practice training loop and policy test, simplified the training record and wrote new tests. They cover hand-worked Q updates, delivery, the training cap, the stopping rule and all 625 pairs. |
+| Result check | Claude trained from an empty table and measured the results in the README. A separate script with its own environment and learning loop reproduced the same Q-table and routes. That script is not part of the repository. |
 
 Claude ran both test runners, coverage, the source audit and strict type checks locally for this work.

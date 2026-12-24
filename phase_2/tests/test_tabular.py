@@ -49,5 +49,5 @@ class Bellman(TestCase):
     def test_exploration_reaches_each_rover_action(self) -> None:
         row = (0.0,) * 5
         draws = (0.05, 0.15, 0.25, 0.35, 0.45)
-        actions = tuple(choose(row, (x, 0.0), 0.5) for x in draws)
+        actions = tuple(choose(row, (draw, 0.0), 0.5) for draw in draws)
         self.assertEqual(actions, (0, 1, 2, 3, 4))

@@ -42,10 +42,10 @@ def inspect(name: str, node: Function) -> Result:
 
 def is_simple(node: ast.If) -> bool:
     branches = (*node.body, *node.orelse)
-    children = (n for branch in branches for n in ast.walk(branch))
-    has_nested = any(isinstance(n, ast.If) for n in children)
+    children = (item for branch in branches for item in ast.walk(branch))
+    has_nested = any(isinstance(item, ast.If) for item in children)
     banned = (ast.BoolOp, ast.Not, *NEGATIVE)
-    is_complex = any(isinstance(n, banned) for n in ast.walk(node.test))
+    is_complex = any(isinstance(item, banned) for item in ast.walk(node.test))
     return (has_nested, is_complex) == (False, False)
 
 
