@@ -54,6 +54,12 @@ class Layout(TestCase):
         with self.assertRaisesRegex(ConfigurationError, "positive counts"):
             validate(data._replace(transport=board))
 
+    def test_zero_delay_choices_rejected(self) -> None:
+        data = parse(CONFIG)
+        lake = data.rovers._replace(delay_choices=0)
+        with self.assertRaisesRegex(ConfigurationError, "delays"):
+            validate(data._replace(rovers=lake))
+
     def test_invalid_geometry(self) -> None:
         with self.assertRaises(ConfigurationError):
             check_lake(LAKE._replace(size=4))

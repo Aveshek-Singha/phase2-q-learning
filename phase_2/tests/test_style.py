@@ -15,6 +15,10 @@ class Audit(TestCase):
         self.assertEqual(violations(code), ())
         self.assertEqual(violations(code + "    pass"), ("def",))
 
+    def test_lambda_requires_typed_replacement(self) -> None:
+        for code in ("lambda: None", "lambda value: value"):
+            self.assertEqual(violations(code), ("def",))
+
     def test_keyword_only_parameter_counts(self) -> None:
         code = "def f(a: int, b: int, /, c: int, *, d: int) -> None: pass"
         self.assertEqual(violations(code), ("def",))

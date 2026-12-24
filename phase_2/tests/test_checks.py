@@ -14,6 +14,10 @@ def run_fixture(tests: unittest.TestSuite) -> int:
         return suite()
 
 
+def pass_probe() -> None:
+    pass
+
+
 def fail_probe() -> None:
     raise AssertionError("Deliberate fixture failure")
 
@@ -29,5 +33,5 @@ class Runner(unittest.TestCase):
             run_fixture(tests)
 
     def test_returns_number_of_successful_tests(self) -> None:
-        tests = unittest.TestSuite([unittest.FunctionTestCase(lambda: None)])
+        tests = unittest.TestSuite([unittest.FunctionTestCase(pass_probe)])
         self.assertEqual(run_fixture(tests), 1)

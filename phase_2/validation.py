@@ -53,7 +53,7 @@ def check_limits(settings: Settings) -> None:
 def counts(settings: Settings) -> tuple[int, ...]:
     grid, lake, test, study = settings
     return (
-        grid.checkpoint, grid.cap_factor, lake.per_type, lake.delay_choices,
+        grid.checkpoint, grid.cap_factor, lake.per_type,
         lake.window, lake.windows, lake.interval, test.ticks, test.min_trips,
         test.progress_ticks, study.screen_windows, study.benchmark_windows,
     )

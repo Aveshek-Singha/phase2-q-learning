@@ -4,7 +4,7 @@ from tempfile import TemporaryDirectory
 from unittest import TestCase
 
 from configuration import CONFIG, is_type, parse, section, validate
-from settings import ConfigurationError, Json, Transport
+from settings import ConfigurationError, Json, Settings, Transport
 
 
 class InvalidInput(TestCase):
@@ -21,29 +21,41 @@ class InvalidInput(TestCase):
 
     def test_invalid_sections(self) -> None:
         data: dict[str, Json] = json.loads(CONFIG.read_bytes())
-        for key in ("transport", "rovers", "evaluation", "experiment"):
+        for key in Settings._fields:
             self.assert_rejected(json.dumps(data | {key: []}), key)
 
     def test_malformed_json(self) -> None:
-        with self.assertLogs("configuration", level="ERROR"):
+        with self.assertLogs("json_input", level="ERROR"):
             self.assert_rejected('{"transport":', "Invalid JSON")
 
+    def test_excessive_nesting_is_logged_and_rejected(self) -> None:
+        text = "[" * 50_000 + "]" * 50_000
+        with self.assertLogs("json_input", level="ERROR"):
+            self.assert_rejected(text, "Invalid JSON")
+
     def test_duplicate_keys(self) -> None:
-        with self.assertLogs("configuration", level="ERROR"):
+        with self.assertLogs("json_input", level="ERROR"):
             self.assert_rejected('{"size": 5, "size": 3}', "Duplicate")
 
     def test_exponent_overflow(self) -> None:
-        with self.assertLogs("configuration", level="ERROR"):
+        with self.assertLogs("json_input", level="ERROR"):
             self.assert_rejected('{"size": 1e999}', "Nonfinite")
 
     def test_missing_file(self) -> None:
         with TemporaryDirectory() as folder:
-            with self.assertLogs("configuration", level="ERROR"):
+            with self.assertLogs("json_input", level="ERROR"):
                 with self.assertRaises(ConfigurationError):
                     parse(Path(folder) / CONFIG.name)
 
 
 class Validation(TestCase):
+    def test_reordered_sections_keep_their_models(self) -> None:
+        data: dict[str, Json] = json.loads(CONFIG.read_bytes())
+        with TemporaryDirectory() as folder:
+            path = Path(folder) / CONFIG.name
+            path.write_text(json.dumps(data, sort_keys=True), encoding="utf8")
+            self.assertEqual(parse(path), parse(CONFIG))
+
     def test_configured_limits(self) -> None:
         board = validate(parse(CONFIG)).transport
         self.assertEqual(board.test_limit, 10)
@@ -63,7 +75,7 @@ class Validation(TestCase):
         with TemporaryDirectory() as folder:
             path = Path(folder) / CONFIG.name
             path.write_text('{"transport": NaN}', encoding="utf8")
-            with self.assertLogs("configuration", level="ERROR"):
+            with self.assertLogs("json_input", level="ERROR"):
                 with self.assertRaisesRegex(ConfigurationError, "nan"):
                     parse(path)
 

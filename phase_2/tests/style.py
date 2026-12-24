@@ -21,7 +21,7 @@ def parameters(args: ast.arguments) -> tuple[ast.arg, ...]:
 
 def is_typed(node: Function, args: tuple[ast.arg, ...]) -> bool:
     if isinstance(node, ast.Lambda):
-        return True
+        return False
     required = (arg for arg in args if arg.arg not in ("self", "cls"))
     has_types = all(arg.annotation for arg in required)
     return all((node.returns, has_types))
