@@ -24,8 +24,9 @@ flowchart LR
     R --> Q
     Q --> F[Frozen policies]
     F --> E[Transport cases]
+    E --> P[Saved results and plots]
     F --> S[Lake safety and delivery checks]
-    E --> A[Transport notebook]
+    P --> A[Transport notebook]
     S --> B[Rover notebook]
 ```
 

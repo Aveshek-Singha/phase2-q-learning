@@ -5,7 +5,7 @@ import unittest
 from settings import TEST_DIRECTORY
 
 
-def suite() -> int:
+def run_suite() -> int:
     tests = unittest.TestLoader().discover(str(TEST_DIRECTORY))
     result = unittest.TextTestRunner().run(tests)
     is_valid = all((result.testsRun, result.wasSuccessful()))
@@ -15,4 +15,4 @@ def suite() -> int:
 
 
 if __name__ == "__main__":
-    print(suite())
+    print(run_suite())

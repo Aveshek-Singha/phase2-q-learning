@@ -3,7 +3,7 @@ import unittest
 from io import StringIO
 from unittest.mock import patch
 
-from checks import suite
+from checks import run_suite
 
 
 def run_fixture(tests: unittest.TestSuite) -> int:
@@ -11,7 +11,7 @@ def run_fixture(tests: unittest.TestSuite) -> int:
         unittest.TestLoader, "discover", return_value=tests
     )
     with discovery, patch("sys.stderr", StringIO()):
-        return suite()
+        return run_suite()
 
 
 def pass_probe() -> None:

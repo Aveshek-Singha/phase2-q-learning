@@ -22,7 +22,7 @@ def check_learning(settings: Settings) -> None:
     require(0 < board.alpha <= 1, "transport alpha")
     require(0 < lake.alpha <= 1, "rover alpha")
     require(0 <= board.gamma < 1, "transport gamma")
-    require(all(0 < g < 1 for g in study.gammas), "experiment gamma")
+    require(all(0 < rate < 1 for rate in study.gammas), "experiment gamma")
 
 
 def check_board(board: Transport) -> None:
@@ -45,12 +45,12 @@ def check_limits(settings: Settings) -> None:
     board, lake, test, study = settings
     check_lake(lake)
     require(0 < board.episodes < MAX_EPISODES, "episodes")
-    require(all(0 <= p <= 1 for p in probabilities(settings)), "rates")
-    require(min(counts(settings)) > 0, "positive counts")
+    require(all(0 <= rate <= 1 for rate in list_rates(settings)), "rates")
+    require(min(list_counts(settings)) > 0, "positive counts")
     require(all((test.seeds, study.seeds, study.gammas)), "trials")
 
 
-def counts(settings: Settings) -> tuple[int, ...]:
+def list_counts(settings: Settings) -> tuple[int, ...]:
     grid, lake, test, study = settings
     return (
         grid.checkpoint, grid.cap_factor, lake.per_type,
@@ -59,6 +59,6 @@ def counts(settings: Settings) -> tuple[int, ...]:
     )
 
 
-def probabilities(settings: Settings) -> tuple[float, ...]:
+def list_rates(settings: Settings) -> tuple[float, ...]:
     board, lake, test, _ = settings
     return board.floor, lake.floor, *test.diagnostics

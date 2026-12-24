@@ -8,13 +8,13 @@ from settings import ConfigurationError, Json, Pairs
 from validation import require
 
 
-def unique(pairs: Pairs) -> dict[str, Json]:
+def create_unique(pairs: Pairs) -> dict[str, Json]:
     data = dict(pairs)
     require(len(data) == len(pairs), "Duplicate JSON key")
     return data
 
 
-def finite(text: str) -> float:
+def parse_finite(text: str) -> float:
     value = float(text)
     require(isfinite(value), f"Nonfinite number: {value!r}")
     return value
@@ -22,8 +22,8 @@ def finite(text: str) -> float:
 
 def parse_json(raw: bytes) -> Json:
     data: Json = json.loads(
-        raw, parse_constant=finite,
-        object_pairs_hook=unique, parse_float=finite,
+        raw, parse_constant=parse_finite,
+        object_pairs_hook=create_unique, parse_float=parse_finite,
     )
     return data
 

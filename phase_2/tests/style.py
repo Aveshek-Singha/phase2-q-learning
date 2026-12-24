@@ -6,30 +6,34 @@ from pathlib import Path
 from collections.abc import Iterator
 from tests.limits import Code, Function, Result, FUNCTIONS, RECEIVERS
 from settings import ROOT
-from tests.sources import sources
+from tests.sources import read_sources
 from tests.limits import LIMIT, WIDTH, LINES, NEGATIVE, PARAMETERS, TEXT_WIDTH
 
 
-def end_line(node: Function | ast.ClassDef) -> int:
+def get_end_line(node: Function | ast.ClassDef) -> int:
     return node.end_lineno if node.end_lineno else node.lineno
 
 
-def parameters(args: ast.arguments) -> tuple[ast.arg, ...]:
+def list_parameters(args: ast.arguments) -> tuple[ast.arg, ...]:
     normal = (*args.args, *args.posonlyargs, *args.kwonlyargs)
     extra = tuple(arg for arg in (args.vararg, args.kwarg) if arg)
     return normal + extra
 
 
+def is_annotated(arg: ast.arg) -> bool:
+    return any((arg.annotation, arg.arg in RECEIVERS))
+
+
 def is_typed(node: Function, args: tuple[ast.arg, ...]) -> bool:
     if isinstance(node, ast.Lambda):
         return False
-    has_types = all(arg.annotation or arg.arg in RECEIVERS for arg in args)
+    has_types = all(is_annotated(arg) for arg in args)
     return all((node.returns, has_types))
 
 
 def inspect(name: str, node: Function) -> Result:
-    lines = end_line(node) - node.lineno + 1
-    args = parameters(node.args)
+    lines = get_end_line(node) - node.lineno + 1
+    args = list_parameters(node.args)
     is_valid = all((lines <= LINES, len(args) <= PARAMETERS,
                     is_typed(node, args)))
     code = Code.OK if is_valid else Code.FUNCTION
@@ -38,29 +42,29 @@ def inspect(name: str, node: Function) -> Result:
 
 def is_simple(node: ast.If) -> bool:
     branches = (*node.body, *node.orelse)
-    children = (n for branch in branches for n in ast.walk(branch))
-    has_nested = any(isinstance(n, ast.If) for n in children)
+    children = (item for branch in branches for item in ast.walk(branch))
+    has_nested = any(isinstance(item, ast.If) for item in children)
     banned = (ast.BoolOp, ast.Not, *NEGATIVE)
-    is_complex = any(isinstance(n, banned) for n in ast.walk(node.test))
+    is_complex = any(isinstance(item, banned) for item in ast.walk(node.test))
     return (has_nested, is_complex) == (False, False)
 
 
-def nodes(name: str, node: ast.AST) -> Iterator[Result]:
+def inspect_node(name: str, node: ast.AST) -> Iterator[Result]:
     if isinstance(node, FUNCTIONS):
         yield inspect(name, node)
     if isinstance(node, ast.If):
-        yield guard(name, node)
+        yield inspect_guard(name, node)
     if isinstance(node, ast.ClassDef):
-        yield from sizes(name, node)
+        yield from inspect_size(name, node)
 
 
-def guard(name: str, node: ast.If) -> Result:
+def inspect_guard(name: str, node: ast.If) -> Result:
     code = Code.OK if is_simple(node) else Code.GUARD
     return Result(name, node.lineno, 0, 0, code)
 
 
-def sizes(name: str, node: ast.ClassDef) -> Iterator[Result]:
-    if end_line(node) - node.lineno >= LIMIT:
+def inspect_size(name: str, node: ast.ClassDef) -> Iterator[Result]:
+    if get_end_line(node) - node.lineno >= LIMIT:
         yield Result(name, node.lineno, 0, 0, Code.CLASS)
 
 
@@ -70,11 +74,11 @@ def scan(name: str, text: str) -> Iterator[Result]:
         if len(line) > width:
             yield Result(name, index, 0, 0, Code.WIDTH)
     for node in ast.walk(ast.parse(text, filename=name)):
-        yield from nodes(name, node)
+        yield from inspect_node(name, node)
 
 
 def audit(path: Path) -> Iterator[Result]:
-    for name, text in sources(path):
+    for name, text in read_sources(path):
         is_long = len(text.splitlines()) > LIMIT
         is_oversized = all((name == path.name, is_long))
         if is_oversized:
