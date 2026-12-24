@@ -20,10 +20,14 @@ def parameters(args: ast.arguments) -> tuple[ast.arg, ...]:
     return normal + extra
 
 
+def is_annotated(arg: ast.arg) -> bool:
+    return any((arg.annotation, arg.arg in RECEIVERS))
+
+
 def is_typed(node: Function, args: tuple[ast.arg, ...]) -> bool:
     if isinstance(node, ast.Lambda):
         return False
-    has_types = all(arg.annotation or arg.arg in RECEIVERS for arg in args)
+    has_types = all(is_annotated(arg) for arg in args)
     return all((node.returns, has_types))
 
 

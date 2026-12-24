@@ -13,3 +13,13 @@ A private practice version of both Phase 2 tasks predates this repository. ChatG
 | Corrections | Codex reproduced invalid input failures, added regression tests, improved error handling and learning parameter checks, and updated these documents. |
 
 Codex ran the standard-library test suite, pytest with coverage, the source audit and strict type checks locally. These checks cover the foundation. No training or notebook execution took place in this branch. Private practice scores are excluded.
+
+## Transport work
+
+| Area | Assistance and verification |
+| --- | --- |
+| Foundation review | Claude reviewed the foundation before it was merged, reran its checks and found two style issues. |
+| Style fixes | Claude corrected the spacing in the configuration loader, simplified the annotation check and added a test for it. |
+| Environment | Claude adapted the private practice environment and wrote its tests. They cover walls, automatic pickup and delivery, overlapping locations, state numbers and invalid layouts. A finished path now stays unchanged, which the practice version did not guarantee. |
+
+Claude ran both test runners, coverage, the source audit and strict type checks locally for this work.

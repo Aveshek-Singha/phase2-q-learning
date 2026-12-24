@@ -38,6 +38,11 @@ class Audit(TestCase):
     def test_missing_return_annotation(self) -> None:
         self.assertEqual(violations("def f(): pass"), (Code.FUNCTION,))
 
+    def test_only_receivers_may_omit_annotations(self) -> None:
+        self.assertEqual(violations("def f(self) -> None: pass"), ())
+        untyped = "def f(value) -> None: pass"
+        self.assertEqual(violations(untyped), (Code.FUNCTION,))
+
     def test_invalid_guards(self) -> None:
         for condition in ("not value", "a and b", "a != b", "a is not b"):
             errors = violations(f"if {condition}: pass")

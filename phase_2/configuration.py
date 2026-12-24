@@ -54,6 +54,7 @@ def field(value: Json, name: str, kind: type[Field]) -> Field:
     require(is_type(result, kind), name)
     return result
 
+
 def section(model: type[Model], data: RawSection) -> Model:
     require(set(data) == set(model._fields), model.__name__)
     schema = model.__annotations__
