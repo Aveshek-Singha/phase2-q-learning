@@ -25,5 +25,6 @@ Codex ran the standard-library test suite, pytest with coverage, the source audi
 | Learning | Claude adapted the private practice training loop and policy test, simplified the training record and wrote new tests. They cover hand-worked Q updates, delivery, the training cap, the stopping rule and all 625 pairs. |
 | Result check | Claude trained from an empty table and measured the results in the README. A separate script with its own environment and learning loop reproduced the same Q-table and routes. That script is not part of the repository. |
 | Evidence | Claude adapted the private practice export and plotting code into smaller modules, redesigned the charts and wrote the tests. It inserted deliberate faults to check those tests and compared the files from two runs. |
+| Notebook | Claude wrote the explanations and code cells of `01_transport.ipynb`, ran it from start to finish in a new kernel and added tests for the saved file. After a review it added the environment and training code to the notebook and a test that compares the saved text with a new run. The practice notebook was not reused. |
 
 Claude ran both test runners, coverage, the source audit and strict type checks locally for this work.

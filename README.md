@@ -4,9 +4,18 @@ How can a courier learn to deliver an item, and how can two groups of rovers lea
 
 [Assignment](https://freezing-mask-af3.notion.site/Practical-Assignment-37cd52f73f1a80dd9cfde4396ab2d31f#37cd52f73f1a813f9d78e55113a2d377) · [Design](docs/phase-2-plan.md) · [Preparation and AI use](docs/ai-use.md)
 
+## Open the notebook
+
+[01_transport.ipynb](01_transport.ipynb) explains the task, the learning rule, the settings and the test, and shows the main code with the saved results of a full run. To run it yourself, finish the setup below, start JupyterLab from the repository root and choose **Restart Kernel and Run All Cells**.
+
+```powershell
+$python = (Resolve-Path .venv/Scripts/python.exe).Path
+& $python -m jupyterlab 01_transport.ipynb
+```
+
 ## Current status
 
-The courier environment, training loop, frozen policy test, saved results and plots are complete. The notebook for Part 1 is still to come. Rover work has not started. A private practice version informed this work.
+The courier environment, training loop, frozen policy test, saved results, plots and notebook are complete. Rover work has not started. A private practice version informed this work.
 
 With the settings in `config.json` and seed 17, training stopped after 1,500 episodes. The frozen policy then delivered the item in all 625 start and pickup pairs. The longest route took 9 moves against a limit of 10. Across all pairs, the routes used 58 more moves in total than the shortest possible routes.
 
@@ -21,7 +30,7 @@ The one delivery before training is the pair where the start, pickup and goal sh
 
 ## Run the checks
 
-Use Python 3.12. From the repository root in PowerShell, create a virtual environment once and install the runtime and test dependencies.
+Use Python 3.12. From the repository root in PowerShell, create a virtual environment once and install the runtime and development dependencies.
 
 ```powershell
 py -3.12 -m venv .venv
@@ -40,6 +49,8 @@ try {
     if ($LASTEXITCODE) { throw "Unit tests failed" }
     & $python -m tests.style
     if ($LASTEXITCODE) { throw "Code checks failed" }
+    & $python -m tests.style ../01_transport.ipynb
+    if ($LASTEXITCODE) { throw "Notebook code checks failed" }
     & $python -m pytest -q --cov --cov-config=coverage.ini --cov-report=term-missing
     if ($LASTEXITCODE) { throw "Tests or coverage failed" }
     & $python -m mypy --strict .
@@ -49,7 +60,7 @@ try {
 }
 ```
 
-The two runners exercise the same tests. Coverage must reach 80%. It includes the style checker and source readers. Test cases and command-line entry points are excluded. The source checker flags function length, parameter count, missing annotations and selected style violations. Use typed functions for callbacks because Python lambdas cannot declare parameter or return types. Review behavior and naming manually too.
+The two runners exercise the same tests. Coverage must reach 80%. It includes the style checker and source readers. Test cases and command-line entry points are excluded. The source checker flags function length, parameter count, missing annotations and selected style violations. Use typed functions for callbacks because Python lambdas cannot declare parameter or return types. One test runs the notebook code again and compares its text with the saved output. After a change to the code or settings, run the notebook from a fresh kernel and save it. Charts are not compared. Review behavior and naming manually too.
 
 ## Train the courier
 
@@ -98,7 +109,7 @@ The shared grid keeps an agent in place when a move crosses a boundary. Transpor
 ## Planned milestones
 
 1. Foundation complete — configuration, movement rules and tested Q-learning updates.
-2. Transport in progress — training, the test of all pairs, saved results and plots are complete. The notebook remains.
+2. Transport complete — training, the test of all pairs, saved results, plots and the notebook.
 3. Add simultaneous rover movement and training.
 4. Test crossing safety and deliveries independently.
 5. Compare settings and integrate the rover notebook.
