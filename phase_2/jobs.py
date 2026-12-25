@@ -1,9 +1,10 @@
-"""Train one candidate and test every policy that the run saved."""
+"""Train one candidate and test what it learned."""
 from exam import Exam
 from rover_eval import examine
 from settings import Evaluation, Rovers
-from study import Job, JobResult
+from study import Faults, Job, JobResult
 from train_rovers import learn_rovers
+from training import Record
 from verdict import count_crossings, has_passed
 
 
@@ -24,17 +25,38 @@ def count_trips(exam: Exam) -> int:
     return min(count_crossings(score) for _, score in exam.outcomes)
 
 
+def count_faults(exam: Exam) -> Faults:
+    wrong = sum(len(proof.wrong) for proof in exam.proofs)
+    stuck = sum(len(proof.stuck) for proof in exam.proofs)
+    rows = tuple(
+        (row.collisions, row.detours, row.extra) for _, row in exam.outcomes
+    )
+    return Faults(wrong, stuck, *map(sum, zip(*rows)))
+
+
 def create_result(
     job: Job, exams: tuple[Exam, ...], min_trips: int
 ) -> JobResult:
     checks = tuple(has_passed(exam, min_trips) for exam in exams)
-    trips = count_trips(exams[-1]) if checks[-1] else 0
-    return JobResult(job, checks[-1], trips, sum(checks))
+    last, is_passed = exams[-1], checks[-1]
+    trips = count_trips(last) if is_passed else 0
+    return JobResult(job, is_passed, trips, sum(checks), count_faults(last))
+
+
+def train_job(lake: Rovers, job: Job) -> Record:
+    return learn_rovers(configure_lake(lake, job), job.candidate.method)
 
 
 def run_job(lake: Rovers, tests: Evaluation, job: Job) -> JobResult:
-    settings, short = configure_lake(lake, job), create_short_tests(tests)
-    record = learn_rovers(settings, job.candidate.method)
+    """Give the short test to every policy that the run saved."""
+    short, record = create_short_tests(tests), train_job(lake, job)
     policies = (sample.policy for sample in record.samples)
-    exams = tuple(examine(settings, short, policy) for policy in policies)
+    exams = tuple(examine(lake, short, policy) for policy in policies)
     return create_result(job, exams, tests.min_trips)
+
+
+def confirm_job(lake: Rovers, tests: Evaluation, job: Job) -> JobResult:
+    """Give the final test to the last policy only."""
+    policy = train_job(lake, job).samples[-1].policy
+    exam = examine(lake, tests._replace(diagnostics=()), policy)
+    return create_result(job, (exam,), tests.min_trips)

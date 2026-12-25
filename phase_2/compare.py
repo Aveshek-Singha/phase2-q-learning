@@ -8,24 +8,10 @@ not need the flip chance. Discounts keep their order in the settings.
 The winner must pass with every seed. Otherwise there is no choice.
 """
 from functools import partial
-from itertools import product
 
+from schedule import list_candidates, list_jobs
 from settings import Experiment
-from study import (
-    Candidate, Candidates, ComparisonError, Job, JobResults, Jobs, Rank,
-)
-from training import Method
-
-
-def list_candidates(study: Experiment) -> Candidates:
-    pairs = product(Method, study.gammas)
-    return tuple(Candidate(*pair) for pair in pairs)
-
-
-def list_jobs(study: Experiment) -> Jobs:
-    """Train every candidate with the same seeds."""
-    pairs = product(list_candidates(study), study.seeds)
-    return tuple(Job(*pair, study.screen_windows) for pair in pairs)
+from study import Candidate, ComparisonError, JobResults, Rank
 
 
 def rank_candidate(results: JobResults, candidate: Candidate) -> Rank:

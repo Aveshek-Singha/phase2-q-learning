@@ -12,7 +12,7 @@ from settings import Json
 
 def write_table(path: Path, rows: tuple[Record, ...]) -> None:
     with path.open("w", newline="", encoding="utf8") as stream:
-        writer = csv.writer(stream)
+        writer = csv.writer(stream, lineterminator="\n")
         writer.writerow(rows[0]._fields)
         writer.writerows(rows)
 

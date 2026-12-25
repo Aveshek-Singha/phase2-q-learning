@@ -1,46 +1,30 @@
 """Check the rules that choose the learning settings."""
 from unittest import TestCase
 
-from compare import list_candidates, list_jobs, select_candidate
-from settings import Experiment
-from study import Candidate, ComparisonError, Job, JobResult, JobResults
-from training import Method
-
-STUDY = Experiment(
-    gammas=(0.9, 0.95), seeds=(3, 5), confirm_seeds=(7,), screen_windows=40,
+from compare import select_candidate
+from schedule import list_jobs
+from study import (
+    Candidate, ComparisonError, Faults, Job, JobResult, JobResults,
 )
-SAMPLED_LOW = Candidate(Method.SAMPLED, 0.9)
-SAMPLED_HIGH = Candidate(Method.SAMPLED, 0.95)
-EXPECTED_LOW = Candidate(Method.EXPECTED, 0.9)
-EXPECTED_HIGH = Candidate(Method.EXPECTED, 0.95)
-CANDIDATES = (SAMPLED_LOW, SAMPLED_HIGH, EXPECTED_LOW, EXPECTED_HIGH)
+from tests.studies import (
+    CANDIDATES, EXPECTED_HIGH, EXPECTED_LOW, SAMPLED_HIGH, SAMPLED_LOW, STUDY,
+)
 
 type Marks = tuple[bool, int, int]
 PASS, FAIL = (True, 100, 3), (False, 0, 0)
+CLEAN = Faults(0, 0, 0, 0, 0)
 
 
 def create_results(marks: dict[Job, Marks], other: Marks) -> JobResults:
     """Give the other marks to every job without its own."""
-    jobs = list_jobs(STUDY)
-    return tuple(JobResult(job, *marks.get(job, other)) for job in jobs)
+    rows = ((job, *marks.get(job, other)) for job in list_jobs(STUDY))
+    return tuple(JobResult(*row, CLEAN) for row in rows)
 
 
 def mark(candidate: Candidate, first: Marks, second: Marks) -> JobResults:
     """Only this candidate differs from a plain pass."""
     jobs = (Job(candidate, seed, 40) for seed in (3, 5))
     return create_results(dict(zip(jobs, (first, second))), PASS)
-
-
-class Plan(TestCase):
-    def test_every_method_meets_every_discount(self) -> None:
-        self.assertEqual(list_candidates(STUDY), CANDIDATES)
-
-    def test_every_candidate_trains_with_the_same_seeds(self) -> None:
-        expected = tuple(
-            Job(candidate, seed, windows=40)
-            for candidate in CANDIDATES for seed in (3, 5)
-        )
-        self.assertEqual(list_jobs(STUDY), expected)
 
 
 class Choice(TestCase):
