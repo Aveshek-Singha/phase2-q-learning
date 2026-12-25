@@ -15,7 +15,7 @@ $python = (Resolve-Path .venv/Scripts/python.exe).Path
 
 ## Current status
 
-The courier environment, training loop, frozen policy test, saved results, plots and notebook are complete. Rover work has not started. A private practice version informed this work.
+The courier environment, training loop, frozen policy test, saved results, plots and notebook are complete. The rover environment and training loop are complete. The independent test of the trained rovers, the comparison of settings and the rover notebook are still to come. A private practice version informed this work.
 
 With the settings in `config.json` and seed 17, training stopped after 1,500 episodes. The frozen policy then delivered the item in all 625 start and pickup pairs. The longest route took 9 moves against a limit of 10. Across all pairs, the routes used 58 more moves in total than the shortest possible routes.
 
@@ -77,6 +77,49 @@ The test covers every pair the courier can meet on this board, and it also decid
 
 The board size, goal and rewards can change. On a 7 × 7 or larger board with the goal in a corner, some shortest routes need more than 10 moves. Training there runs to the episode limit because not every pair can pass.
 
+## Train the rovers
+
+Run this from the repository root. It trains both rover types from one empty Q-table and logs the progress every 500 windows. Full runs took 10 to 15 minutes on the development computer.
+
+```powershell
+$python = (Resolve-Path .venv/Scripts/python.exe).Path
+& $python phase_2/train_rovers.py
+```
+
+Type A lands west of the lake and samples to the east. Type B lands to the north and samples to the south. Each type has eight rovers. In every step, all launched rovers choose from what they see before the step, move together and receive their rewards. Only then may the lake flip. A rover sees its own type, cell and load and whether the lake is flooded. It does not see the other rovers. Every launch, including the first, has a random delay of up to seven steps.
+
+The rewards contain only the costs, damage and bonuses from the assignment. No reward or rule tells a type when to cross.
+
+Each log line gives the counts since the previous line.
+
+| Count | Meaning |
+| --- | --- |
+| `reward` | Total reward of all rovers |
+| `moves` | Actions taken by launched rovers, including waits |
+| `deliveries_a`, `deliveries_b` | Samples delivered by each type |
+| `collisions` | Steps in which rovers collided |
+| `hits` | Rovers damaged in those collisions |
+| `soaked` | Type A rovers damaged by water |
+
+`hits` and `soaked` count a rover again in every step that damages it.
+
+With the settings in `config.json` and seed 17, the log showed these counts. Each row covers the 500 windows before it, which is 25,000 steps.
+
+| Window | Exploration | Deliveries, Type A | Deliveries, Type B | Steps with a collision |
+| ---: | ---: | ---: | ---: | ---: |
+| 500 | 98% | 1,256 | 1,262 | 1,971 |
+| 10,000 | 53% | 7,301 | 7,962 | 3,465 |
+| 20,000 | 7% | 13,821 | 13,890 | 1,394 |
+| 30,000 | 2% | 14,520 | 14,536 | 365 |
+
+These are training counts, not a safety test. Rovers still take 2% random actions at the end, and collisions still happen. The table also does not show when each type entered the lake. The next milestone tests the frozen policy for that. The full run used one seed.
+
+A window is a block of 50 steps, not an episode. Rovers keep their places when the next window starts. The assignment suggests 30,000 to 100,000 episodes. This run completed about 1.2 million deliveries in 30,000 windows, so it is much longer if one delivery counts as one episode. The later comparison will check whether fewer windows are enough.
+
+The lake may change after every step, so the Q update must consider both possible lake states. The main run weighs both by the flip chance in the settings. This means the learning rule knows that chance, although the rovers never see it. A second method uses only the lake state that followed the step and does not need the chance. [The plan](docs/phase-2-plan.md#part-2--shared-lake) gives both formulas.
+
+The command saves no files. Saved rover results and plots come with the notebook.
+
 ## Save results and plots
 
 This trains the courier again and saves the run in a new folder under `outputs/phase_2/`. Git ignores that folder, and an existing run is never replaced.
@@ -110,7 +153,7 @@ The shared grid keeps an agent in place when a move crosses a boundary. Transpor
 
 1. Foundation complete — configuration, movement rules and tested Q-learning updates.
 2. Transport complete — training, the test of all pairs, saved results, plots and the notebook.
-3. Add simultaneous rover movement and training.
+3. Rover training complete — simultaneous movement, the shared lake and training of both types.
 4. Test crossing safety and deliveries independently.
 5. Compare settings and integrate the rover notebook.
 6. Publish reproducible results, limitations and walkthroughs.
