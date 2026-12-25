@@ -3,14 +3,12 @@ import csv
 import logging
 from pathlib import Path
 
+from artifacts import FLAGS
 from files import write_table
 from study import (
     Candidate, ComparisonError, Faults, Job, JobResult, JobResults, JobRow,
 )
 from training import Method
-
-# How the table writes a yes or no value.
-FLAGS = {"True": True, "False": False}
 
 
 def create_row(result: JobResult) -> JobRow:

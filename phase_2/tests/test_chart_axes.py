@@ -2,8 +2,9 @@
 from unittest import TestCase
 
 from matplotlib.figure import Figure
+from matplotlib.patches import Patch
 
-from chart_axes import add_label, locate, show_board
+from chart_axes import add_label, add_legend, locate, show_board
 from plot_style import ABOVE, Label
 
 
@@ -23,3 +24,9 @@ class Board(TestCase):
         axis = Figure().add_subplot()
         add_label(axis, (0, 0), Label("Start", ABOVE))
         self.assertEqual(axis.texts[0].get_text(), "Start")
+
+    def test_legend_names_its_marks_in_order(self) -> None:
+        figure = Figure()
+        add_legend(figure, (Patch(label="First"), Patch(label="Second")))
+        names = [text.get_text() for text in figure.legends[0].get_texts()]
+        self.assertEqual(names, ["First", "Second"])
