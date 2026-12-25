@@ -28,3 +28,15 @@ Codex ran the standard-library test suite, pytest with coverage, the source audi
 | Notebook | Claude wrote the explanations and code cells of `01_transport.ipynb`, ran it from start to finish in a new kernel and added tests for the saved file. After a review it added the environment and training code to the notebook and a test that compares the saved text with a new run. The practice notebook was not reused. |
 
 Claude ran both test runners, coverage, the source audit and strict type checks locally for this work.
+
+## Rover training work
+
+| Area | Assistance and verification |
+| --- | --- |
+| Environment | Claude adapted the private practice environment into smaller modules and wrote its tests. They cover simultaneous moves, collisions, water damage, launches and the order of rewards and lake flips. |
+| Learning | Claude adapted the two update methods and the training loop, and wrote tests with values worked out by hand. |
+| Review fixes | Repeated reviews by Claude found weak tests, repeated code, unnamed values and a long run without progress messages. Claude fixed them after approval and inserted deliberate faults to check the tests again. |
+| Result check | Claude ran the full training with seed 17 for both methods and measured the counts in the README. Separate scripts with their own environment and learning rule reproduced the rover moves and, in short runs, the same Q-tables. Those scripts are not part of the repository. |
+| Documents | Claude drafted the rover sections of the README, the plan and this disclosure. |
+
+Claude ran both test runners, coverage, the source audit and strict type checks locally for this work. The author approved each step and made the commits.
