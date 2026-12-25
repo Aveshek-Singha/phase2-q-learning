@@ -53,3 +53,17 @@ Claude ran both test runners, coverage, the source audit and strict type checks 
 | Documents | Claude drafted the evaluation sections of the README, the plan and this disclosure. |
 
 Claude ran both test runners, coverage, the source audit and strict type checks locally for this work. The author approved each step and made the commits.
+
+## Rover comparison and notebook work
+
+| Area | Assistance and verification |
+| --- | --- |
+| Design | Claude proposed the comparison, the rule for choosing and the seeds. The author approved the plan before any run. |
+| Comparison | Claude wrote the schedule, the ranking, the parallel runs and the saved tables, with tests that use very short training runs. |
+| Results | Claude ran the experiment twice. All 36 runs gave the same results. A separate learner reproduced 13 of them. That script is not part of the repository. |
+| Charts | Claude wrote the rover charts and checked their colors for color blindness. A separate script recomputed every plotted reward, collision and lake entry. |
+| Notebook | Claude wrote the explanations and code cells of `02_rovers.ipynb`, ran it in a new kernel and extended the notebook tests to both files. The practice notebook was not reused. |
+| Review fixes | Repeated reviews by Claude found definitions in the wrong files, missing settings beside the charts, repeated color meanings and weak tests. Claude fixed them after approval and inserted deliberate faults to check the tests again. |
+| Documents | Claude drafted the new sections of the README, the plan and this disclosure. |
+
+Claude ran both test runners, coverage, the source audit and strict type checks locally for this work. The author approved each step and made the commits.
