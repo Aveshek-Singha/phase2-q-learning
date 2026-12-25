@@ -3,19 +3,18 @@ from functools import partial, reduce
 
 from fleet import Actions, Event, Events, Kind, World
 from mission import advance, create_mission, create_world
-from rovers import count_states, encode_rover
+from rovers import check_policy, encode_rover
 from settings import Rovers
 from survey import Activity, Case, Scene, Survey, Track, Trial
 from tallies import add_counts, count_events
 from tracks import create_track, update_track
 from training import Counts
-from validation import require
 from values import Policy
 
 
 def create_trial(lake: Rovers, policy: Policy, case: Case) -> Trial:
     """Use the seed and flip chance of the case, not of training."""
-    require(len(policy) == count_states(lake), "policy size")
+    check_policy(lake, policy)
     settings = lake._replace(seed=case.seed, flip=case.flip)
     return Trial(create_mission(settings), policy)
 

@@ -5,8 +5,8 @@ from unittest import TestCase
 from directions import MOVES, WAIT
 from fleet import Kind, Rover
 from rovers import (
-    count_states, create_rover, encode_rover, has_collected, has_delivered,
-    move_rover,
+    check_policy, count_states, create_rover, encode_rover, has_collected,
+    has_delivered, move_rover,
 )
 from settings import ConfigurationError
 from tests.constants import (
@@ -92,3 +92,9 @@ class State(TestCase):
     def test_every_observation_has_its_own_number(self) -> None:
         self.assertEqual(count_states(FLEET), 200)
         self.assertEqual(sorted(list_states()), list(range(200)))
+
+    def test_policy_needs_exactly_one_action_per_state(self) -> None:
+        check_policy(FLEET, (WAIT,) * 200)
+        for size in (199, 201):
+            with self.assertRaisesRegex(ConfigurationError, "policy size"):
+                check_policy(FLEET, (WAIT,) * size)
