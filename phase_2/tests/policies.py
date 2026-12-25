@@ -23,6 +23,11 @@ TURNS = {
     Rover(Kind.TYPE_B, 2, EMPTY): LEFT, Rover(Kind.TYPE_B, 21, EMPTY): RIGHT,
     Rover(Kind.TYPE_B, 22, LOADED): LEFT, Rover(Kind.TYPE_B, 1, LOADED): RIGHT,
 }
+# A needless loop beside the pad of Type A.
+LOOP = {
+    Rover(Kind.TYPE_A, 10, EMPTY): DOWN, Rover(Kind.TYPE_A, 15, EMPTY): RIGHT,
+    Rover(Kind.TYPE_A, 16, EMPTY): UP,
+}
 
 
 def pick_ahead(rover: Rover, is_flooded: bool) -> int:
@@ -58,6 +63,11 @@ def pick_lingering(rover: Rover, is_flooded: bool) -> int:
     return pick_careful(rover, is_flooded)
 
 
+def pick_looping(rover: Rover, is_flooded: bool) -> int:
+    """Cross safely, but walk two extra cells on every trip."""
+    return LOOP.get(rover, pick_careful(rover, is_flooded))
+
+
 def list_views() -> tuple[tuple[Rover, bool], ...]:
     """List everything a rover can see."""
     flags = (EMPTY, LOADED)
@@ -77,4 +87,5 @@ CARELESS = write_policy(pick_ahead)
 CAREFUL = write_policy(pick_careful)
 AROUND = write_policy(pick_around)
 LINGERING = write_policy(pick_lingering)
+LOOPING = write_policy(pick_looping)
 IDLE = (WAIT,) * count_states(FLEET)

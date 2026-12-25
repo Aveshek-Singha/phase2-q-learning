@@ -5,6 +5,7 @@ from directions import WAIT
 from fleet import Kind, Rover
 from hazards import score_moves
 from rovers import move_rover
+from survey import Activity
 from tallies import add_counts, count_events
 from tests.constants import DOWN, EMPTY, FLEET, LEFT, LOADED, RIGHT, UP
 from training import Counts
@@ -39,4 +40,10 @@ class Tally(TestCase):
         first, second = Counts(*range(7)), Counts(*range(10, 17))
         self.assertEqual(
             add_counts(first, second), Counts(10, 12, 14, 16, 18, 20, 22),
+        )
+
+    def test_route_counts_add_up_in_the_same_way(self) -> None:
+        first, second = Activity(*range(10)), Activity(*range(20, 30))
+        self.assertEqual(
+            add_counts(first, second), Activity(*range(20, 40, 2)),
         )

@@ -33,6 +33,7 @@ class Activity(NamedTuple):
 
     Crossings are trips through the lake both ways. Other trips are
     detours. Distance counts the cells travelled on finished trips.
+    Waits cover all steps, also those of a trip still open at the end.
     """
 
     out_dry: int = 0

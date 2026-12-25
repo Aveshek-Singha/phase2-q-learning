@@ -9,12 +9,12 @@ from survey import Activity
 from tests.constants import FLEET
 from tests.policies import AROUND, CAREFUL, CARELESS, IDLE, LINGERING
 from tests.surveys import (
-    DRY_START, FLOODED_START, PAIR, STILL, count_wrong, get_harm,
-    list_activity, list_crossings, list_trips, run_case,
+    DRY_START, FLOODED_START, PAIR, STILL, TRIP, list_crossings,
+    list_trips, run_case,
 )
 from training import Counts
+from verdict import count_wrong, get_harm, list_activity
 
-TRIP = Activity(out_dry=1, back_dry=1, crossings=1, distance=8)
 
 
 class HandWorked(TestCase):
