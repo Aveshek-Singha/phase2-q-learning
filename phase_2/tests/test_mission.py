@@ -7,7 +7,7 @@ from mission import advance, create_mission, create_stream, create_world
 from tests.constants import DOWN, EMPTY, FLEET, LEFT, RIGHT
 from tests.worlds import (
     DRY_MEETING, DRY_WEST, RETURNING, delay_launch, list_floods,
-    list_rewards,
+    list_rewards, list_starts,
 )
 
 ALWAYS, NEVER = FLEET._replace(flip=1.0), FLEET._replace(flip=0.0)
@@ -52,9 +52,11 @@ class Launch(TestCase):
         self.assertEqual({slot.delay for slot in slots}, set(range(8)))
 
     def test_lake_can_start_dry_or_flooded(self) -> None:
-        lakes = (FLEET._replace(seed=seed) for seed in range(20))
-        worlds = tuple(create_world(create_mission(lake)) for lake in lakes)
-        self.assertEqual({world.is_flooded for world in worlds}, {False, True})
+        self.assertEqual(set(list_starts(per_type=1)), {False, True})
+
+    def test_fleet_size_does_not_change_how_the_lake_starts(self) -> None:
+        small, large = list_starts(per_type=1), list_starts(per_type=MANY)
+        self.assertEqual(small, large)
 
     def test_rover_acts_only_after_its_delay(self) -> None:
         for delay in (2, 1):

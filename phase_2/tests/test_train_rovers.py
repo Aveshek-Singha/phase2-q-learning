@@ -47,8 +47,8 @@ class Schedule(TestCase):
             samples = learn_rovers(SHORT, Method.EXPECTED).samples
         self.assertEqual(len(logs.output), len(samples) - 1)
         for line, sample in zip(logs.output, samples[1:]):
-            self.assertIn(f"window {sample.window},", line)
-            self.assertIn(str(sample.counts), line)
+            start = f"window {sample.window}, exploration {sample.chance:.2f}"
+            self.assertIn(f"{start}, {sample.counts}", line)
 
     def test_every_step_moves_or_delays_each_rover(self) -> None:
         lake = SHORT._replace(delay_choices=1)

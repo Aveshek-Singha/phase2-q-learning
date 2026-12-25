@@ -8,7 +8,7 @@ from settings import Rovers
 from values import Policy, Table
 
 FULL_EXPLORATION = 1.0
-LOG_FORMAT = "%(asctime)s [%(levelname)s] %(message)s"
+LOG_FORMAT = "%(asctime)s [%(levelname)s] %(name)s: %(message)s"
 
 
 class Method(StrEnum):

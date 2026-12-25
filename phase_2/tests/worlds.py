@@ -3,8 +3,8 @@ from functools import partial
 from itertools import accumulate, repeat
 
 from fleet import Actions, Events, Kind, Mission, Rover, Slot, World
-from mission import advance
-from tests.constants import EMPTY, LOADED
+from mission import advance, create_mission, create_world
+from tests.constants import EMPTY, FLEET, LOADED
 
 WEST_SHORE = Slot(Rover(Kind.TYPE_A, 11, EMPTY), delay=0)
 NORTH_SHORE = Slot(Rover(Kind.TYPE_B, 7, EMPTY), delay=0)
@@ -12,10 +12,18 @@ RETURNING = Slot(Rover(Kind.TYPE_A, 11, LOADED), delay=0)
 DRY_WEST = World(is_flooded=False, slots=(WEST_SHORE,))
 DRY_MEETING = World(is_flooded=False, slots=(WEST_SHORE, NORTH_SHORE))
 STEPS = 60
+SEEDS = range(20)
 
 
 def delay_launch(delay: int) -> World:
     return DRY_WEST._replace(slots=(WEST_SHORE._replace(delay=delay),))
+
+
+def list_starts(per_type: int) -> tuple[bool, ...]:
+    """Show how the lake starts under several seeds."""
+    fleet = FLEET._replace(per_type=per_type)
+    missions = (create_mission(fleet._replace(seed=seed)) for seed in SEEDS)
+    return tuple(create_world(mission).is_flooded for mission in missions)
 
 
 def list_rewards(events: Events) -> tuple[int | None, ...]:
