@@ -31,7 +31,33 @@ Training runs in windows of 50 steps. A window sets the exploration rate and is 
 
 The lake, the launches and the exploration use separate random streams from one seed. What the rovers choose therefore never changes the sequence of lake flips.
 
+## Test of the frozen rovers
+
 Check that Type A enters only when dry and Type B only when flooded. Count entries in both directions, deliveries, detours, collisions and water exposure. Zero collisions alone could mean one group never entered the lake.
+
+Two tests decide together. The first follows the frozen policy from both pads through every situation it can reach. A situation is the type, cell, load and lake state of one rover. After each step both lake states are possible, so the check does not depend on the flip chance. It looks for two faults:
+
+- **Wrong** means that a move ends in the lake while the lake is in the state of the other type. Staying counts as well as entering.
+- **Stuck** means that no delivery can follow, whatever the lake does.
+
+One rover at a time is enough. All rovers of a step share one lake state, so without a wrong situation the types never end a step in the lake together.
+
+The second test runs the policy for 10,000 steps with three new seeds and both starting states. It needs no fault, at least two full crossings by each type and the shortest route on every finished trip. A trip is a crossing if the rover passes straight through the lake on the way out and on the way back.
+
+```mermaid
+flowchart LR
+    M[mission] --> T[train_rovers]
+    M --> S[simulate]
+    K[tracks] --> S
+    T --> E[rover_eval]
+    S --> E
+    V[verify_policy] --> E
+    S --> D[verdict]
+    V --> D
+    D --> E
+```
+
+An arrow points from a module to one that uses it. `verify_policy` checks every reachable situation. `simulate` runs the frozen policy in the training environment from `mission`, and `tracks` follows each rover. `verdict` turns both results into one decision. The data types live in `survey`, `proof` and `exam`.
 
 ## Planned components
 

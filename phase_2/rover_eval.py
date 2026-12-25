@@ -1,6 +1,6 @@
 """Train both rover types, then test the frozen policy.
 
-Running this file prints every result and fails unless the policy
+Running this file logs every result and fails unless the policy
 passes the exact check and every deciding run.
 """
 import logging

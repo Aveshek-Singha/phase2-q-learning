@@ -40,3 +40,16 @@ Claude ran both test runners, coverage, the source audit and strict type checks 
 | Documents | Claude drafted the rover sections of the README, the plan and this disclosure. |
 
 Claude ran both test runners, coverage, the source audit and strict type checks locally for this work. The author approved each step and made the commits.
+
+## Rover evaluation work
+
+| Area | Assistance and verification |
+| --- | --- |
+| Design | Claude proposed the two tests and the rules for passing after studying the private practice evaluation. The author approved the plan. |
+| Test runs | Claude wrote the frozen simulation and the counts of lake entries, stays, crossings, detours and distance. The tests use short trips worked out by hand and scripted policies that cross safely, cross carelessly, go around, wait or take a needless loop. |
+| Exact check | Claude wrote the search through every reachable situation and tests with good, wrong and stuck policies. |
+| Review fixes | Repeated reviews by Claude found that a rover staying in the lake was not counted, that longer routes could pass and that some tests were too weak. Claude fixed them after approval and inserted deliberate faults to check the tests again. |
+| Result check | Claude ran the training and test with seed 17 and measured the results in the README. Separate scripts with their own environment, route counts, search and verdict gave the same results. Those scripts are not part of the repository. |
+| Documents | Claude drafted the evaluation sections of the README, the plan and this disclosure. |
+
+Claude ran both test runners, coverage, the source audit and strict type checks locally for this work. The author approved each step and made the commits.

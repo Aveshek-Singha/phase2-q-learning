@@ -9,7 +9,7 @@ from verify_policy import is_proven
 
 
 def list_activity(survey: Survey) -> tuple[Activity, ...]:
-    """Add up the runs of Type A and of Type B."""
+    """Add up the rovers of Type A and of Type B in one run."""
     return tuple(sum_activity(survey, kind) for kind in Kind)
 
 

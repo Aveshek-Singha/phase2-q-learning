@@ -15,9 +15,11 @@ $python = (Resolve-Path .venv/Scripts/python.exe).Path
 
 ## Current status
 
-The courier environment, training loop, frozen policy test, saved results, plots and notebook are complete. The rover environment and training loop are complete. The independent test of the trained rovers, the comparison of settings and the rover notebook are still to come. A private practice version informed this work.
+The courier environment, training loop, frozen policy test, saved results, plots and notebook are complete. The rover environment, training loop and test of the frozen policy are complete. The comparison of settings and the rover notebook are still to come. A private practice version informed this work.
 
-With the settings in `config.json` and seed 17, training stopped after 1,500 episodes. The frozen policy then delivered the item in all 625 start and pickup pairs. The longest route took 9 moves against a limit of 10. Across all pairs, the routes used 58 more moves in total than the shortest possible routes.
+After one training run with seed 17, the rover policy passed its test. In every situation the rovers can reach, Type A enters the lake only when it is dry and Type B only when it is flooded. In 30 test runs of 10,000 steps there was no collision and no water damage. [Test the trained rovers](#test-the-trained-rovers) shows the numbers and limits.
+
+For the courier, with the settings in `config.json` and seed 17, training stopped after 1,500 episodes. The frozen policy then delivered the item in all 625 start and pickup pairs. The longest route took 9 moves against a limit of 10. Across all pairs, the routes used 58 more moves in total than the shortest possible routes.
 
 | Training episodes | Pairs delivered within 10 moves |
 | ---: | ---: |
@@ -112,13 +114,50 @@ With the settings in `config.json` and seed 17, the log showed these counts. Eac
 | 20,000 | 7% | 13,821 | 13,890 | 1,394 |
 | 30,000 | 2% | 14,520 | 14,536 | 365 |
 
-These are training counts, not a safety test. Rovers still take 2% random actions at the end, and collisions still happen. The table also does not show when each type entered the lake. The next milestone tests the frozen policy for that. The full run used one seed.
+These are training counts, not a safety test. Rovers still take 2% random actions at the end, and collisions still happen. The table also does not show when each type entered the lake. The next section tests the frozen policy for that. The full run used one seed.
 
 A window is a block of 50 steps, not an episode. Rovers keep their places when the next window starts. The assignment suggests 30,000 to 100,000 episodes. This run completed about 1.2 million deliveries in 30,000 windows, so it is much longer if one delivery counts as one episode. The later comparison will check whether fewer windows are enough.
 
 The lake may change after every step, so the Q update must consider both possible lake states. The main run weighs both by the flip chance in the settings. This means the learning rule knows that chance, although the rovers never see it. A second method uses only the lake state that followed the step and does not need the chance. [The plan](docs/phase-2-plan.md#part-2--shared-lake) gives both formulas.
 
 The command saves no files. Saved rover results and plots come with the notebook.
+
+## Test the trained rovers
+
+Run this from the repository root. It trains the rovers again as above, freezes the last policy and tests it without exploration or learning. After training, the test runs for one to two minutes without a message. Then it logs all results together and ends with an error if the policy fails. Full runs took 13 to 20 minutes on the development computer.
+
+```powershell
+$python = (Resolve-Path .venv/Scripts/python.exe).Path
+& $python phase_2/rover_eval.py
+```
+
+The policy must pass two tests.
+
+1. **Every reachable situation.** The check starts at both pads and follows the policy through every cell, load and lake state it can lead to. After each step it considers a dry and a flooded lake. It fails if Type A ends a move in a flooded lake, if Type B ends a move in a dry lake, or if a rover can reach a situation from which it never delivers.
+2. **Six long runs.** Three seeds that training did not use each start with a dry and with a flooded lake and run for 10,000 steps. Every run needs zero lake entries or stays in the wrong state, zero collisions and zero water damage. Each type must cross the lake both ways on at least two trips. Every finished trip must take the shortest route of eight cells.
+
+All rovers see the same lake state in one step. If Type A is in the lake only when it is dry and Type B only when it is flooded, they cannot meet there. The long runs confirm this and show that the rovers do cross. Without them, a policy that always goes around the lake would look safe.
+
+With the settings in `config.json` and training seed 17, the policy passed. Each type can reach 16 situations and none of them is faulty. The table shows the lowest and highest number of trips through the lake in one run.
+
+| Flip chance | Runs | Trips, Type A | Trips, Type B | Steps in the wrong state | Collisions | Water damage | Extra cells |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 0.5 | 6 | 5,887 to 5,927 | 5,890 to 5,931 | 0 | 0 | 0 | 0 |
+| 0.25 | 6 | 5,105 to 5,256 | 5,118 to 5,265 | 0 | 0 | 0 | 0 |
+| 0.75 | 6 | 6,233 to 6,271 | 6,229 to 6,267 | 0 | 0 | 0 | 0 |
+| 0, always dry | 3 | 6,943 to 6,961 | 0 | 0 | 0 | 0 | 0 |
+| 0, always flooded | 3 | 0 | 6,943 to 6,962 | 0 | 0 | 0 | 0 |
+| 1 | 6 | 6,647 to 6,678 | 6,646 to 6,676 | 0 | 0 | 0 | 0 |
+
+Only the first row decides the verdict, because training used the same flip chance. The other rows use the same seeds and show how the policy behaves when the lake changes at another pace. When the lake never changes, one type waits at the shore for the whole run.
+
+The sampled method did not pass with the same seed and settings. Its final policy sends a loaded Type B rover into the lake when it is dry, and Type A always walks around the lake on the way to its site. The six deciding runs had 697 to 737 steps with a collision each. The command above does not repeat this result, because it trains only with the expected method.
+
+These results have limits.
+
+- They cover one training seed for each method. The comparison of settings will add more seeds.
+- The long runs use the same environment code as training, so an error in the rules could affect both. The tests check those rules against steps worked out by hand.
+- The verdict covers this map, with its fixed pads, sites and lake.
 
 ## Save results and plots
 
@@ -143,7 +182,7 @@ Cells in the tables are numbered from 0, row by row. The plots number rows and c
 
 ## Settings and behavior
 
-[config.json](phase_2/config.json) contains four required objects. The transport and rover sections define the grid, rewards and learning settings. The evaluation and experiment sections reserve settings for later comparisons. The loader checks all four together. Invalid files and malformed settings raise `ConfigurationError`.
+[config.json](phase_2/config.json) contains four required objects. The transport and rover sections define the grid, rewards and learning settings. The evaluation section sets the seeds, length, flip chances and minimum trips of the rover test. Its two progress settings and the experiment section are reserved for later comparisons. The loader checks all four together. Invalid files and malformed settings raise `ConfigurationError`.
 
 The training configuration requires a positive learning rate up to 1 and a discount below 1. Transport allows a zero discount. Rover training and its experiment grid use positive discounts. The courier test limit is 10 moves and training must stay below 20,000 episodes.
 
@@ -154,6 +193,6 @@ The shared grid keeps an agent in place when a move crosses a boundary. Transpor
 1. Foundation complete — configuration, movement rules and tested Q-learning updates.
 2. Transport complete — training, the test of all pairs, saved results, plots and the notebook.
 3. Rover training complete — simultaneous movement, the shared lake and training of both types.
-4. Test crossing safety and deliveries independently.
+4. Rover test complete — a check of every reachable situation and long runs with the frozen policy.
 5. Compare settings and integrate the rover notebook.
 6. Publish reproducible results, limitations and walkthroughs.
