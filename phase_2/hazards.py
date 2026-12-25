@@ -5,9 +5,16 @@ from rovers import has_collected, has_delivered
 from settings import Rovers
 
 
+def list_active[Item: (Move, Event)](
+    items: tuple[Item | None, ...]
+) -> tuple[Item, ...]:
+    """Leave out the rovers that wait for their launch."""
+    return tuple(item for item in items if item)
+
+
 def has_collision(lake: Rovers, moves: Moves) -> bool:
     """Only rovers of different types collide, and only in the lake."""
-    ends = tuple(move.end for move in moves if move)
+    ends = tuple(move.end for move in list_active(moves))
     kinds = {rover.kind for rover in ends if rover.cell == lake.lake}
     return len(kinds) == len(Kind)
 

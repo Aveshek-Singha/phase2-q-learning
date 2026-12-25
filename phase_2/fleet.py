@@ -21,6 +21,7 @@ class Kind(IntEnum):
 class Stream(StrEnum):
     WATER = "water"
     LAUNCH = "launch"
+    EXPLORE = "explore"
 
 
 class Rover(NamedTuple):
