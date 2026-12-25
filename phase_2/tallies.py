@@ -1,10 +1,11 @@
-"""Count what happened to the fleet while it was training."""
+"""Count what happened to the fleet in training and test runs."""
 from functools import reduce
 from operator import add
 
 from fleet import Event, Events, Kind
 from hazards import list_active
 from rovers import has_delivered
+from survey import Activity
 from training import Counts
 
 
@@ -28,8 +29,10 @@ def count_harm(events: tuple[Event, ...]) -> Counts:
     return Counts(collisions=int(hits > 0), hits=hits, soaked=soaked)
 
 
-def add_counts(first: Counts, second: Counts) -> Counts:
-    return Counts(*map(add, first, second))
+def add_counts[Tally: (Counts, Activity)](
+    first: Tally, second: Tally
+) -> Tally:
+    return type(first)(*map(add, first, second))
 
 
 def count_events(events: Events) -> Counts:

@@ -4,6 +4,7 @@ from fleet import DELIVERY, FLAG_VALUES, PICKUP, Kind, Move, Rover
 from grid import shift
 from settings import Rovers
 from validation import require
+from values import Policy
 
 
 def create_rover(lake: Rovers, kind: Kind) -> Rover:
@@ -51,3 +52,8 @@ def encode_rover(lake: Rovers, rover: Rover, is_flooded: bool) -> int:
     load = rover.kind * FLAG_VALUES + rover.has_sample
     group = load * FLAG_VALUES + is_flooded
     return group * count_cells(lake) + rover.cell
+
+
+def check_policy(lake: Rovers, policy: Policy) -> None:
+    """A policy needs one action for every state."""
+    require(len(policy) == count_states(lake), "policy size")
