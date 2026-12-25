@@ -17,6 +17,10 @@ class Recorded(TestCase):
         self.assertEqual(used.evaluation, settings.evaluation)
         self.assertEqual(used.experiment, settings.experiment)
 
+    def test_recorded_lines_end_alike_on_every_system(self) -> None:
+        for name in StudyFile:
+            self.assertNotIn(b"\r", (RESULTS / name).read_bytes())
+
     def test_every_confirmation_run_passed(self) -> None:
         _, final = load_both(RESULTS)
         self.assertTrue(all(result.is_passed for result in final))

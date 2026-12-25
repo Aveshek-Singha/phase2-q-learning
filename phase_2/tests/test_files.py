@@ -33,6 +33,12 @@ class Files(TestCase):
             data = json.loads(path.read_bytes())
         self.assertEqual(data, {"seed": 17, "rates": [0.25, 0.95]})
 
+    def test_json_lines_end_alike_on_every_system(self) -> None:
+        with TemporaryDirectory() as folder:
+            path = Path(folder) / "data.json"
+            write_json(path, {"seed": 17})
+            self.assertEqual(path.read_bytes(), b'{\n  "seed": 17\n}\n')
+
     def test_figure_is_saved_as_png(self) -> None:
         with TemporaryDirectory() as folder:
             path = Path(folder) / "figure.png"
