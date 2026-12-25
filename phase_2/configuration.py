@@ -10,6 +10,7 @@ from settings import (
     ConfigurationError, Evaluation, Experiment, Field, Json, Model, Number,
     RawSection, Rovers, Settings, Transport,
 )
+from study_checks import check_study
 from validation import require
 from validation import validate as validate
 
@@ -92,4 +93,8 @@ def build(data: RawSection) -> Settings:
     )
 
 
-BOARD, LAKE, TESTS, STUDY = validate(parse(CONFIG))
+def load_settings(path: Path) -> Settings:
+    return check_study(validate(parse(path)))
+
+
+BOARD, LAKE, TESTS, STUDY = load_settings(CONFIG)

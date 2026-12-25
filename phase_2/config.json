@@ -63,7 +63,9 @@
   "experiment": {
     "gammas": [
       0.9,
-      0.95,
+      0.92,
+      0.94,
+      0.96,
       0.99
     ],
     "seeds": [
@@ -71,10 +73,11 @@
       41,
       83
     ],
-    "screen_seed": 211,
-    "compare_seed": 401,
-    "screen_windows": 3000,
-    "benchmark_seed": 101,
-    "benchmark_windows": 100
+    "confirm_seeds": [
+      29,
+      53,
+      97
+    ],
+    "screen_windows": 2500
   }
 }

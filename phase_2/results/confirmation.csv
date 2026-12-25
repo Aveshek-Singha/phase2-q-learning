@@ -1,0 +1,7 @@
+method,gamma,seed,windows,is_passed,trips,passed_checks,wrong_views,stuck_views,collisions,detours,extra_cells
+expected,0.9,29,2500,True,5887,1,0,0,0,0,0
+expected,0.9,53,2500,True,5887,1,0,0,0,0,0
+expected,0.9,97,2500,True,5887,1,0,0,0,0,0
+expected,0.9,29,30000,True,5887,1,0,0,0,0,0
+expected,0.9,53,30000,True,5887,1,0,0,0,0,0
+expected,0.9,97,30000,True,5887,1,0,0,0,0,0

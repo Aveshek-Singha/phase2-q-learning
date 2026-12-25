@@ -54,13 +54,12 @@ class Evaluation(NamedTuple):
 
 
 class Experiment(NamedTuple):
+    """Short runs compare the settings. New seeds confirm the best."""
+
     gammas: tuple[float, ...]
     seeds: tuple[int, ...]
-    screen_seed: int
-    compare_seed: int
+    confirm_seeds: tuple[int, ...]
     screen_windows: int
-    benchmark_seed: int
-    benchmark_windows: int
 
 
 class Settings(NamedTuple):

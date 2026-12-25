@@ -4,20 +4,23 @@ How can a courier learn to deliver an item, and how can two groups of rovers lea
 
 [Assignment](https://freezing-mask-af3.notion.site/Practical-Assignment-37cd52f73f1a80dd9cfde4396ab2d31f#37cd52f73f1a813f9d78e55113a2d377) · [Design](docs/phase-2-plan.md) · [Preparation and AI use](docs/ai-use.md)
 
-## Open the notebook
+## Open the notebooks
 
-[01_transport.ipynb](01_transport.ipynb) explains the task, the learning rule, the settings and the test, and shows the main code with the saved results of a full run. To run it yourself, finish the setup below, start JupyterLab from the repository root and choose **Restart Kernel and Run All Cells**.
+- [01_transport.ipynb](01_transport.ipynb) covers Part 1, the courier.
+- [02_rovers.ipynb](02_rovers.ipynb) covers Part 2, the two rover types and the lake.
+
+Each notebook explains the task, the learning rule, the settings and the test, and shows the main code with the saved results of a full run. To run one yourself, finish the setup below, start JupyterLab from the repository root, open the notebook and choose **Restart Kernel and Run All Cells**. The rover notebook took about three minutes on the development computer.
 
 ```powershell
 $python = (Resolve-Path .venv/Scripts/python.exe).Path
-& $python -m jupyterlab 01_transport.ipynb
+& $python -m jupyterlab
 ```
 
 ## Current status
 
-The courier environment, training loop, frozen policy test, saved results, plots and notebook are complete. The rover environment, training loop and test of the frozen policy are complete. The comparison of settings and the rover notebook are still to come. A private practice version informed this work.
+Both parts are complete: environments, training, tests of the frozen policies, saved results, plots and notebooks. The final evidence and the video walkthroughs are still to come. A private practice version informed this work.
 
-After one training run with seed 17, the rover policy passed its test. In every situation the rovers can reach, Type A enters the lake only when it is dry and Type B only when it is flooded. In 30 test runs of 10,000 steps there was no collision and no water damage. [Test the trained rovers](#test-the-trained-rovers) shows the numbers and limits.
+With the settings in `config.json` and seed 17, the rover policy passed its test. In every situation the rovers can reach, Type A enters the lake only when it is dry and Type B only when it is flooded. In 30 test runs of 10,000 steps there was no collision and no water damage. [Test the trained rovers](#test-the-trained-rovers) shows the numbers and limits. A [comparison](#compare-the-settings) of two update methods and five discounts supports the chosen settings. It also shows that a much shorter training is enough, so the rover notebook uses that.
 
 For the courier, with the settings in `config.json` and seed 17, training stopped after 1,500 episodes. The frozen policy then delivered the item in all 625 start and pickup pairs. The longest route took 9 moves against a limit of 10. Across all pairs, the routes used 58 more moves in total than the shortest possible routes.
 
@@ -52,7 +55,9 @@ try {
     & $python -m tests.style
     if ($LASTEXITCODE) { throw "Code checks failed" }
     & $python -m tests.style ../01_transport.ipynb
-    if ($LASTEXITCODE) { throw "Notebook code checks failed" }
+    if ($LASTEXITCODE) { throw "Courier notebook checks failed" }
+    & $python -m tests.style ../02_rovers.ipynb
+    if ($LASTEXITCODE) { throw "Rover notebook checks failed" }
     & $python -m pytest -q --cov --cov-config=coverage.ini --cov-report=term-missing
     if ($LASTEXITCODE) { throw "Tests or coverage failed" }
     & $python -m mypy --strict .
@@ -62,7 +67,7 @@ try {
 }
 ```
 
-The two runners exercise the same tests. Coverage must reach 80%. It includes the style checker and source readers. Test cases and command-line entry points are excluded. The source checker flags function length, parameter count, missing annotations and selected style violations. Use typed functions for callbacks because Python lambdas cannot declare parameter or return types. One test runs the notebook code again and compares its text with the saved output. After a change to the code or settings, run the notebook from a fresh kernel and save it. Charts are not compared. Review behavior and naming manually too.
+The two runners exercise the same tests. Coverage must reach 80%. It includes the style checker and source readers. Test cases and command-line entry points are excluded. The source checker flags function length, parameter count, missing annotations and selected style violations. Use typed functions for callbacks because Python lambdas cannot declare parameter or return types. Two tests run the code of the notebooks again and compare its text with the saved output. The rover notebook trains again, so each runner took about four minutes on the development computer. After a change to the code or settings, run the notebooks from a fresh kernel and save them. Charts are not compared. Review behavior and naming manually too.
 
 ## Train the courier
 
@@ -116,11 +121,11 @@ With the settings in `config.json` and seed 17, the log showed these counts. Eac
 
 These are training counts, not a safety test. Rovers still take 2% random actions at the end, and collisions still happen. The table also does not show when each type entered the lake. The next section tests the frozen policy for that. The full run used one seed.
 
-A window is a block of 50 steps, not an episode. Rovers keep their places when the next window starts. The assignment suggests 30,000 to 100,000 episodes. This run completed about 1.2 million deliveries in 30,000 windows, so it is much longer if one delivery counts as one episode. The later comparison will check whether fewer windows are enough.
+A window is a block of 50 steps, not an episode. Rovers keep their places when the next window starts. The assignment suggests 30,000 to 100,000 episodes. This run completed about 1.2 million deliveries in 30,000 windows, so it is much longer if one delivery counts as one episode. The [comparison](#compare-the-settings) found that 2,500 windows, about 100,000 deliveries, are enough. The setting stays at 30,000 because the results in this section and the next come from that run.
 
 The lake may change after every step, so the Q update must consider both possible lake states. The main run weighs both by the flip chance in the settings. This means the learning rule knows that chance, although the rovers never see it. A second method uses only the lake state that followed the step and does not need the chance. [The plan](docs/phase-2-plan.md#part-2--shared-lake) gives both formulas.
 
-The command saves no files. Saved rover results and plots come with the notebook.
+The command saves no files. [Save the rover charts](#save-the-rover-charts) describes a shorter run that does.
 
 ## Test the trained rovers
 
@@ -155,11 +160,68 @@ The sampled method did not pass with the same seed and settings. Its final polic
 
 These results have limits.
 
-- They cover one training seed for each method. The comparison of settings will add more seeds.
+- They cover one training seed for each method. The next section adds more seeds.
 - The long runs use the same environment code as training, so an error in the rules could affect both. The tests check those rules against steps worked out by hand.
 - The verdict covers this map, with its fixed pads, sites and lake.
 
-## Save results and plots
+## Compare the settings
+
+The assignment warns that results are very sensitive to the discount. This experiment trains both update methods with five discounts and three seeds each, for 2,500 windows. Then it trains the best combination again with three new seeds. It took about 25 minutes on the development computer with three runs at a time.
+
+```powershell
+$python = (Resolve-Path .venv/Scripts/python.exe).Path
+& $python phase_2/experiment.py
+```
+
+The rule for choosing was written before the runs. The combination that passes with the most seeds wins. More trips through the lake decide a tie, then more passing policies during training. If all are equal, the first in the list wins. The winner must pass with every seed.
+
+During the comparison, each of the six saved policies of a run, the first of them before training, takes the exact check and two short runs of 1,000 steps with a seed used only for this. The table counts the seeds whose last policy passed.
+
+| Discount | Sampled updates | Expected updates |
+| ---: | ---: | ---: |
+| 0.90 | 0 of 3 | 3 of 3 |
+| 0.92 | 0 of 3 | 2 of 3 |
+| 0.94 | 0 of 3 | 3 of 3 |
+| 0.96 | 0 of 3 | 2 of 3 |
+| 0.99 | 0 of 3 | 0 of 3 |
+
+The rule chose expected updates with a discount of 0.90. Trained with seeds 29, 53 and 97, this combination passed the full test of six long runs every time, both after 2,500 and after 30,000 windows. The type that crossed less often still made at least 5,887 trips in every run, without a collision or detour.
+
+These results have limits.
+
+- 0.90 and 0.94 are exactly equal in every number the rule uses. 0.90 won only because it comes first in the list. It was also the setting before the comparison, so the result supports it but does not single it out.
+- Three seeds are few. One failure at 0.92 or 0.96 can be chance.
+- The sampled method failed with every discount after this short training. It might learn with other settings or more time.
+
+The recorded results are in [phase_2/results](phase_2/results). A new run saves the same three files in a new folder under `outputs/phase_2/` and leaves the recorded ones alone.
+
+| File | Contents |
+| --- | --- |
+| `settings.json` | All settings of the run |
+| `comparison.csv` | The 30 runs of the comparison |
+| `confirmation.csv` | The six runs with new seeds |
+
+## Save the rover charts
+
+This trains both types with expected updates for 2,500 windows, as in the rover notebook, and saves the run in a new folder under `outputs/phase_2/`. It took about two minutes on the development computer.
+
+```powershell
+$python = (Resolve-Path .venv/Scripts/python.exe).Path
+& $python phase_2/rover_evidence.py
+```
+
+| File | Contents |
+| --- | --- |
+| `settings.json` | All settings of the run. The method is not a setting, because this command always uses expected updates. |
+| `rover_curves.csv` | The numbers behind the training and lake charts, one row for every 50 windows |
+| `rover_training.png` | Reward, collisions and exploration during training |
+| `lake_entries.png` | How often each type entered a dry and a flooded lake, for every saved policy |
+| `learned_moves.png` | The moves of the last policy in every situation it can reach |
+| `discounts.png` | The recorded comparison. This chart needs no training. |
+
+Reward and collisions are means per window since the row before. The first row describes the policy before training, so it has no means. The other columns count the entries of all rovers of one type in two test runs of 1,000 steps.
+
+## Save the courier results and plots
 
 This trains the courier again and saves the run in a new folder under `outputs/phase_2/`. Git ignores that folder, and an existing run is never replaced.
 
@@ -182,7 +244,7 @@ Cells in the tables are numbered from 0, row by row. The plots number rows and c
 
 ## Settings and behavior
 
-[config.json](phase_2/config.json) contains four required objects. The transport and rover sections define the grid, rewards and learning settings. The evaluation section sets the seeds, length, flip chances and minimum trips of the rover test. Its two progress settings and the experiment section are reserved for later comparisons. The loader checks all four together. Invalid files and malformed settings raise `ConfigurationError`.
+[config.json](phase_2/config.json) contains four required objects. The transport and rover sections define the grid, rewards and learning settings. The evaluation section sets the seeds, length, flip chances and minimum trips of the rover test. Its two progress settings define the shorter test of the comparison. The experiment section lists the discounts, seeds and training length to compare. The loader checks all four together. Invalid files and malformed settings raise `ConfigurationError`.
 
 The training configuration requires a positive learning rate up to 1 and a discount below 1. Transport allows a zero discount. Rover training and its experiment grid use positive discounts. The courier test limit is 10 moves and training must stay below 20,000 episodes.
 
@@ -194,5 +256,5 @@ The shared grid keeps an agent in place when a move crosses a boundary. Transpor
 2. Transport complete — training, the test of all pairs, saved results, plots and the notebook.
 3. Rover training complete — simultaneous movement, the shared lake and training of both types.
 4. Rover test complete — a check of every reachable situation and long runs with the frozen policy.
-5. Compare settings and integrate the rover notebook.
+5. Comparison and rover notebook complete — two update methods, five discounts, saved results and charts.
 6. Publish reproducible results, limitations and walkthroughs.

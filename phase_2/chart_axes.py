@@ -1,4 +1,7 @@
 """Prepare the figures, axes and labels shared by the charts."""
+from collections.abc import Sequence
+
+from matplotlib.artist import Artist
 from matplotlib.axes import Axes
 from matplotlib.figure import Figure
 
@@ -58,3 +61,8 @@ def add_label(axis: Axes, point: Point, label: Label) -> None:
         ha="center", va="center", fontsize=SMALL_TEXT, color=label.color,
         bbox={"fc": label.background, "ec": CLEAR, "pad": LABEL_PADDING},
     )
+
+
+def add_legend(figure: Figure, keys: Sequence[Artist]) -> None:
+    """Explain the marks below the charts, in one line."""
+    figure.legend(handles=keys, loc="outside lower center", ncols=len(keys))
