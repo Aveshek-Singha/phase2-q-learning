@@ -10,7 +10,7 @@ from settings import ROOT, Transport
 from study import JobRow
 
 OUTPUTS = ROOT.parent / "outputs" / ROOT.name
-# The recorded comparison of rover settings, kept in the repository.
+# The recorded comparison and runs, kept in the repository.
 RESULTS = ROOT / "results"
 PATH_SEPARATOR = " "
 # How the tables write a yes or no value.

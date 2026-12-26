@@ -1,0 +1,32 @@
+{
+  "board": {
+    "size": 5,
+    "goal": 24,
+    "seed": 17,
+    "episodes": 19500,
+    "checkpoint": 500,
+    "test_limit": 10,
+    "cap_factor": 2,
+    "alpha": 0.25,
+    "gamma": 0.95,
+    "decay": 12000,
+    "floor": 0.05,
+    "move": -1,
+    "pickup": 5,
+    "delivery": 20
+  },
+  "all_cases": {
+    "episodes": 1500,
+    "cases": 625,
+    "delivered": 625,
+    "worst_steps": 9,
+    "extra_steps": 58
+  },
+  "distinct_cells": {
+    "episodes": 1500,
+    "cases": 552,
+    "delivered": 552,
+    "worst_steps": 9,
+    "extra_steps": 52
+  }
+}
