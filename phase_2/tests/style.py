@@ -4,10 +4,11 @@ import json
 import sys
 from pathlib import Path
 from collections.abc import Iterator
+from tests.guards import inspect_conditions
 from tests.limits import Code, Function, Result, FUNCTIONS, RECEIVERS
 from settings import ROOT
 from tests.sources import read_sources
-from tests.limits import LIMIT, WIDTH, LINES, NEGATIVE, PARAMETERS, TEXT_WIDTH
+from tests.limits import LIMIT, WIDTH, LINES, PARAMETERS, TEXT_WIDTH
 
 
 def get_end_line(node: Function | ast.ClassDef) -> int:
@@ -40,27 +41,12 @@ def inspect(name: str, node: Function) -> Result:
     return Result(name, node.lineno, lines, len(args), code)
 
 
-def is_simple(node: ast.If) -> bool:
-    branches = (*node.body, *node.orelse)
-    children = (item for branch in branches for item in ast.walk(branch))
-    has_nested = any(isinstance(item, ast.If) for item in children)
-    banned = (ast.BoolOp, ast.Not, *NEGATIVE)
-    is_complex = any(isinstance(item, banned) for item in ast.walk(node.test))
-    return (has_nested, is_complex) == (False, False)
-
-
 def inspect_node(name: str, node: ast.AST) -> Iterator[Result]:
     if isinstance(node, FUNCTIONS):
         yield inspect(name, node)
-    if isinstance(node, ast.If):
-        yield inspect_guard(name, node)
+    yield from inspect_conditions(name, node)
     if isinstance(node, ast.ClassDef):
         yield from inspect_size(name, node)
-
-
-def inspect_guard(name: str, node: ast.If) -> Result:
-    code = Code.OK if is_simple(node) else Code.GUARD
-    return Result(name, node.lineno, 0, 0, code)
 
 
 def inspect_size(name: str, node: ast.ClassDef) -> Iterator[Result]:

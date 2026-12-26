@@ -1,11 +1,12 @@
 """Check the saved notebooks against a new run of their code."""
 import re
 from pathlib import Path
-from tempfile import TemporaryDirectory
 from unittest import TestCase
 
+from exam import Exam
+from tests.limits import NotebookRun
 from tests.notebooks import (
-    COURIER, ROVERS, list_code_cells, read_output, run_notebook,
+    COURIER, ROVERS, get_result, list_code_cells, read_output, run_notebook,
 )
 from tests.style import audit
 
@@ -19,14 +20,17 @@ FAILURE = re.compile(r'"output_type": "error"|"name": "stderr"')
 class SavedNotebook(TestCase):
     def compare_text(self, path: Path) -> None:
         saved = [read_output(cell) for cell in list_code_cells(path)]
-        with TemporaryDirectory() as folder:
-            self.assertEqual(run_notebook(path, Path(folder)), saved)
+        self.assertEqual(run_notebook(path).texts, saved)
 
     def test_courier_text_matches_a_new_run(self) -> None:
         self.compare_text(COURIER)
 
     def test_rover_text_matches_a_new_run(self) -> None:
         self.compare_text(ROVERS)
+
+    def test_result_of_another_type_is_refused(self) -> None:
+        with self.assertRaises(TypeError):
+            get_result(NotebookRun([], {"exam": None}), "exam", Exam)
 
     def test_cells_ran_once_in_order(self) -> None:
         for path in CHART_COUNTS:
