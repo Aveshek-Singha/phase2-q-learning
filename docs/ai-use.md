@@ -67,3 +67,14 @@ Claude ran both test runners, coverage, the source audit and strict type checks 
 | Documents | Claude drafted the new sections of the README, the plan and this disclosure. |
 
 Claude ran both test runners, coverage, the source audit and strict type checks locally for this work. The author approved each step and made the commits.
+
+## Submission evidence work
+
+| Area | Assistance and verification |
+| --- | --- |
+| Recorded runs | Claude ran both parts again from a new clone of the main branch, chose the files to keep and wrote tests that tie them to the current code. The author approved the plan first. |
+| Result check | Separate scripts checked all 625 courier cases against the movement and reward rules and recomputed the rover curves. Claude also compared the rover log with the tables in the README. Those scripts are not part of the repository. |
+| Review fixes | A review by Claude found an overlong test, a weak check of the log and an outdated comment. Claude fixed them and inserted deliberate faults to check the tests again. |
+| Documents | Claude drafted the results summary of the README and updated the plan and this disclosure. |
+
+Claude ran both test runners, coverage, the source audit and strict type checks locally for this work. The author approved each step and made the commits.

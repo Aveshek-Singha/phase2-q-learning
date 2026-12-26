@@ -84,7 +84,11 @@ flowchart LR
 
 `schedule` lists the training runs, `jobs` trains and tests one of them and `compare` applies the rule. `rover_evidence` draws the charts. The recorded tables are in `phase_2/results`, and a test checks that they belong to the current settings.
 
-## Planned components
+## Recorded runs
+
+`phase_2/results` also keeps one run of each part, so that the main numbers can be checked without training. `courier` and `rovers` hold the charts and the tables of the two evidence commands. `rover_test.txt` is the log of the full rover training and its test. Tests compare the courier tables with a new run. For the rovers they check the settings, the total of the collisions and every logged test run.
+
+## Components
 
 ```mermaid
 flowchart LR

@@ -4,6 +4,31 @@ How can a courier learn to deliver an item, and how can two groups of rovers lea
 
 [Assignment](https://freezing-mask-af3.notion.site/Practical-Assignment-37cd52f73f1a80dd9cfde4396ab2d31f#37cd52f73f1a813f9d78e55113a2d377) · [Design](docs/phase-2-plan.md) · [Preparation and AI use](docs/ai-use.md)
 
+## Results
+
+Both parts are complete. The table shows the frozen policies, which no longer explore or learn, after training with seed 17 and the settings in `config.json`.
+
+| Part | Target | Result |
+| --- | --- | --- |
+| 1, courier | Deliver from every start and pickup cell within 10 moves, after fewer than 20,000 training episodes | 625 of 625 pairs delivered after 1,500 episodes. The longest route took 9 moves. |
+| 2, rovers | Type A crosses the lake only when it is dry and Type B only when it is flooded, so they never collide there | No wrong crossing, no collision and no water damage in 30 test runs of 10,000 steps. In each of the six runs that decide, each type made at least 5,887 trips through the lake. |
+
+The courier learned to deliver every pair in three blocks of 500 episodes.
+
+![Pairs delivered, training reward and the result for each pickup cell](phase_2/results/courier/learning.png)
+
+The rovers learned to wait beside the lake until it suits them. This map comes from the shorter training of 2,500 windows that the rover notebook uses.
+
+![Learned moves of both rover types while the lake is dry and flooded](phase_2/results/rovers/learned_moves.png)
+
+These results have limits.
+
+- They cover the one board of each part that `config.json` describes.
+- The courier result uses one training seed. The rover settings also passed with [three new seeds](#compare-the-settings).
+- The rovers are safe only with the frozen policy. During training they still take random actions and collide.
+
+The files behind these results are in [phase_2/results](phase_2/results). The sections below explain them. The video walkthroughs are still to come. A private practice version informed this work.
+
 ## Open the notebooks
 
 - [01_transport.ipynb](01_transport.ipynb) covers Part 1, the courier.
@@ -15,23 +40,6 @@ Each notebook explains the task, the learning rule, the settings and the test, a
 $python = (Resolve-Path .venv/Scripts/python.exe).Path
 & $python -m jupyterlab
 ```
-
-## Current status
-
-Both parts are complete: environments, training, tests of the frozen policies, saved results, plots and notebooks. The final evidence and the video walkthroughs are still to come. A private practice version informed this work.
-
-With the settings in `config.json` and seed 17, the rover policy passed its test. In every situation the rovers can reach, Type A enters the lake only when it is dry and Type B only when it is flooded. In 30 test runs of 10,000 steps there was no collision and no water damage. [Test the trained rovers](#test-the-trained-rovers) shows the numbers and limits. A [comparison](#compare-the-settings) of two update methods and five discounts supports the chosen settings. It also shows that a much shorter training is enough, so the rover notebook uses that.
-
-For the courier, with the settings in `config.json` and seed 17, training stopped after 1,500 episodes. The frozen policy then delivered the item in all 625 start and pickup pairs. The longest route took 9 moves against a limit of 10. Across all pairs, the routes used 58 more moves in total than the shortest possible routes.
-
-| Training episodes | Pairs delivered within 10 moves |
-| ---: | ---: |
-| 0 | 1 of 625 |
-| 500 | 526 of 625 |
-| 1,000 | 615 of 625 |
-| 1,500 | 625 of 625 |
-
-The one delivery before training is the pair where the start, pickup and goal share a cell.
 
 ## Run the checks
 
@@ -67,7 +75,7 @@ try {
 }
 ```
 
-The two runners exercise the same tests. Coverage must reach 80%. It includes the style checker and source readers. Test cases and command-line entry points are excluded. The source checker flags function length, parameter count, missing annotations and selected style violations. Use typed functions for callbacks because Python lambdas cannot declare parameter or return types. Two tests run the code of the notebooks again and compare its text with the saved output. The rover notebook trains again, so each runner took about four minutes on the development computer. After a change to the code or settings, run the notebooks from a fresh kernel and save them. Charts are not compared. Review behavior and naming manually too.
+The two runners exercise the same tests. Coverage must reach 80%. It includes the style checker and source readers. Test cases and command-line entry points are excluded. The source checker flags function length, parameter count, missing annotations and selected style violations. Use typed functions for callbacks because Python lambdas cannot declare parameter or return types. Two tests run the code of the notebooks again and compare its text with the saved output. Others compare the recorded courier tables with a new training run and check that the recorded rover runs used the current settings. The rover notebook trains again, so each runner took about four minutes on the development computer. After a change to the code or settings, run the notebooks from a fresh kernel and save them. Charts are not compared. Review behavior and naming manually too.
 
 ## Train the courier
 
@@ -81,6 +89,17 @@ $python = (Resolve-Path .venv/Scripts/python.exe).Path
 Each episode draws a random start and pickup cell. It ends on delivery or after 50 moves. Every 500 episodes the policy is frozen and tested on all 625 pairs without exploration or learning. Training stops at the first test with no failures, or at 19,500 episodes. Exploration decays slowly over 12,000 episodes, so it was still high when this run stopped. The test uses only the best learned action in each state.
 
 The test covers every pair the courier can meet on this board, and it also decides when to stop. It is a complete check of the task, not an estimate on unseen boards.
+
+With the settings in `config.json` and seed 17, training stopped after 1,500 episodes. The frozen policy then delivered the item in all 625 start and pickup pairs. The longest route took 9 moves against a limit of 10. Across all pairs, the routes used 58 more moves in total than the shortest possible routes.
+
+| Training episodes | Pairs delivered within 10 moves |
+| ---: | ---: |
+| 0 | 1 of 625 |
+| 500 | 526 of 625 |
+| 1,000 | 615 of 625 |
+| 1,500 | 625 of 625 |
+
+The one delivery before training is the pair where the start, pickup and goal share a cell.
 
 The board size, goal and rewards can change. On a 7 × 7 or larger board with the goal in a corner, some shortest routes need more than 10 moves. Training there runs to the episode limit because not every pair can pass.
 
@@ -110,7 +129,7 @@ Each log line gives the counts since the previous line.
 
 `hits` and `soaked` count a rover again in every step that damages it.
 
-With the settings in `config.json` and seed 17, the log showed these counts. Each row covers the 500 windows before it, which is 25,000 steps.
+With the settings in `config.json` and seed 17, the [log](phase_2/results/rover_test.txt) showed these counts. Each row covers the 500 windows before it, which is 25,000 steps.
 
 | Window | Exploration | Deliveries, Type A | Deliveries, Type B | Steps with a collision |
 | ---: | ---: | ---: | ---: | ---: |
@@ -143,7 +162,7 @@ The policy must pass two tests.
 
 All rovers see the same lake state in one step. If Type A is in the lake only when it is dry and Type B only when it is flooded, they cannot meet there. The long runs confirm this and show that the rovers do cross. Without them, a policy that always goes around the lake would look safe.
 
-With the settings in `config.json` and training seed 17, the policy passed. Each type can reach 16 situations and none of them is faulty. The table shows the lowest and highest number of trips through the lake in one run.
+With the settings in `config.json` and training seed 17, the policy passed. The [recorded log](phase_2/results/rover_test.txt) holds the training and every test run. Each type can reach 16 situations and none of them is faulty. The table shows the lowest and highest number of trips through the lake in one run.
 
 | Flip chance | Runs | Trips, Type A | Trips, Type B | Steps in the wrong state | Collisions | Water damage | Extra cells |
 | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -193,7 +212,7 @@ These results have limits.
 - Three seeds are few. One failure at 0.92 or 0.96 can be chance.
 - The sampled method failed with every discount after this short training. It might learn with other settings or more time.
 
-The recorded results are in [phase_2/results](phase_2/results). A new run saves the same three files in a new folder under `outputs/phase_2/` and leaves the recorded ones alone.
+The recorded results are three files in [phase_2/results](phase_2/results). A new run saves the same files in a new folder under `outputs/phase_2/` and leaves the recorded ones alone.
 
 | File | Contents |
 | --- | --- |
@@ -203,7 +222,7 @@ The recorded results are in [phase_2/results](phase_2/results). A new run saves 
 
 ## Save the rover charts
 
-This trains both types with expected updates for 2,500 windows, as in the rover notebook, and saves the run in a new folder under `outputs/phase_2/`. It took about two minutes on the development computer.
+This trains both types with expected updates for 2,500 windows, as in the rover notebook, and saves the run in a new folder under `outputs/phase_2/`. It took about two minutes on the development computer. One such run is kept in [phase_2/results/rovers](phase_2/results/rovers).
 
 ```powershell
 $python = (Resolve-Path .venv/Scripts/python.exe).Path
@@ -223,7 +242,7 @@ Reward and collisions are means per window since the row before. The first row d
 
 ## Save the courier results and plots
 
-This trains the courier again and saves the run in a new folder under `outputs/phase_2/`. Git ignores that folder, and an existing run is never replaced.
+This trains the courier again and saves the run in a new folder under `outputs/phase_2/`. Git ignores that folder, and an existing run is never replaced. One run is kept in [phase_2/results/courier](phase_2/results/courier), without `episodes.csv` and `q_table.npy`.
 
 ```powershell
 $python = (Resolve-Path .venv/Scripts/python.exe).Path
@@ -250,11 +269,11 @@ The training configuration requires a positive learning rate up to 1 and a disco
 
 The shared grid keeps an agent in place when a move crosses a boundary. Transport supports eight directions. Rovers have four directions plus wait. The Q update uses the best future score supplied by the caller, which must be zero on delivery. Training can explore or break ties randomly. A frozen policy chooses the first highest-scoring action.
 
-## Planned milestones
+## Milestones
 
-1. Foundation complete — configuration, movement rules and tested Q-learning updates.
-2. Transport complete — training, the test of all pairs, saved results, plots and the notebook.
-3. Rover training complete — simultaneous movement, the shared lake and training of both types.
-4. Rover test complete — a check of every reachable situation and long runs with the frozen policy.
-5. Comparison and rover notebook complete — two update methods, five discounts, saved results and charts.
-6. Publish reproducible results, limitations and walkthroughs.
+1. Foundation — configuration, movement rules and tested Q-learning updates. [Pull request 1](https://github.com/Aveshek-Singha/phase2-q-learning/pull/1)
+2. Transport — training, the test of all pairs, saved results, plots and the notebook. [Pull request 2](https://github.com/Aveshek-Singha/phase2-q-learning/pull/2)
+3. Rover training — simultaneous movement, the shared lake and training of both types. [Pull request 3](https://github.com/Aveshek-Singha/phase2-q-learning/pull/3)
+4. Rover test — a check of every reachable situation and long runs with the frozen policy. [Pull request 4](https://github.com/Aveshek-Singha/phase2-q-learning/pull/4)
+5. Comparison and rover notebook — two update methods, five discounts, saved results and charts. [Pull request 5](https://github.com/Aveshek-Singha/phase2-q-learning/pull/5)
+6. Evidence — recorded runs of both parts and this summary. The video walkthroughs are still to come.
