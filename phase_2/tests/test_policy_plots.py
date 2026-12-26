@@ -1,4 +1,5 @@
 """Check the drawn arrows, dots and names of a scripted policy."""
+from itertools import filterfalse
 from unittest import TestCase
 
 import numpy as np
@@ -8,6 +9,8 @@ from matplotlib.colors import to_hex
 from matplotlib.quiver import Quiver
 
 from chart_axes import locate
+from chart_data import Map
+from fleet import Move
 from policy_maps import create_arrow, is_stay, list_maps
 from policy_plots import draw_policy
 from rover_style import (
@@ -22,6 +25,10 @@ TITLES = [
 ]
 FIGURE = draw_policy(FLEET, CAREFUL)
 CHARTS = tuple(zip(FIGURE.axes, list_maps(FLEET, CAREFUL)))
+
+
+def list_drives(chart: Map) -> tuple[Move, ...]:
+    return tuple(filterfalse(is_stay, chart.moves))
 
 
 def list_quivers(axis: Axes) -> list[Quiver]:
@@ -50,7 +57,7 @@ class Policies(TestCase):
 
     def test_every_move_has_an_arrow_or_a_dot(self) -> None:
         for axis, chart in CHARTS:
-            moves = (move for move in chart.moves if not is_stay(move))
+            moves = list_drives(chart)
             expected = [create_arrow(move, FLEET.size) for move in moves]
             arrows = [read_arrow(quiver) for quiver in list_quivers(axis)]
             np.testing.assert_allclose(arrows, expected)
@@ -58,7 +65,7 @@ class Policies(TestCase):
 
     def test_arrow_colors_show_the_load(self) -> None:
         for axis, chart in CHARTS:
-            moves = (move for move in chart.moves if not is_stay(move))
+            moves = list_drives(chart)
             loads = [LOAD_COLORS[move.start.has_sample] for move in moves]
             colors = [read_color(row) for row in list_quivers(axis)]
             self.assertEqual(colors, loads)

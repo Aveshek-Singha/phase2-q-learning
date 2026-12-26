@@ -86,7 +86,9 @@ flowchart LR
 
 ## Recorded runs
 
-`phase_2/results` also keeps one run of each part, so that the main numbers can be checked without training. `courier` and `rovers` hold the charts and the tables of the two evidence commands. `rover_test.txt` is the log of the full rover training and its test. Tests compare the courier tables with a new run. For the rovers they check the settings, the total of the collisions and every logged test run.
+`phase_2/results` also keeps one run of each part, so that the main numbers can be checked without training. `courier` and `rovers` hold the charts and the tables of the two evidence commands. `rover_test.txt` is the log of the full rover training and its test. Tests compare the courier tables and the rover curves with new runs.
+
+The full rover training is too long to repeat in a test. A test trains only its first 500 windows again, which ties the log to the current settings. The six deciding runs must equal those of the rover notebook, because both trainings end with the same moves on every route. The other runs must be free of faults and detours. The counts of the later windows are not repeated.
 
 ## Components
 

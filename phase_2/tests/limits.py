@@ -6,11 +6,13 @@ NOTEBOOK = ".ipynb"
 LIMIT = 100
 WIDTH = 79
 TEXT_WIDTH = 72
-NEGATIVE = (ast.NotEq, ast.NotIn, ast.IsNot)
+BANNED = (ast.BoolOp, ast.Not, ast.NotEq, ast.NotIn, ast.IsNot)
 LINES = 7
 PARAMETERS = 3
 FUNCTIONS = (ast.FunctionDef, ast.AsyncFunctionDef, ast.Lambda)
+CHOICES = (ast.comprehension, ast.IfExp)
 type Function = ast.FunctionDef | ast.AsyncFunctionDef | ast.Lambda
+type Choice = ast.comprehension | ast.IfExp
 RECEIVERS = ("self", "cls")
 
 
@@ -34,3 +36,10 @@ class Result(NamedTuple):
 class CellSource(NamedTuple):
     name: str
     text: str
+
+
+class NotebookRun(NamedTuple):
+    """The text of every code cell and the names defined at the end."""
+
+    texts: list[str]
+    names: dict[str, object]

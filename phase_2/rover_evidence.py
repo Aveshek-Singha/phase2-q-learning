@@ -41,10 +41,14 @@ def draw_charts(tests: Evaluation, curves: Curves) -> Charts:
     }
 
 
+def save_curves(folder: Path, curves: Curves) -> None:
+    write_table(folder / RoverFile.CURVES, tuple(map(create_row, *curves)))
+
+
 def save_run(folder: Path, lake: Rovers, samples: Samples) -> None:
     short = create_short_tests(TESTS)
     curves = measure_run(lake, short, samples)
-    write_table(folder / RoverFile.CURVES, tuple(map(create_row, *curves)))
+    save_curves(folder, curves)
     moves = {RoverFile.MOVES: draw_policy(lake, samples[-1].policy)}
     for name, figure in (draw_charts(short, curves) | moves).items():
         save_figure(folder / name, figure)
