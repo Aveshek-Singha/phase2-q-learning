@@ -2,7 +2,7 @@
 
 How can a courier learn to deliver an item, and how can two groups of rovers learn to share a lake safely?
 
-[Assignment](https://freezing-mask-af3.notion.site/Practical-Assignment-37cd52f73f1a80dd9cfde4396ab2d31f#37cd52f73f1a813f9d78e55113a2d377) · [Design](docs/phase-2-plan.md) · [Preparation and AI use](docs/ai-use.md)
+[Assignment](https://freezing-mask-af3.notion.site/Practical-Assignment-37cd52f73f1a80dd9cfde4396ab2d31f#37cd52f73f1a813f9d78e55113a2d377) · [Design](docs/phase-2-plan.md) · [Phase 3, in progress](#phase-3--four-couriers) · [Preparation and AI use](docs/ai-use.md)
 
 ## Results
 
@@ -269,6 +269,38 @@ The training configuration requires a positive learning rate up to 1 and a disco
 
 The shared grid keeps an agent in place when a move crosses a boundary. Transport supports eight directions. Rovers have four directions plus wait. The Q update uses the best future score supplied by the caller, which must be zero on delivery. Training can explore or break ties randomly. A frozen policy chooses the first highest-scoring action.
 
+## Phase 3 — Four couriers
+
+Phase 3 is in progress. Four couriers will share one neural network and learn to carry items from A to B without head-on collisions. So far [phase_3](phase_3) holds the environment: movement, pickup, delivery, collisions and rewards. Nothing is trained yet. [The Phase 3 design](docs/phase-3-plan.md) lists the rules, the decisions and the remaining parts.
+
+Phase 3 needs PyTorch, so it uses a second virtual environment. Create it once from the repository root.
+
+```powershell
+py -3.12 -m venv .venv-phase3
+$python = (Resolve-Path .venv-phase3/Scripts/python.exe).Path
+& $python -m pip install -r phase_3/requirements.txt -r phase_3/requirements-dev.txt
+& $python -m pip check
+```
+
+Run the checks from the repository root. The style checker is the one from Phase 2.
+
+```powershell
+$python = (Resolve-Path .venv-phase3/Scripts/python.exe).Path
+$files = (Get-ChildItem phase_3 -Recurse -Filter *.py).FullName
+Push-Location phase_2
+try {
+    & $python -m tests.style $files
+    if ($LASTEXITCODE) { throw "Code checks failed" }
+    Set-Location ../phase_3
+    & $python -m pytest -q --cov --cov-config=../phase_2/coverage.ini --cov-report=term-missing
+    if ($LASTEXITCODE) { throw "Tests or coverage failed" }
+    & $python -m mypy --strict .
+    if ($LASTEXITCODE) { throw "Type checks failed" }
+} finally {
+    Pop-Location
+}
+```
+
 ## Milestones
 
 1. Foundation — configuration, movement rules and tested Q-learning updates. [Pull request 1](https://github.com/Aveshek-Singha/phase2-q-learning/pull/1)
@@ -276,4 +308,5 @@ The shared grid keeps an agent in place when a move crosses a boundary. Transpor
 3. Rover training — simultaneous movement, the shared lake and training of both types. [Pull request 3](https://github.com/Aveshek-Singha/phase2-q-learning/pull/3)
 4. Rover test — a check of every reachable situation and long runs with the frozen policy. [Pull request 4](https://github.com/Aveshek-Singha/phase2-q-learning/pull/4)
 5. Comparison and rover notebook — two update methods, five discounts, saved results and charts. [Pull request 5](https://github.com/Aveshek-Singha/phase2-q-learning/pull/5)
-6. Evidence — recorded runs of both parts and this summary. The video walkthroughs are still to come.
+6. Evidence — recorded runs of both parts and this summary. The video walkthroughs are still to come. [Pull request 6](https://github.com/Aveshek-Singha/phase2-q-learning/pull/6)
+7. Phase 3 training — four couriers that share one network. In progress.

@@ -1,0 +1,8 @@
+{
+  "rewards": {
+    "move": -1,
+    "pickup": 10,
+    "delivery": 10,
+    "collision": -10
+  }
+}

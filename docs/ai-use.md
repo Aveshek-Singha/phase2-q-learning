@@ -1,6 +1,6 @@
 # Preparation and AI assistance
 
-A private practice version of both Phase 2 tasks predates this repository. ChatGPT and Codex helped plan the design, write and revise Python modules and notebooks, run experiments, debug failures, check results and draft explanations.
+Private practice versions of both Phase 2 tasks and of Phase 3 predate this repository. ChatGPT and Codex helped plan the design, write and revise Python modules and notebooks, run experiments, debug failures, check results and draft explanations.
 
 ## Foundation work
 
@@ -78,3 +78,14 @@ Claude ran both test runners, coverage, the source audit and strict type checks 
 | Documents | Claude drafted the results summary of the README and updated the plan and this disclosure. |
 
 Claude ran both test runners, coverage, the source audit and strict type checks locally for this work. The author approved each step and made the commits.
+
+## Phase 3 environment work
+
+| Area | Assistance and verification |
+| --- | --- |
+| Design | Claude studied the assignment and the private practice version, proposed the rules, the rewards and the reading of unclear points and drafted the design. The author approved the plan. |
+| Environment | Claude wrote the modules and tests again instead of copying the practice code. The rewards differ from the practice version, which charged extra for steps into a wall. |
+| Review fixes | A review by Claude found a weak test, unclear errors for wrong requests, a missing test file and gaps in the design. Claude fixed them after approval. |
+| Check | Claude wrote separate simulators and compared 144,000 random turns and 115,200 systematic moves with them. It also inserted 81 deliberate faults, and the tests found all of them. The simulators are not part of the repository. |
+
+Claude ran pytest with coverage, the source audit and strict type checks locally for this work.
