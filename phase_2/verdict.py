@@ -58,9 +58,14 @@ def is_clean(score: Score) -> bool:
     return faults == 0
 
 
+def count_crossings(score: Score) -> int:
+    """Count for the type that crossed less often."""
+    return min(score.crossings_a, score.crossings_b)
+
+
 def has_crossed(score: Score, min_trips: int) -> bool:
     """Both types must use the lake, so going around it fails."""
-    return min(score.crossings_a, score.crossings_b) >= min_trips
+    return count_crossings(score) >= min_trips
 
 
 def has_solved(score: Score, min_trips: int) -> bool:

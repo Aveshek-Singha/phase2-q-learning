@@ -10,7 +10,7 @@ Every 500 episodes, turn off exploration and check all 625 start and pickup pair
 
 ## Part 2 — Shared lake
 
-Add `02_rovers.ipynb` later and keep the transport notebook runnable. Each rover sees its position, load and lake condition. All active rovers choose a move or wait before any positions change. Resolve collisions and water exposure before the lake can flip.
+`02_rovers.ipynb` presents this part. The transport notebook stays runnable. Each rover sees its position, load and lake condition. All active rovers choose a move or wait before any positions change. Resolve collisions and water exposure before the lake can flip.
 
 One Q-table serves both types. The rover type is part of the state, so each type learns its own values. The table has 200 states: two types, two loads, two lake conditions and 25 cells. Rovers in the same state share what they learn.
 
@@ -58,6 +58,31 @@ flowchart LR
 ```
 
 An arrow points from a module to one that uses it. `verify_policy` checks every reachable situation. `simulate` runs the frozen policy in the training environment from `mission`, and `tracks` follows each rover. `verdict` turns both results into one decision. The data types live in `survey`, `proof` and `exam`.
+
+## Comparison of settings
+
+The assignment warns that the discount matters a lot. `experiment.py` therefore trains both update methods with five discounts and three seeds each. All other settings stay the same.
+
+The comparison and the final test use different seeds, so the final test stays unseen until the choice is made. A run passes with the same rules as above. The combinations are ranked in this order:
+
+1. More seeds whose last policy passes.
+2. More trips through the lake, counted for the type that crossed less often.
+3. More passing policies among those saved during training.
+4. The earlier place in the list. Sampled updates come first because they do not need the flip chance.
+
+The winner must pass with every seed. It is then trained with three new seeds, once at the short length of the comparison and once at full length, and takes the final test.
+
+```mermaid
+flowchart LR
+    S[schedule] --> E[experiment]
+    J[jobs] --> E
+    C[compare] --> E
+    E --> R[results]
+    R --> N[Rover notebook]
+    R --> P[rover_evidence]
+```
+
+`schedule` lists the training runs, `jobs` trains and tests one of them and `compare` applies the rule. `rover_evidence` draws the charts. The recorded tables are in `phase_2/results`, and a test checks that they belong to the current settings.
 
 ## Planned components
 

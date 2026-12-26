@@ -42,12 +42,11 @@ def check_lake(lake: Rovers) -> None:
 
 
 def check_limits(settings: Settings) -> None:
-    board, lake, test, study = settings
+    board, lake, _, _ = settings
     check_lake(lake)
     require(0 < board.episodes < MAX_EPISODES, "episodes")
     require(all(0 <= rate <= 1 for rate in list_rates(settings)), "rates")
     require(min(list_counts(settings)) > 0, "positive counts")
-    require(all((test.seeds, study.seeds, study.gammas)), "trials")
 
 
 def list_counts(settings: Settings) -> tuple[int, ...]:
@@ -55,7 +54,7 @@ def list_counts(settings: Settings) -> tuple[int, ...]:
     return (
         grid.checkpoint, grid.cap_factor, lake.per_type,
         lake.window, lake.windows, lake.interval, test.ticks, test.min_trips,
-        test.progress_ticks, study.screen_windows, study.benchmark_windows,
+        test.progress_ticks, study.screen_windows,
     )
 
 
