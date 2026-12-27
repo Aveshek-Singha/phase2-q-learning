@@ -18,9 +18,13 @@ def load_text(text: str) -> None:
         load_settings(path)
 
 
+def copy_sections() -> dict[str, dict[str, Json]]:
+    return {key: part._asdict() for key, part in SETTINGS._asdict().items()}
+
+
 def load_changed(name: str, value: Json) -> None:
     """Load the saved settings with one changed field."""
-    root = {key: part._asdict() for key, part in SETTINGS._asdict().items()}
+    root = copy_sections()
     changes = {
         key: part | {name: value} for key, part in root.items() if name in part
     }
@@ -49,20 +53,20 @@ class Reading(TestCase):
                 load_settings(CONFIG.with_name("missing.json"))
 
     def test_wrong_structure(self) -> None:
-        parts = "null", "[]", "{}", '{"rewards": 1}'
-        for text in (*parts, '{"rewards": 1, "learning": 1}'):
+        numbers = json.dumps(dict.fromkeys(SETTINGS._fields, 1))
+        for text in ("null", "[]", "{}", '{"rewards": 1}', numbers):
             with self.assertRaisesRegex(ConfigurationError, "Expected"):
                 load_text(text)
 
     def test_unknown_field(self) -> None:
-        rewards = REWARDS._asdict() | {"bonus": 1}
-        learning = SETTINGS.learning._asdict()
-        text = json.dumps({"rewards": rewards, "learning": learning})
+        root = copy_sections()
+        root["rewards"]["bonus"] = 1
+        text = json.dumps(root)
         with self.assertRaisesRegex(ConfigurationError, "Expected fields"):
             load_text(text)
 
     def test_loaded_settings_are_validated(self) -> None:
-        for name, reason in (("move", "costs"), ("batch", "batch")):
+        for name, reason in (("move", "costs"), ("sync", "sync")):
             with self.assertRaisesRegex(ConfigurationError, reason):
                 load_changed(name, 0)
 

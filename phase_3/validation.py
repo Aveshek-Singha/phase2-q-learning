@@ -1,6 +1,10 @@
 """Reject settings that the shuttle task cannot use."""
-from rules import COURIERS, REWARD_LIMIT
-from settings import ConfigurationError, Learning, Rewards, Settings
+from rules import (
+    COURIERS, MAX_COLLISIONS, MAX_SECONDS, MAX_STEPS, REWARD_LIMIT,
+)
+from settings import (
+    ConfigurationError, Learning, Rewards, Settings, Training,
+)
 
 
 def require(is_valid: bool, message: str) -> None:
@@ -13,6 +17,8 @@ def validate(settings: Settings) -> Settings:
     check_rewards(settings.rewards)
     check_learning(settings.learning)
     check_memory(settings.learning)
+    check_schedule(settings.training)
+    check_budget(settings.training)
     return settings
 
 
@@ -39,3 +45,19 @@ def check_memory(learning: Learning) -> None:
     """The warm-up fills the first batch, and the memory holds it."""
     require(0 < learning.batch <= learning.warm_up, "batch")
     require(learning.warm_up <= learning.capacity, "warm-up")
+
+
+def check_schedule(training: Training) -> None:
+    require(training.rounds > 0, "rounds")
+    require(training.sync > 0, "sync")
+    require(0 <= training.floor <= 1, "floor")
+    require(0 < training.decay <= 1, "decay")
+
+
+def check_budget(training: Training) -> None:
+    """The last turn can still hit every other courier."""
+    most = training.collisions + COURIERS - 1
+    require(0 < training.steps < MAX_STEPS, "step budget")
+    require(training.collisions > 0, "collision budget")
+    require(most < MAX_COLLISIONS, "collision budget")
+    require(0 < training.seconds < MAX_SECONDS, "time budget")

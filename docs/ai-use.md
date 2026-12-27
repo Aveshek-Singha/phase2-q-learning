@@ -99,3 +99,13 @@ Claude ran pytest with coverage, the source audit and strict type checks locally
 | Check | A separate NumPy version of the network, the gradients and the optimizer gave the same weights after 200 updates, apart from rounding. Claude also inserted deliberate faults and strengthened the tests that missed some. That script is not part of the repository. |
 
 Claude ran pytest with coverage, the source audit and strict type checks locally for this work.
+
+## Phase 3 training work
+
+| Area | Assistance and verification |
+| --- | --- |
+| Training | Claude wrote the random moves, the limits, the counts, the training loop and the tests. The tests use a clock that they control, so none of them waits for a real time limit. |
+| Check | Claude wrote a second training loop with its own grid rules. After 4,000 steps the counts of every run, the loss and all weights were equal. Claude also inserted deliberate faults and strengthened the tests that missed some. |
+| Runs | Claude ran the full training four times. The plan lists the steps, the collisions and the time of each run. A separate script tested two of the networks. The scripts are not part of the repository. |
+
+Claude ran pytest with coverage, the source audit and strict type checks locally for this work.

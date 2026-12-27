@@ -22,17 +22,35 @@ class Learning(NamedTuple):
     batch: int
 
 
+class Training(NamedTuple):
+    """The run plan, the random moves and the points to stop at.
+
+    A run gives every courier this many rounds from a new start. The
+    chance of a random move falls to the floor within the decay share
+    of all steps.
+    """
+
+    rounds: int
+    sync: int
+    floor: float
+    decay: float
+    steps: int
+    collisions: int
+    seconds: float
+
+
 class Settings(NamedTuple):
     rewards: Rewards
     learning: Learning
+    training: Training
 
 
 class ConfigurationError(ValueError):
     """A setting or a request to the environment is invalid."""
 
 
-REWARDS_KEY, LEARNING_KEY = Settings._fields
-Model = TypeVar("Model", Rewards, Learning)
+REWARDS_KEY, LEARNING_KEY, TRAINING_KEY = Settings._fields
+Model = TypeVar("Model", Rewards, Learning, Training)
 type Number = int | float
 type Json = Number | str | None | list[Json] | dict[str, Json]
 type Section = dict[str, Json]

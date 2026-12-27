@@ -6,8 +6,8 @@ from sys import float_info
 
 from rules import CONFIG
 from settings import (
-    KINDS, LEARNING_KEY, REWARDS_KEY, ConfigurationError, Json, Learning,
-    Model, Number, Pairs, Rewards, Section, Settings,
+    KINDS, LEARNING_KEY, REWARDS_KEY, TRAINING_KEY, ConfigurationError, Json,
+    Learning, Model, Number, Pairs, Rewards, Section, Settings, Training,
 )
 from validation import require, validate
 
@@ -61,7 +61,8 @@ def load_settings(path: Path) -> Settings:
     root = get_section(decode_file(path), Settings._fields)
     rewards = parse_section(Rewards, root[REWARDS_KEY])
     learning = parse_section(Learning, root[LEARNING_KEY])
-    return validate(Settings(rewards, learning))
+    training = parse_section(Training, root[TRAINING_KEY])
+    return validate(Settings(rewards, learning, training))
 
 
 SETTINGS = load_settings(CONFIG)

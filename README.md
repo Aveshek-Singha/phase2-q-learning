@@ -271,7 +271,7 @@ The shared grid keeps an agent in place when a move crosses a boundary. Transpor
 
 ## Phase 3 — Four couriers
 
-Phase 3 is in progress. Four couriers will share one neural network and learn to carry items from A to B without head-on collisions. So far [phase_3](phase_3) holds the environment, the network, the replay memory and the learning update. The training itself is still to come. [The Phase 3 design](docs/phase-3-plan.md) lists the rules, the decisions and the remaining parts.
+Phase 3 is in progress. Four couriers will share one neural network and learn to carry items from A to B without head-on collisions. So far [phase_3](phase_3) holds the environment, the network and the training. The final test of all starts is still to come. [The Phase 3 design](docs/phase-3-plan.md) lists the rules, the decisions and the remaining parts.
 
 Phase 3 needs PyTorch, so it uses a second virtual environment. Create it once from the repository root.
 
@@ -280,6 +280,19 @@ py -3.12 -m venv .venv-phase3
 $python = (Resolve-Path .venv-phase3/Scripts/python.exe).Path
 & $python -m pip install -r phase_3/requirements.txt -r phase_3/requirements-dev.txt
 & $python -m pip check
+```
+
+Train the couriers from random weights. This takes about six minutes. The log shows the totals of steps, collisions, deliveries and updates. The training stops by itself before it reaches 1,500,000 steps, 4,000 collisions or 10 minutes. It saves no file yet.
+
+```powershell
+$python = (Resolve-Path .venv-phase3/Scripts/python.exe).Path
+Push-Location phase_3
+try {
+    & $python train_couriers.py
+    if ($LASTEXITCODE) { throw "Training failed" }
+} finally {
+    Pop-Location
+}
 ```
 
 Run the checks from the repository root. The style checker is the one from Phase 2.
@@ -309,4 +322,4 @@ try {
 4. Rover test — a check of every reachable situation and long runs with the frozen policy. [Pull request 4](https://github.com/Aveshek-Singha/phase2-q-learning/pull/4)
 5. Comparison and rover notebook — two update methods, five discounts, saved results and charts. [Pull request 5](https://github.com/Aveshek-Singha/phase2-q-learning/pull/5)
 6. Evidence — recorded runs of both parts and this summary. The video walkthroughs are still to come. [Pull request 6](https://github.com/Aveshek-Singha/phase2-q-learning/pull/6)
-7. Phase 3 training — four couriers that share one network. In progress.
+7. Phase 3 training — the environment, the shared network and a training that stops before the limits. [Pull request 7](https://github.com/Aveshek-Singha/phase2-q-learning/pull/7)

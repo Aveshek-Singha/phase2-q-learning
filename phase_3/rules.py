@@ -11,6 +11,10 @@ COURIERS = 4
 COURIER_IDS = range(COURIERS)
 # The assignment advises keeping each reward within this distance of 0.
 REWARD_LIMIT = 50
+# Training must end before it reaches any of these three limits.
+MAX_STEPS = 1_500_000
+MAX_COLLISIONS = 4_000
+MAX_SECONDS = 600
 
 ROOT = Path(__file__).resolve().parent
 CONFIG = ROOT / "config.json"

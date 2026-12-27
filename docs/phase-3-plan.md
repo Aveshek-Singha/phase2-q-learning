@@ -4,7 +4,7 @@ Four couriers carry items from A to B on a 5 × 5 grid and go back for more. The
 
 [Assignment](https://freezing-mask-af3.notion.site/Practical-Assignment-37cd52f73f1a80dd9cfde4396ab2d31f#37cd52f73f1a8167ae15dbc2c635acd6)
 
-**Status:** the environment, the network, the replay memory and the DQN update are built and tested. The training and the final test are still to come.
+**Status:** the environment, the network and the training are built and tested. The final test of all starts and the choice of the settings are still to come.
 
 ## Rules of the environment
 
@@ -32,7 +32,7 @@ Each opponent in the cell counts as one collision. A courier that steps into a w
 
 The rewards name only what the assignment asks for: deliver, be quick and do not collide. They contain no route, no distance to the target and no extra cost for walls. The values are in `phase_3/config.json`.
 
-The assignment advises rewards between −50 and +50. One turn stays in that range even if it hits all three other couriers. The learner adds up what a courier receives until its next own turn, and the others can hit it again before that. In the worst case the sum is −91, so `pending` cuts it off at −50. The training will count how often that happens.
+The assignment advises rewards between −50 and +50. One turn stays in that range even if it hits all three other couriers. The learner adds up what a courier receives until its next own turn, and the others can hit it again before that. In the worst case the sum is −91, so `pending` cuts it off at −50. The training counts how often that happens.
 
 ## How the couriers can coordinate
 
@@ -89,7 +89,43 @@ The distances learned much faster, and their square roots gave almost the same r
 
 ## Training and test
 
-- Train from random weights with replay memory and a target network. Stop before 1,500,000 steps, 4,000 collisions or 10 minutes.
+Training starts from random weights and plays one run after another. A run draws a new layout and new starts and gives every courier 16 turns. In each turn the training does five things:
+
+1. Store what the last choice of this courier earned.
+2. Pick a direction, either at random or with the network.
+3. Move the courier and pay all four.
+4. Copy the online network to the target network after every 500 steps.
+5. Update the online network once, as soon as the memory holds 512 transitions.
+
+At the end of a run the open choices are stored too, with the view at that moment as the next state. The chance of a random move falls in a straight line from 100% to 5% during the first half of the planned steps.
+
+The assignment sets three limits. The training checks its own, lower values before every turn, so it cannot pass a limit in the middle of a run:
+
+| Limit | Assignment | Training stops at |
+| --- | ---: | ---: |
+| Steps of all couriers | 1,500,000 | 100,000 |
+| Collisions | 4,000 | 3,900 |
+| Time | 10 minutes | 9 minutes |
+
+One turn can add up to three collisions, so a training never ends with more than 3,902. The program refuses settings that could reach a limit of the assignment. The time covers everything from the creation of the network to the last update.
+
+New starts, random moves and replay batches use separate random streams. The same seed repeats a training on the same computer, unless the time limit ends it.
+
+### First full trainings
+
+| Seed | Steps | Collisions | Time | Passed, starts at B |
+| ---: | ---: | ---: | ---: | ---: |
+| 17 | 100,000 | 3,166 | 345 s | not tested |
+| 17 | 100,000 | 3,002 | 430 s | 90.2% |
+| 41 | 100,000 | 2,952 | 448 s | 85.0% |
+| 17 | 100,000 | 3,002 | 339 s | same training as the second run |
+
+All four used the settings in `phase_3/config.json` and ended at the planned number of steps. The first run used an earlier version that copied the target network after the update instead of before it. The second and the third ran at the same time, which made both slower. A separate script tested these two, so the shares are only a first sign. The fourth run repeated the second with the command from the README and gave the same totals, down to the sum of the losses. The numbers that count will come from the test in this repository.
+
+The main weakness is a courier that does not arrive in time. In 50 of the 600 layouts for seed 17 and in 64 for seed 41, the trip took more than 25 moves. The number of collisions is also far above the 1,000 that would earn a performance point.
+
+The final test follows in the next part:
+
 - Freeze the network and test every start: 600 layouts times 16 ways to place four couriers at A or B, which is 9,600 runs for each seed of the turn order.
 - Measure the round trip of one courier. It passes with a delivery and the return to its start within 25 of its own moves and no collision of any courier until then.
 - Report starts at A and at B separately. The target is at least 75% of the starts at B.
@@ -99,7 +135,9 @@ The distances learned much faster, and their square roots gave almost the same r
 
 ```mermaid
 flowchart LR
-    C[configuration] --> L[Training]
+    C[configuration] --> L[train_couriers]
+    X[exploration] --> L
+    B[budget] --> L
     M[movement] --> T[turns]
     H[collisions] --> T
     S[starts] --> L
@@ -117,8 +155,8 @@ flowchart LR
     E --> P[Notebook and charts]
 ```
 
-An arrow points from a part to one that uses it. The lower-case names are modules that exist. The other parts follow.
+An arrow points from a part to one that uses it, directly or through a helper. The lower-case names are modules that exist. The other parts follow.
 
-`movement` moves one courier and changes its load. `collisions` finds the couriers it hits. `turns` joins both, pays all four couriers and returns the new world. `starts` creates the first world and the turn order. `encoding` turns an observation into the six numbers. `pending` collects the reward of a choice until the next own turn, and `replay` stores it and draws batches. `network` builds the network and finds the best direction. `targets` calculates the target values and the loss, and `learner` holds the online and target networks and updates them. The data types live in `shuttle` and `brain`, and the fixed facts of the task in `rules`.
+`movement` moves one courier and changes its load. `collisions` finds the couriers it hits. `turns` joins both, pays all four couriers and returns the new world. `starts` creates the first world and the turn order. `encoding` turns an observation into the six numbers. `pending` collects the reward of a choice until the next own turn, and `replay` stores it and draws batches. `network` builds the network and finds the best direction. `targets` calculates the target values and the loss, and `learner` holds the online and target networks and updates them. `train_couriers` is the command that trains. `trainer` prepares its parts, `runs` plays one run, `coach` plays one turn, and `updates` learns from the memory after it. `exploration` mixes in random moves, `budget` checks the limits, and `tallies` counts steps, collisions, deliveries and updates. The data types live in `shuttle`, `brain` and `training`, and the fixed facts of the task in `rules`.
 
 Phase 3 has its own folder and settings. It uses the style checker and the coverage settings of Phase 2 and changes no Phase 2 code. A few small functions, such as `require` and the JSON reader, therefore exist in both phases. Sharing them would mean moving finished Phase 2 modules and changing its commands and notebooks. PyTorch is allowed only in this phase, so it has its own requirements and virtual environment.

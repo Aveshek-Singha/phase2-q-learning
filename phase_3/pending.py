@@ -25,6 +25,10 @@ def start_pending(pendings: Pendings, choice: Choice, turn: Turn) -> Pendings:
     return *charged[:mover], entry, *charged[mover + 1:]
 
 
+def is_cut_off(pending: Pending) -> bool:
+    return pending.reward < -REWARD_LIMIT
+
+
 def finish_pending(pending: Pending, following: Features) -> Transition:
     """Repeated hits can exceed the advised range, so cut them off."""
     reward = max(pending.reward, -REWARD_LIMIT)
