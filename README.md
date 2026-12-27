@@ -271,7 +271,7 @@ The shared grid keeps an agent in place when a move crosses a boundary. Transpor
 
 ## Phase 3 — Four couriers
 
-Phase 3 is in progress. Four couriers will share one neural network and learn to carry items from A to B without head-on collisions. So far [phase_3](phase_3) holds the environment, the network and the training. The final test of all starts is still to come. [The Phase 3 design](docs/phase-3-plan.md) lists the rules, the decisions and the remaining parts.
+Phase 3 is in progress. Four couriers will share one neural network and learn to carry items from A to B without head-on collisions. So far [phase_3](phase_3) holds the environment, the network, the training and the test of all starts. The choice of the final settings is still to come. [The Phase 3 design](docs/phase-3-plan.md) lists the rules, the decisions and the remaining parts.
 
 Phase 3 needs PyTorch, so it uses a second virtual environment. Create it once from the repository root.
 
@@ -282,14 +282,14 @@ $python = (Resolve-Path .venv-phase3/Scripts/python.exe).Path
 & $python -m pip check
 ```
 
-Train the couriers from random weights. This takes about six minutes. The log shows the totals of steps, collisions, deliveries and updates. The training stops by itself before it reaches 1,500,000 steps, 4,000 collisions or 10 minutes. It saves no file yet.
+Train the couriers from random weights and test every possible start. This takes about seven minutes. The training stops by itself before it reaches 1,500,000 steps, 4,000 collisions or 10 minutes. The test then plays 9,600 starts with three random turn orders each. The command fails unless at least 75% of the starts at B pass. The log shows the training totals and every score. It saves no file yet. To train without the test, run `train_couriers.py` instead.
 
 ```powershell
 $python = (Resolve-Path .venv-phase3/Scripts/python.exe).Path
 Push-Location phase_3
 try {
-    & $python train_couriers.py
-    if ($LASTEXITCODE) { throw "Training failed" }
+    & $python evaluate_couriers.py
+    if ($LASTEXITCODE) { throw "Training or test failed" }
 } finally {
     Pop-Location
 }

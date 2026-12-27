@@ -3,22 +3,14 @@ from unittest import TestCase
 
 from coach import describe
 from rules import COURIER_IDS
-from runs import finish_run, list_movers, play_run
-from starts import draw_world
+from runs import finish_run, play_run
+from starts import draw_movers, draw_world
 from tests.practice import (
     PUNISHED, SHORT, begin, create_clock, create_short,
 )
 from tests.scenes import OUTBOUND, place_couriers
 from trainer import create_stream
 from training import Stream, Tally
-
-
-class Rounds(TestCase):
-    def test_every_round_has_one_turn_for_each_courier(self) -> None:
-        movers = tuple(list_movers(create_short()))
-        rounds = [sorted(movers[start:start + 4]) for start in (0, 4, 8)]
-        self.assertEqual(len(movers), 12)
-        self.assertEqual(rounds, [[0, 1, 2, 3]] * 3)
 
 
 class Runs(TestCase):
@@ -29,6 +21,13 @@ class Runs(TestCase):
         seen = [item.choice.state for item in trainer.memory.transitions]
         views = [describe(world, mover) for mover in COURIER_IDS]
         self.assertEqual(seen, views)
+
+    def test_worlds_and_turn_orders_share_a_stream(self) -> None:
+        trainer, stream = create_short(), create_stream(17, Stream.WORLD)
+        draw_world(stream)
+        self.assertEqual(len(tuple(draw_movers(stream, rounds=3))), 12)
+        play_run(trainer, Tally())
+        self.assertEqual(trainer.worlds.random(), stream.random())
 
     def test_every_last_result_is_counted(self) -> None:
         progress = begin(place_couriers(OUTBOUND))

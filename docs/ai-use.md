@@ -110,3 +110,13 @@ Claude ran pytest with coverage, the source audit and strict type checks locally
 | Runs | Claude ran the full training five times. The plan lists the steps, the collisions and the time of each run. A separate script tested two of the networks. The scripts are not part of the repository. |
 
 Claude ran pytest with coverage, the source audit and strict type checks locally for this work.
+
+## Phase 3 test work
+
+| Area | Assistance and verification |
+| --- | --- |
+| Test | Claude wrote the list of all starts, the frozen policy, the round trips, the scores and the verdict, with unit tests that use policies written by hand. |
+| Check | A separate simulator with its own grid rules gave the same counts for two trained networks. Claude also inserted 82 deliberate faults. The unit tests missed four of them at first, so Claude added tests that find them. The simulator is not part of the repository. |
+| Run | Claude ran the full training and test once with seed 17. The plan lists the result. |
+
+Claude ran pytest with coverage, the source audit and strict type checks locally for this work.

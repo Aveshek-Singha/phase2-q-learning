@@ -1,4 +1,5 @@
 """Create the start of a shuttle run and the order of its turns."""
+from collections.abc import Iterator
 from random import Random
 
 from rules import CELLS, COURIER_IDS, COURIERS
@@ -36,3 +37,8 @@ def draw_world(random: Random) -> World:
 def draw_order(random: Random) -> Ids:
     """Every courier acts once per round, in a new random order."""
     return tuple(random.sample(COURIER_IDS, COURIERS))
+
+
+def draw_movers(random: Random, rounds: int) -> Iterator[int]:
+    for _ in range(rounds):
+        yield from draw_order(random)

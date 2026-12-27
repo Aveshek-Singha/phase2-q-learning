@@ -1,0 +1,42 @@
+"""Check that the frozen policy repeats the choices of the network."""
+from unittest import TestCase
+
+from directions import Direction
+from encoding import encode
+from learner import create_networks
+from network import choose_best
+from policy import freeze, list_observations
+from shuttle import Observation
+from tests.lessons import LEARNING, set_values
+
+# A prime step visits different cells, layouts and loads.
+STEP = 97
+
+
+class Observations(TestCase):
+    def test_every_situation_occurs_once(self) -> None:
+        observations = list_observations()
+        self.assertEqual(len(observations), 600 * 25 * 2)
+        self.assertEqual(len(set(observations)), 600 * 25 * 2)
+        self.assertIn(Observation(3, 24, 0, True), observations)
+
+
+class Freezing(TestCase):
+    def test_policy_equals_the_network(self) -> None:
+        network = create_networks(LEARNING).online
+        policy = freeze(network)
+        sample = list_observations()[::STEP]
+        choices = [choose_best(network, encode(seen)) for seen in sample]
+        self.assertEqual([policy[seen] for seen in sample], choices)
+        self.assertGreater(len(set(choices)), 1)
+
+    def test_every_observation_has_a_direction(self) -> None:
+        policy = freeze(create_networks(LEARNING).online)
+        self.assertEqual(tuple(policy), list_observations())
+
+    def test_later_changes_do_not_reach_the_policy(self) -> None:
+        network = create_networks(LEARNING).online
+        set_values(network, (0, 0, 1, 0))
+        policy = freeze(network)
+        set_values(network, (1, 0, 0, 0))
+        self.assertEqual(set(policy.values()), {Direction.EAST})
