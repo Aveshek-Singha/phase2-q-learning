@@ -1,4 +1,6 @@
 """Share a short training and a clock that the tests control."""
+from itertools import chain, repeat
+
 from brain import Pending
 from configuration import SETTINGS
 from pending import NOTHING
@@ -18,8 +20,8 @@ PUNISHED = Pending(EAST_CHOICE, reward=-60)
 
 
 def create_clock(*times: float) -> Clock:
-    """Show these times one after another."""
-    return iter(times).__next__
+    """Show these times one after another and stay at the last."""
+    return chain(times, repeat(times[-1])).__next__
 
 
 def stand_still() -> float:

@@ -2,26 +2,25 @@
 from unittest import TestCase
 
 from configuration import SETTINGS
-from settings import ConfigurationError, Learning, Rewards, Settings, Training
+from settings import ConfigurationError, Model, Settings
 from tests.scenes import REWARDS
 from validation import validate
 
 LEARNING, TRAINING = SETTINGS.learning, SETTINGS.training
-type Section = Rewards | Learning | Training
 
 
-def insert_section(section: Section) -> Settings:
+def insert_section(section: Model) -> Settings:
     """Replace the section of the saved settings that has this type."""
     name = type(section).__name__.lower()
     return Settings(**SETTINGS._asdict() | {name: section})
 
 
 class Checks(TestCase):
-    def assert_accepted(self, section: Section) -> None:
+    def assert_accepted(self, section: Model) -> None:
         settings = insert_section(section)
         self.assertEqual(validate(settings), settings)
 
-    def assert_refused(self, reason: str, *sections: Section) -> None:
+    def assert_refused(self, reason: str, *sections: Model) -> None:
         for settings in map(insert_section, sections):
             with self.assertRaisesRegex(ConfigurationError, reason):
                 validate(settings)
@@ -54,7 +53,7 @@ class LearningLimits(Checks):
         self.assert_refused("hidden", LEARNING._replace(hidden=0))
 
     def test_rates_stay_between_zero_and_one(self) -> None:
-        gammas = (LEARNING._replace(gamma=rate) for rate in (0, 1))
+        gammas = (LEARNING._replace(gamma=gamma) for gamma in (0, 1))
         self.assert_refused("gamma", *gammas)
         rates = (LEARNING._replace(learning_rate=rate) for rate in (0, 1))
         self.assert_refused("learning rate", *rates)

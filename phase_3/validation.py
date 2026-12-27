@@ -22,8 +22,8 @@ def validate(settings: Settings) -> Settings:
     return settings
 
 
-# Later turns of other couriers can add more.
-# The learner must limit that sum.
+# Later turns of other couriers can add more. The pending module cuts
+# that sum off.
 def check_rewards(rewards: Rewards) -> None:
     """Keep one turn in range, even if it hits every other courier."""
     worst = rewards.move + rewards.collision * (COURIERS - 1)

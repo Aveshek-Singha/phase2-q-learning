@@ -99,6 +99,8 @@ Training starts from random weights and plays one run after another. A run draws
 
 At the end of a run the open choices are stored too, with the view at that moment as the next state. The chance of a random move falls in a straight line from 100% to 5% during the first half of the planned steps.
 
+The assignment advises between 2 · n² and 4 · n² steps per episode, which is 50 to 100 on this grid. A run stays in that range with 64 steps, counted like the step budget over all couriers. Each courier has 16 of them, exactly the longest shortest round trip. A run is only a stretch of an endless task, so its end does not count as the end of the task. The last choices are stored with a next state like all others.
+
 The assignment sets three limits. The training checks its own, lower values before every turn, so it cannot pass a limit in the middle of a run:
 
 | Limit | Assignment | Training stops at |
@@ -119,8 +121,9 @@ New starts, random moves and replay batches use separate random streams. The sam
 | 17 | 100,000 | 3,002 | 430 s | 90.2% |
 | 41 | 100,000 | 2,952 | 448 s | 85.0% |
 | 17 | 100,000 | 3,002 | 339 s | same training as the second run |
+| 17 | 100,000 | 3,002 | 456 s | same training as the second run |
 
-All four used the settings in `phase_3/config.json` and ended at the planned number of steps. The first run used an earlier version that copied the target network after the update instead of before it. The second and the third ran at the same time, which made both slower. A separate script tested these two, so the shares are only a first sign. The fourth run repeated the second with the command from the README and gave the same totals, down to the sum of the losses. The numbers that count will come from the test in this repository.
+All five used the settings in `phase_3/config.json` and ended at the planned number of steps. The first run used an earlier version that copied the target network after the update instead of before it. The second and the third ran at the same time, which made both slower. A separate script tested these two, so the shares are only a first sign. The last two runs repeated the second with the command from the README, one before and one after the code review. Both gave the same totals, down to the sum of the losses. Another program slowed the last one down. The numbers that count will come from the test in this repository.
 
 The main weakness is a courier that does not arrive in time. In 50 of the 600 layouts for seed 17 and in 64 for seed 41, the trip took more than 25 moves. The number of collisions is also far above the 1,000 that would earn a performance point.
 

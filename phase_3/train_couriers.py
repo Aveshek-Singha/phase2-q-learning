@@ -1,5 +1,6 @@
 """Train the shared network until a limit is reached."""
 import logging
+from itertools import accumulate, repeat
 from time import perf_counter
 
 from torch import set_num_threads
@@ -27,7 +28,7 @@ def log_record(record: Record) -> None:
     )
 
 
-def add_run(trainer: Trainer, record: Record) -> Record:
+def add_run(record: Record, trainer: Trainer) -> Record:
     """Log the totals from time to time and at the end."""
     tally = play_run(trainer, record.history[-1])
     result = create_record(trainer, (*record.history, tally))
@@ -39,10 +40,9 @@ def add_run(trainer: Trainer, record: Record) -> Record:
 def train(settings: Settings, clock: Clock = perf_counter) -> Record:
     """The same settings repeat the training unless time runs out."""
     trainer = create_trainer(settings, clock)
-    record = create_record(trainer, (Tally(),))
-    while len(record.stops) == 0:
-        record = add_run(trainer, record)
-    return record
+    first = create_record(trainer, (Tally(),))
+    records = accumulate(repeat(trainer), add_run, initial=first)
+    return next(record for record in records if record.stops)
 
 
 if __name__ == "__main__":

@@ -1,5 +1,6 @@
 """Play one run from a new start until its last round or a limit."""
 from collections.abc import Iterator
+from functools import partial, reduce
 
 from budget import list_stops
 from coach import play_turn, store_result
@@ -14,19 +15,24 @@ def list_movers(trainer: Trainer) -> Iterator[int]:
         yield from draw_order(trainer.worlds)
 
 
+def close_choice(trainer: Trainer, progress: Progress, mover: int) -> Progress:
+    """Store the last choice, although no later turn follows."""
+    return progress._replace(tally=store_result(trainer, progress, mover))
+
+
 def finish_run(trainer: Trainer, progress: Progress) -> Tally:
-    """Store the last choices, although no later turn follows."""
-    for mover in COURIER_IDS:
-        tally = store_result(trainer, progress, mover)
-        progress = progress._replace(tally=tally)
-    return progress.tally
+    close = partial(close_choice, trainer)
+    return reduce(close, COURIER_IDS, progress).tally
 
 
-# The limits are checked before every turn, not only between runs.
+def continue_run(trainer: Trainer, progress: Progress, mover: int) -> Progress:
+    """Check the limits before every turn, not only between runs."""
+    if list_stops(trainer, progress.tally):
+        return progress
+    return play_turn(trainer, progress, mover)
+
+
 def play_run(trainer: Trainer, tally: Tally) -> Tally:
-    progress = Progress(draw_world(trainer.worlds), NOTHING, tally)
-    for mover in list_movers(trainer):
-        if list_stops(trainer, progress.tally):
-            break
-        progress = play_turn(trainer, progress, mover)
-    return finish_run(trainer, progress)
+    start = Progress(draw_world(trainer.worlds), NOTHING, tally)
+    play = partial(continue_run, trainer)
+    return finish_run(trainer, reduce(play, list_movers(trainer), start))
