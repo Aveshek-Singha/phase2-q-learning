@@ -1,6 +1,6 @@
 # Preparation and AI assistance
 
-A private practice version of both Phase 2 tasks predates this repository. ChatGPT and Codex helped plan the design, write and revise Python modules and notebooks, run experiments, debug failures, check results and draft explanations.
+Private practice versions of both Phase 2 tasks and of Phase 3 predate this repository. ChatGPT and Codex helped plan the design, write and revise Python modules and notebooks, run experiments, debug failures, check results and draft explanations.
 
 ## Foundation work
 
@@ -78,3 +78,35 @@ Claude ran both test runners, coverage, the source audit and strict type checks 
 | Documents | Claude drafted the results summary of the README and updated the plan and this disclosure. |
 
 Claude ran both test runners, coverage, the source audit and strict type checks locally for this work. The author approved each step and made the commits.
+
+## Phase 3 environment work
+
+| Area | Assistance and verification |
+| --- | --- |
+| Design | Claude studied the assignment and the private practice version, proposed the rules, the rewards and the reading of unclear points and drafted the design. The author approved the plan. |
+| Environment | Claude wrote the modules and tests again instead of copying the practice code. The rewards differ from the practice version, which charged extra for steps into a wall. |
+| Review fixes | A review by Claude found a weak test, unclear errors for wrong requests, a missing test file and gaps in the design. Claude fixed them after approval. |
+| Check | Claude wrote separate simulators and compared 144,000 random turns and 115,200 systematic moves with them. It also inserted 81 deliberate faults, and the tests found all of them. The simulators are not part of the repository. |
+
+Claude ran pytest with coverage, the source audit and strict type checks locally for this work.
+
+## Phase 3 network work
+
+| Area | Assistance and verification |
+| --- | --- |
+| Trials | Claude compared four ways to describe the observation, and later a fifth, with a separate script. The plan lists all nine trials with their steps and collisions. |
+| Learning | Claude wrote the encoding, the pending rewards, the replay memory, the network and the DQN update, with tests that use values worked out by hand. The practice code was not copied. It only suggested trying square roots and a discount of 0.8. |
+| Check | A separate NumPy version of the network, the gradients and the optimizer gave the same weights after 200 updates, apart from rounding. Claude also inserted deliberate faults and strengthened the tests that missed some. That script is not part of the repository. |
+
+Claude ran pytest with coverage, the source audit and strict type checks locally for this work.
+
+## Phase 3 training work
+
+| Area | Assistance and verification |
+| --- | --- |
+| Training | Claude wrote the random moves, the limits, the counts, the training loop and the tests. The tests use a clock that they control, so none of them waits for a real time limit. |
+| Check | Claude wrote a second training loop with its own grid rules. After 4,000 steps the counts of every run, the loss and all weights were equal. Claude also inserted deliberate faults and strengthened the tests that missed some. |
+| Review fixes | A review of the pull request by Claude found variables that changed inside loops, a type name with two meanings, an outdated comment and a missing explanation. Claude fixed them after approval. |
+| Runs | Claude ran the full training five times. The plan lists the steps, the collisions and the time of each run. A separate script tested two of the networks. The scripts are not part of the repository. |
+
+Claude ran pytest with coverage, the source audit and strict type checks locally for this work.

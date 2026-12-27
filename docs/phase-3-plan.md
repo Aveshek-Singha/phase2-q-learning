@@ -1,0 +1,165 @@
+# Phase 3 design and verification plan
+
+Four couriers carry items from A to B on a 5 × 5 grid and go back for more. They share one Deep Q-Network (DQN), a neural network that estimates the value of each move. They must learn to avoid head-on collisions although no courier sees the others.
+
+[Assignment](https://freezing-mask-af3.notion.site/Practical-Assignment-37cd52f73f1a80dd9cfde4396ab2d31f#37cd52f73f1a8167ae15dbc2c635acd6)
+
+**Status:** the environment, the network and the training are built and tested. The final test of all starts and the choice of the settings are still to come.
+
+## Rules of the environment
+
+| Topic | Rule |
+| --- | --- |
+| Locations | A and B are two different random cells. |
+| Start | Each courier starts at A with an item or at B without one, with equal chance. |
+| Moves | North, south, east or west. There is no wait. A step into a wall is allowed, keeps the cell and costs a normal step. |
+| Turn order | The couriers act one after another. Every round gives each courier one turn, in a new random order. |
+| Pickup and delivery | Both happen automatically on arrival at A or B. The run continues after a delivery. |
+| Observation | A courier sees its own cell, the cells of A and B and whether it carries an item. |
+
+A courier with an item heads for B. One without an item heads for A. A head-on collision happens when a courier ends its turn in a cell with one that heads the other way. A and B are exempt.
+
+Each opponent in the cell counts as one collision. A courier that steps into a wall stays in its cell, so an opponent there counts again. This is the stricter way to count against the budget of 4,000.
+
+## Rewards
+
+| Event | Reward |
+| --- | ---: |
+| Every move | −1 |
+| Pickup | +10 |
+| Delivery | +10 |
+| Collision, for both couriers | −10 |
+
+The rewards name only what the assignment asks for: deliver, be quick and do not collide. They contain no route, no distance to the target and no extra cost for walls. The values are in `phase_3/config.json`.
+
+The assignment advises rewards between −50 and +50. One turn stays in that range even if it hits all three other couriers. The learner adds up what a courier receives until its next own turn, and the others can hit it again before that. In the worst case the sum is −91, so `pending` cuts it off at −50. The training counts how often that happens.
+
+## How the couriers can coordinate
+
+The assignment sells extra sensors, a fixed turn order and easier training setups. This design buys none of them, so its cost C is 0. The only way left to avoid collisions is a shared habit: the way to B must use other cells than the way back. All couriers share one network, so each of them can learn the same habit from the penalties.
+
+## Network and learning
+
+The network receives six numbers. Each pair gives a distance in rows and in columns, divided by 4:
+
+1. from the courier to the location it heads for,
+2. from the location it left to the one it heads for,
+3. from the center of the grid to the courier.
+
+They contain all four parts of the observation. The load decides which location is the target, so it needs no number of its own. A trip to A and a trip to B with swapped locations look the same, and both pay the same bonus. What the network learns on one trip therefore helps on the other. The network still picks among all four directions, and no rule tells it which one is right.
+
+Two hidden layers of 64 units with ReLU lead to four values, one for each direction. The couriers share this online network. A second network, the target, is a copy that stays fixed between syncs.
+
+A choice is stored when the same courier acts again. By then the collisions caused by the others are known too. The memory keeps the newest 20,000 of these transitions. An update draws 64 of them and moves the online network toward the target value by the assignment's formula:
+
+```text
+target value = reward + gamma * best_next_value_of_the_target_network
+loss         = mean of (target value - online value of the chosen direction)²
+```
+
+Shuttling never ends, so a delivery does not stop the sum. The Adam optimizer uses a learning rate of 0.001, and a gradient longer than 10 is shortened to 10. Numbers that are no longer finite stop the training with an error.
+
+### Trials before the design
+
+Short trials compared ways to describe the observation. The script for them is not part of the repository. Every trial started from random weights. The share of random moves fell from 100% to 5% during the first half of the steps, and the target network was synced every 500 steps. The table shows the share of starts at B that passed the test at the end.
+
+| Input | Discount | Seed | Steps | Collisions | Passed |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Cells of the courier, A and B, and the load | 0.9 | 17 | 60,000 | 1,331 | 3.6% |
+| Cells of the courier, the start and the target of the trip | 0.9 | 17 | 60,000 | 2,417 | 28.1% |
+| The same cells, with one input for each row and column | 0.9 | 17 | 60,000 | 2,430 | 17.3% |
+| Distances | 0.9 | 17 | 60,000 | 1,919 | 75.0% |
+| Distances | 0.9 | 41 | 100,000 | 3,273 | 79.2% |
+| Distances | 0.8 | 17 | 100,000 | 2,839 | 93.0% |
+| Square roots of the distances | 0.8 | 17 | 100,000 | 2,828 | 93.5% |
+| Distances, with the modules of this repository | 0.9 | 17 | 60,000 | 2,320 | 78.7% |
+| Distances, with the modules of this repository | 0.8 | 17 | 60,000 | 2,324 | 69.2% |
+
+The distances learned much faster, and their square roots gave almost the same result, so the simpler form stays. The first trials with distances divided the third pair by 2 instead of 4. The last two rows use the final form. One or two seeds are too few to choose the discount. The setting stays at 0.9 until a comparison with several seeds decides. These trials are not the final result.
+
+## Decisions where the assignment leaves room
+
+| Question | Decision |
+| --- | --- |
+| Whose steps count for the limit of 25? | The moves of the measured courier. The longest shortest round trip takes 16 of them. If the moves of all four couriers counted, only 340 of the 600 possible layouts would leave enough time even with perfect routes. That is 57%, below the required 75%. The report will show both counts. |
+| Does the measured trip start at A or at B? | The assignment names both: a delivery "starting at B", with steps counted from A to B and back to A. The main result uses starts at B: fetch an item from A and deliver it at B. The report also shows starts at A. |
+| Is the training budget per run or in total? | Per training run. The report will list the steps, collisions and time of every recorded run, including those for choosing settings. |
+| Does a random start at A or B count as a paid training condition? | No, because no start is chosen in advance. If a reviewer disagrees, C is 2. |
+| Do the pictures or the text decide? | The text. One picture shows a courier that waits and sees the others. The text forbids waiting and lists what a courier sees. |
+
+## Training and test
+
+Training starts from random weights and plays one run after another. A run draws a new layout and new starts and gives every courier 16 turns. In each turn the training does five things:
+
+1. Store what the last choice of this courier earned.
+2. Pick a direction, either at random or with the network.
+3. Move the courier and pay all four.
+4. Copy the online network to the target network after every 500 steps.
+5. Update the online network once, as soon as the memory holds 512 transitions.
+
+At the end of a run the open choices are stored too, with the view at that moment as the next state. The chance of a random move falls in a straight line from 100% to 5% during the first half of the planned steps.
+
+The assignment advises between 2 · n² and 4 · n² steps per episode, which is 50 to 100 on this grid. A run stays in that range with 64 steps, counted like the step budget over all couriers. Each courier has 16 of them, exactly the longest shortest round trip. A run is only a stretch of an endless task, so its end does not count as the end of the task. The last choices are stored with a next state like all others.
+
+The assignment sets three limits. The training checks its own, lower values before every turn, so it cannot pass a limit in the middle of a run:
+
+| Limit | Assignment | Training stops at |
+| --- | ---: | ---: |
+| Steps of all couriers | 1,500,000 | 100,000 |
+| Collisions | 4,000 | 3,900 |
+| Time | 10 minutes | 9 minutes |
+
+One turn can add up to three collisions, so a training never ends with more than 3,902. The program refuses settings that could reach a limit of the assignment. The time covers everything from the creation of the network to the last update.
+
+New starts, random moves and replay batches use separate random streams. The same seed repeats a training on the same computer, unless the time limit ends it.
+
+### First full trainings
+
+| Seed | Steps | Collisions | Time | Passed, starts at B |
+| ---: | ---: | ---: | ---: | ---: |
+| 17 | 100,000 | 3,166 | 345 s | not tested |
+| 17 | 100,000 | 3,002 | 430 s | 90.2% |
+| 41 | 100,000 | 2,952 | 448 s | 85.0% |
+| 17 | 100,000 | 3,002 | 339 s | same training as the second run |
+| 17 | 100,000 | 3,002 | 456 s | same training as the second run |
+
+All five used the settings in `phase_3/config.json` and ended at the planned number of steps. The first run used an earlier version that copied the target network after the update instead of before it. The second and the third ran at the same time, which made both slower. A separate script tested these two, so the shares are only a first sign. The last two runs repeated the second with the command from the README, one before and one after the code review. Both gave the same totals, down to the sum of the losses. Another program slowed the last one down. The numbers that count will come from the test in this repository.
+
+The main weakness is a courier that does not arrive in time. In 50 of the 600 layouts for seed 17 and in 64 for seed 41, the trip took more than 25 moves. The number of collisions is also far above the 1,000 that would earn a performance point.
+
+The final test follows in the next part:
+
+- Freeze the network and test every start: 600 layouts times 16 ways to place four couriers at A or B, which is 9,600 runs for each seed of the turn order.
+- Measure the round trip of one courier. It passes with a delivery and the return to its start within 25 of its own moves and no collision of any courier until then.
+- Report starts at A and at B separately. The target is at least 75% of the starts at B.
+- Measure the performance points too. They need fewer than 25 moves, so a trip of exactly 25 counts for the target but not for the points. More than 85% or 95% gives one or two points. Fewer than 1,000 or 500 collisions during training gives one or two more.
+
+## Components
+
+```mermaid
+flowchart LR
+    C[configuration] --> L[train_couriers]
+    X[exploration] --> L
+    B[budget] --> L
+    M[movement] --> T[turns]
+    H[collisions] --> T
+    S[starts] --> L
+    T --> L
+    O[encoding] --> L
+    D[pending] --> L
+    R[replay] --> L
+    N[network] --> U[learner]
+    V[targets] --> U
+    U --> L
+    L --> F[Frozen network]
+    F --> E[Test of all starts]
+    T --> E
+    S --> E
+    E --> P[Notebook and charts]
+```
+
+An arrow points from a part to one that uses it, directly or through a helper. The lower-case names are modules that exist. The other parts follow.
+
+`movement` moves one courier and changes its load. `collisions` finds the couriers it hits. `turns` joins both, pays all four couriers and returns the new world. `starts` creates the first world and the turn order. `encoding` turns an observation into the six numbers. `pending` collects the reward of a choice until the next own turn, and `replay` stores it and draws batches. `network` builds the network and finds the best direction. `targets` calculates the target values and the loss, and `learner` holds the online and target networks and updates them. `train_couriers` is the command that trains. `trainer` prepares its parts, `runs` plays one run, `coach` plays one turn, and `updates` learns from the memory after it. `exploration` mixes in random moves, `budget` checks the limits, and `tallies` counts steps, collisions, deliveries and updates. The data types live in `shuttle`, `brain` and `training`, and the fixed facts of the task in `rules`.
+
+Phase 3 has its own folder and settings. It uses the style checker and the coverage settings of Phase 2 and changes no Phase 2 code. A few small functions, such as `require` and the JSON reader, therefore exist in both phases. Sharing them would mean moving finished Phase 2 modules and changing its commands and notebooks. PyTorch is allowed only in this phase, so it has its own requirements and virtual environment.
