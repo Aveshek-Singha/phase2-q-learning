@@ -2,10 +2,12 @@
 import json
 import logging
 from pathlib import Path
+from sys import float_info
 
 from rules import CONFIG
 from settings import (
-    REWARDS_KEY, ConfigurationError, Json, Pairs, Rewards, Section, Settings,
+    KINDS, LEARNING_KEY, REWARDS_KEY, ConfigurationError, Json, Learning,
+    Model, Number, Pairs, Rewards, Section, Settings,
 )
 from validation import require, validate
 
@@ -37,22 +39,29 @@ def get_section(data: Json, fields: tuple[str, ...]) -> Section:
     raise ConfigurationError(f"Expected object with {fields}")
 
 
-def parse_integer(value: Json, name: str) -> int:
+def parse_number(value: Json, name: str, kind: type[Number]) -> Number:
     """JSON true and false are not numbers here."""
-    if type(value) is int:
+    if isinstance(value, (int, float)):
+        require(type(value) in KINDS[kind], f"Wrong type for {name}")
+        require(abs(value) <= float_info.max, f"{name} is not finite")
         return value
-    raise ConfigurationError(f"Expected integer for {name}")
+    raise ConfigurationError(f"Wrong type for {name}")
 
 
-def parse_rewards(data: Json) -> Rewards:
-    names = Rewards._fields
-    section = get_section(data, names)
-    return Rewards(*(parse_integer(section[name], name) for name in names))
+def parse_section(model: type[Model], data: Json) -> Model:
+    section = get_section(data, model._fields)
+    kinds = model.__annotations__
+    return model._make(
+        parse_number(section[name], name, kinds[name])
+        for name in model._fields
+    )
 
 
 def load_settings(path: Path) -> Settings:
     root = get_section(decode_file(path), Settings._fields)
-    return validate(Settings(parse_rewards(root[REWARDS_KEY])))
+    rewards = parse_section(Rewards, root[REWARDS_KEY])
+    learning = parse_section(Learning, root[LEARNING_KEY])
+    return validate(Settings(rewards, learning))
 
 
 SETTINGS = load_settings(CONFIG)

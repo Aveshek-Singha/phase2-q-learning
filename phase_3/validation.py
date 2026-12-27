@@ -1,6 +1,6 @@
 """Reject settings that the shuttle task cannot use."""
 from rules import COURIERS, REWARD_LIMIT
-from settings import ConfigurationError, Rewards, Settings
+from settings import ConfigurationError, Learning, Rewards, Settings
 
 
 def require(is_valid: bool, message: str) -> None:
@@ -11,6 +11,8 @@ def require(is_valid: bool, message: str) -> None:
 
 def validate(settings: Settings) -> Settings:
     check_rewards(settings.rewards)
+    check_learning(settings.learning)
+    check_memory(settings.learning)
     return settings
 
 
@@ -23,3 +25,17 @@ def check_rewards(rewards: Rewards) -> None:
     require(max(rewards.move, rewards.collision) < 0, "costs")
     require(min(rewards.pickup, rewards.delivery) > 0, "bonuses")
     require(max(-worst, best) <= REWARD_LIMIT, "reward limit")
+
+
+def check_learning(learning: Learning) -> None:
+    require(learning.seed >= 0, "seed")
+    require(learning.hidden > 0, "hidden")
+    require(0 < learning.gamma < 1, "gamma")
+    require(0 < learning.learning_rate < 1, "learning rate")
+    require(learning.max_gradient > 0, "gradient limit")
+
+
+def check_memory(learning: Learning) -> None:
+    """The warm-up fills the first batch, and the memory holds it."""
+    require(0 < learning.batch <= learning.warm_up, "batch")
+    require(learning.warm_up <= learning.capacity, "warm-up")

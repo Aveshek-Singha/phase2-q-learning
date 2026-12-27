@@ -18,8 +18,13 @@ def load_text(text: str) -> None:
         load_settings(path)
 
 
-def load_rewards(changes: dict[str, Json]) -> None:
-    load_text(json.dumps({"rewards": REWARDS._asdict() | changes}))
+def load_changed(name: str, value: Json) -> None:
+    """Load the saved settings with one changed field."""
+    root = {key: part._asdict() for key, part in SETTINGS._asdict().items()}
+    changes = {
+        key: part | {name: value} for key, part in root.items() if name in part
+    }
+    load_text(json.dumps(root | changes))
 
 
 class Reading(TestCase):
@@ -44,20 +49,41 @@ class Reading(TestCase):
                 load_settings(CONFIG.with_name("missing.json"))
 
     def test_wrong_structure(self) -> None:
-        for text in ("null", "[]", "{}", '{"rewards": 1}'):
+        parts = "null", "[]", "{}", '{"rewards": 1}'
+        for text in (*parts, '{"rewards": 1, "learning": 1}'):
             with self.assertRaisesRegex(ConfigurationError, "Expected"):
                 load_text(text)
 
     def test_unknown_field(self) -> None:
+        rewards = REWARDS._asdict() | {"bonus": 1}
+        learning = SETTINGS.learning._asdict()
+        text = json.dumps({"rewards": rewards, "learning": learning})
         with self.assertRaisesRegex(ConfigurationError, "Expected fields"):
-            load_rewards({"bonus": 1})
+            load_text(text)
 
-    def test_loaded_rewards_are_validated(self) -> None:
-        with self.assertRaisesRegex(ConfigurationError, "costs"):
-            load_rewards({"move": 0})
+    def test_loaded_settings_are_validated(self) -> None:
+        for name, reason in (("move", "costs"), ("batch", "batch")):
+            with self.assertRaisesRegex(ConfigurationError, reason):
+                load_changed(name, 0)
 
-    def test_only_integers_are_rewards(self) -> None:
+
+class Numbers(TestCase):
+    def assert_refused(self, name: str, value: Json) -> None:
+        with self.assertRaisesRegex(ConfigurationError, name):
+            load_changed(name, value)
+
+    def test_whole_number_fields(self) -> None:
         values: tuple[Json, ...] = (None, "1", True, 1.5, [1])
         for value in values:
-            with self.assertRaisesRegex(ConfigurationError, "for pickup"):
-                load_rewards({"pickup": value})
+            self.assert_refused("pickup", value)
+
+    def test_decimal_fields(self) -> None:
+        load_changed("max_gradient", 0.5)
+        load_changed("max_gradient", 5)
+        for value in ("1", False):
+            self.assert_refused("max_gradient", value)
+
+    def test_numbers_are_finite(self) -> None:
+        for value in (float("nan"), float("inf"), 10 ** 400):
+            with self.assertRaisesRegex(ConfigurationError, "not finite"):
+                load_changed("max_gradient", value)

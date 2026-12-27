@@ -4,7 +4,7 @@ Four couriers carry items from A to B on a 5 × 5 grid and go back for more. The
 
 [Assignment](https://freezing-mask-af3.notion.site/Practical-Assignment-37cd52f73f1a80dd9cfde4396ab2d31f#37cd52f73f1a8167ae15dbc2c635acd6)
 
-**Status:** the environment is built and tested. The network, the training and the final test are still to come.
+**Status:** the environment, the network, the replay memory and the DQN update are built and tested. The training and the final test are still to come.
 
 ## Rules of the environment
 
@@ -32,11 +32,50 @@ Each opponent in the cell counts as one collision. A courier that steps into a w
 
 The rewards name only what the assignment asks for: deliver, be quick and do not collide. They contain no route, no distance to the target and no extra cost for walls. The values are in `phase_3/config.json`.
 
-The assignment advises rewards between −50 and +50. One turn stays in that range even if it hits all three other couriers. The learner adds up what a courier receives until its next own turn, and the others can hit it again before that. In the worst case the sum is −91, so the learner will cut it off at −50 and count how often that happens.
+The assignment advises rewards between −50 and +50. One turn stays in that range even if it hits all three other couriers. The learner adds up what a courier receives until its next own turn, and the others can hit it again before that. In the worst case the sum is −91, so `pending` cuts it off at −50. The training will count how often that happens.
 
 ## How the couriers can coordinate
 
 The assignment sells extra sensors, a fixed turn order and easier training setups. This design buys none of them, so its cost C is 0. The only way left to avoid collisions is a shared habit: the way to B must use other cells than the way back. All couriers share one network, so each of them can learn the same habit from the penalties.
+
+## Network and learning
+
+The network receives six numbers. Each pair gives a distance in rows and in columns, divided by 4:
+
+1. from the courier to the location it heads for,
+2. from the location it left to the one it heads for,
+3. from the center of the grid to the courier.
+
+They contain all four parts of the observation. The load decides which location is the target, so it needs no number of its own. A trip to A and a trip to B with swapped locations look the same, and both pay the same bonus. What the network learns on one trip therefore helps on the other. The network still picks among all four directions, and no rule tells it which one is right.
+
+Two hidden layers of 64 units with ReLU lead to four values, one for each direction. The couriers share this online network. A second network, the target, is a copy that stays fixed between syncs.
+
+A choice is stored when the same courier acts again. By then the collisions caused by the others are known too. The memory keeps the newest 20,000 of these transitions. An update draws 64 of them and moves the online network toward the target value by the assignment's formula:
+
+```text
+target value = reward + gamma * best_next_value_of_the_target_network
+loss         = mean of (target value - online value of the chosen direction)²
+```
+
+Shuttling never ends, so a delivery does not stop the sum. The Adam optimizer uses a learning rate of 0.001, and a gradient longer than 10 is shortened to 10. Numbers that are no longer finite stop the training with an error.
+
+### Trials before the design
+
+Short trials compared ways to describe the observation. The script for them is not part of the repository. Every trial started from random weights. The share of random moves fell from 100% to 5% during the first half of the steps, and the target network was synced every 500 steps. The table shows the share of starts at B that passed the test at the end.
+
+| Input | Discount | Seed | Steps | Collisions | Passed |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Cells of the courier, A and B, and the load | 0.9 | 17 | 60,000 | 1,331 | 3.6% |
+| Cells of the courier, the start and the target of the trip | 0.9 | 17 | 60,000 | 2,417 | 28.1% |
+| The same cells, with one input for each row and column | 0.9 | 17 | 60,000 | 2,430 | 17.3% |
+| Distances | 0.9 | 17 | 60,000 | 1,919 | 75.0% |
+| Distances | 0.9 | 41 | 100,000 | 3,273 | 79.2% |
+| Distances | 0.8 | 17 | 100,000 | 2,839 | 93.0% |
+| Square roots of the distances | 0.8 | 17 | 100,000 | 2,828 | 93.5% |
+| Distances, with the modules of this repository | 0.9 | 17 | 60,000 | 2,320 | 78.7% |
+| Distances, with the modules of this repository | 0.8 | 17 | 60,000 | 2,324 | 69.2% |
+
+The distances learned much faster, and their square roots gave almost the same result, so the simpler form stays. The first trials with distances divided the third pair by 2 instead of 4. The last two rows use the final form. One or two seeds are too few to choose the discount. The setting stays at 0.9 until a comparison with several seeds decides. These trials are not the final result.
 
 ## Decisions where the assignment leaves room
 
@@ -65,7 +104,12 @@ flowchart LR
     H[collisions] --> T
     S[starts] --> L
     T --> L
-    N[Network and replay] --> L
+    O[encoding] --> L
+    D[pending] --> L
+    R[replay] --> L
+    N[network] --> U[learner]
+    V[targets] --> U
+    U --> L
     L --> F[Frozen network]
     F --> E[Test of all starts]
     T --> E
@@ -75,6 +119,6 @@ flowchart LR
 
 An arrow points from a part to one that uses it. The lower-case names are modules that exist. The other parts follow.
 
-`movement` moves one courier and changes its load. `collisions` finds the couriers it hits. `turns` joins both, pays all four couriers and returns the new world. `starts` creates the first world and the turn order. The data types live in `shuttle`, and the fixed facts of the task in `rules`.
+`movement` moves one courier and changes its load. `collisions` finds the couriers it hits. `turns` joins both, pays all four couriers and returns the new world. `starts` creates the first world and the turn order. `encoding` turns an observation into the six numbers. `pending` collects the reward of a choice until the next own turn, and `replay` stores it and draws batches. `network` builds the network and finds the best direction. `targets` calculates the target values and the loss, and `learner` holds the online and target networks and updates them. The data types live in `shuttle` and `brain`, and the fixed facts of the task in `rules`.
 
 Phase 3 has its own folder and settings. It uses the style checker and the coverage settings of Phase 2 and changes no Phase 2 code. A few small functions, such as `require` and the JSON reader, therefore exist in both phases. Sharing them would mean moving finished Phase 2 modules and changing its commands and notebooks. PyTorch is allowed only in this phase, so it has its own requirements and virtual environment.

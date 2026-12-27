@@ -89,3 +89,13 @@ Claude ran both test runners, coverage, the source audit and strict type checks 
 | Check | Claude wrote separate simulators and compared 144,000 random turns and 115,200 systematic moves with them. It also inserted 81 deliberate faults, and the tests found all of them. The simulators are not part of the repository. |
 
 Claude ran pytest with coverage, the source audit and strict type checks locally for this work.
+
+## Phase 3 network work
+
+| Area | Assistance and verification |
+| --- | --- |
+| Trials | Claude compared four ways to describe the observation, and later a fifth, with a separate script. The plan lists all nine trials with their steps and collisions. |
+| Learning | Claude wrote the encoding, the pending rewards, the replay memory, the network and the DQN update, with tests that use values worked out by hand. The practice code was not copied. It only suggested trying square roots and a discount of 0.8. |
+| Check | A separate NumPy version of the network, the gradients and the optimizer gave the same weights after 200 updates, apart from rounding. Claude also inserted deliberate faults and strengthened the tests that missed some. That script is not part of the repository. |
+
+Claude ran pytest with coverage, the source audit and strict type checks locally for this work.

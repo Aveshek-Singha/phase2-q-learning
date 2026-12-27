@@ -4,5 +4,15 @@
     "pickup": 10,
     "delivery": 10,
     "collision": -10
+  },
+  "learning": {
+    "seed": 17,
+    "hidden": 64,
+    "gamma": 0.9,
+    "learning_rate": 0.001,
+    "max_gradient": 10,
+    "capacity": 20000,
+    "warm_up": 512,
+    "batch": 64
   }
 }
