@@ -132,5 +132,7 @@ Claude ran pytest with coverage, the source audit and strict type checks locally
 | Failures | Claude found that the late trips come from 60 layouts in which the frozen policy gets stuck. A separate script with its own grid rules gave the same count. The script is not part of the repository. |
 | Check | Claude inserted 46 deliberate faults into this part. The unit tests missed three of them at first, so Claude added tests that find them. |
 | Summary | Claude wrote the Phase 3 summary in the README and speaking notes for the video. A test ties the two pictures to the saved notebook. |
+| Review fixes | Reviews by Claude found a wrong sentence about the learned routes, a misplaced paragraph, a constant in the wrong module, an unnamed number and unclear names. Claude fixed them after approval. |
+| Repetition | Claude repeated the final run after these fixes with the same totals and scores. A separate training loop and a separate simulator with their own grid rules also gave the same results. |
 
 Claude ran pytest with coverage, the source audit and strict type checks locally for this work.

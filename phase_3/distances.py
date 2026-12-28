@@ -9,8 +9,8 @@ from shuttle import Layout, Place
 
 def measure_distance(layout: Layout) -> int:
     """Count the moves of the shortest way."""
-    first, second = (divmod(cell, SIZE) for cell in layout)
-    return sum(abs(a - b) for a, b in zip(first, second, strict=True))
+    places = (divmod(cell, SIZE) for cell in layout)
+    return sum(abs(end - start) for start, end in zip(*places, strict=True))
 
 
 def list_distances(cases: Cases) -> list[int]:

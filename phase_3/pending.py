@@ -4,10 +4,8 @@ Other couriers can hit it while it waits, so the reward of a choice is
 complete only when the courier acts again.
 """
 from brain import Choice, Features, Pending, Pendings, Transition
-from rules import COURIERS, REWARD_LIMIT
+from rules import REWARD_LIMIT
 from shuttle import Scores, Turn
-
-NOTHING: Pendings = (None,) * COURIERS
 
 
 def add_rewards(pendings: Pendings, rewards: Scores) -> Pendings:

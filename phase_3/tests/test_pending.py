@@ -1,9 +1,9 @@
 """Check that rewards reach the choice that caused them."""
 from unittest import TestCase
 
-from brain import Choice, Pending, Transition
+from brain import NOTHING, Choice, Pending, Transition
 from directions import Direction
-from pending import NOTHING, add_rewards, finish_pending, start_pending
+from pending import add_rewards, finish_pending, start_pending
 from shuttle import Action
 from tests.lessons import AFTER, EAST_CHOICE, SEEN
 from tests.scenes import (
