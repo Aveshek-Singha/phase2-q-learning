@@ -146,6 +146,10 @@ OpenAI Codex reviewed the earlier failures, changed the input representation, ac
 
 OpenAI Codex added the four-courier test, notebook section, result export and tests. This evaluation uses the same frozen policy and random turn orders as the first-courier test. It adds no training rewards, observations or action rules.
 
+## Phase 3 review corrections
+
+OpenAI Codex moved joint evaluation records into a dedicated module, removed mutable updates in the evaluator and rotation code, and added checks for every recorded seed and start group. The regression tests reject a quick-return share of exactly 95%.
+
 ## Phase 4 maze work
 
 | Area | Assistance and verification |

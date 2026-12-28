@@ -4,10 +4,11 @@ from base64 import b64encode
 from unittest import TestCase
 from unittest.mock import patch
 
-from artifacts import FINAL_RUN, PICTURES
+from artifacts import FINAL_RUN, PICTURES, Artifact
 from tests.notebooks import NOTEBOOK, read_output, run_cells, split_cells
 from tests.practice import create_short
 from tests.routes import list_known_cases
+from tests.team_cases import TEAM_ROWS
 
 SETTINGS = create_short().settings
 SAME = "same {} as the recorded run: True"
@@ -38,8 +39,8 @@ class SavedNotebook(TestCase):
 
     def test_team_csv_matches_notebook(self) -> None:
         saved = "".join(read_output(cell) for cell in self.late)
-        table = (FINAL_RUN / "team_scores.csv").read_text("utf8")
-        self.assertEqual(len(table.splitlines()), 10)
+        table = (FINAL_RUN / Artifact.TEAM_SCORES).read_text("utf8")
+        self.assertEqual(len(table.splitlines()), TEAM_ROWS + 1)
         self.assertIn(table.strip(), saved)
 
     def test_pictures_of_the_readme_come_from_the_notebook(self) -> None:

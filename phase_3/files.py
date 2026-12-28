@@ -6,6 +6,7 @@ from pathlib import Path
 from artifacts import Row, ScoreRow
 from settings import Json
 from study import JobRow
+from team_models import TeamRow
 from training import Tally
 
 
@@ -16,7 +17,7 @@ def write_table(path: Path, rows: tuple[Row, ...]) -> None:
         writer.writerows(rows)
 
 
-def parse_row[Item: (Tally, ScoreRow, JobRow)](
+def parse_row[Item: (Tally, ScoreRow, JobRow, TeamRow)](
     model: type[Item], texts: list[str]
 ) -> Item:
     """Turn every text back into the type of its column."""
@@ -25,7 +26,7 @@ def parse_row[Item: (Tally, ScoreRow, JobRow)](
     return model._make(kind(text) for kind, text in pairs)
 
 
-def read_table[Item: (Tally, ScoreRow, JobRow)](
+def read_table[Item: (Tally, ScoreRow, JobRow, TeamRow)](
     path: Path, model: type[Item]
 ) -> tuple[Item, ...]:
     with path.open(newline="", encoding="utf8") as stream:

@@ -19,6 +19,7 @@ class Artifact(StrEnum):
     SETTINGS = "settings.json"
     TRAINING = "training.csv"
     SCORES = "scores.csv"
+    TEAM_SCORES = "team_scores.csv"
     SUMMARY = "summary.json"
     COMPARISON = "comparison.csv"
 
