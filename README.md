@@ -12,7 +12,7 @@ Phases 2, 3 and 4 are complete. For Phases 2 and 3 the table shows the frozen po
 | --- | --- | --- |
 | Phase 2, Part 1, courier | Deliver from every start and pickup cell within 10 moves, after fewer than 20,000 training episodes | 625 of 625 pairs delivered after 1,500 episodes. The longest route took 9 moves. |
 | Phase 2, Part 2, rovers | Type A crosses the lake only when it is dry and Type B only when it is flooded, so they never collide there | No wrong crossing, no collision and no water damage in 30 test runs of 10,000 steps. In each of the six runs that decide, each type made at least 5,887 trips through the lake. |
-| Phase 3, four couriers | At least 75% of all starts at B lead to a delivery and back within 25 steps without a collision, after at most 1,500,000 steps, 4,000 collisions and 10 minutes of training | 88.8% to 88.9% of the 4,800 starts passed. The training took 100,000 steps, 2,891 collisions and 376 seconds. |
+| Phase 3, four couriers | At least 75% of all starts at B lead to a delivery and back within 25 steps without a collision, after at most 1,500,000 steps, 4,000 collisions and 10 minutes of training | 4,800/4,800 passed per order seed using the tested courier’s own moves. Training took 64,000 actions, 795 collisions and 341 seconds. |
 | Phase 4, Pac-Man | Collect all food and avoid the four ghosts, without a player | All 209 dots eaten in 324 moves. No ghost touched Pac-Man. |
 
 The courier learned to deliver every pair in three blocks of 500 episodes.
@@ -36,7 +36,7 @@ These results have limits.
 - Phase 2 covers the one board of each part that its `config.json` describes. Phase 3 covers every position of A and B.
 - The courier result uses one training seed. The rover settings also passed with [three new seeds](#compare-the-settings).
 - The rovers are safe only with the frozen policy. During training they still take random actions and collide.
-- In 60 of the 600 layouts the Phase 3 policy gets stuck, which costs 10% of the starts. Its limit of 25 steps counts the moves of one courier. If the moves of all four counted, only 49.1% would pass. [The Phase 3 design](docs/phase-3-plan.md#decisions-where-the-assignment-leaves-room) explains this choice.
+- Phase 3 reports both the first return and a separate test that requires all four couriers to return. Each courier has 25 own moves. A collision before the last return fails the joint test. The earlier 2,304/4,800 (48%) figure counts 25 actions across the team and measures only the first courier. See the [timing assumptions](docs/phase-3-plan.md#current-run).
 - Phase 4 covers one maze. Its ghosts repeat fixed routes that the search knows in advance. Ghosts that react to Pac-Man would need another plan.
 
 The files behind these results are in [phase_2/results](phase_2/results), [phase_3/results](phase_3/results) and [phase_4/results](phase_4/results). The sections below explain them. The video walkthroughs are still to come. A private practice version informed this work.
@@ -308,13 +308,15 @@ try {
 }
 ```
 
-The recorded final run is in [phase_3/results/final](phase_3/results/final). After 100,000 steps and 2,891 collisions, 88.8% to 88.9% of the 4,800 starts at B passed, depending on the turn order. More than 85% earns one performance point. The collisions earn none, because only fewer than 1,000 count. The assignment also offers easier setups, such as extra sensors, that reduce the marks. None of them is used.
+**[All four couriers](phase_3/results/final/team_scores.csv)**. For each turn-order seed, all four couriers returned without a collision in 9,600 of 9,600 cases (100%). The slowest first return took 16 own moves. The 600 all-B and 600 all-A starts are subsets of these cases. Both passed in full. Run the joint evaluation near the end of the notebook to reproduce this table.
+
+The [recorded run](phase_3/results/final) passed all 4,800 B starts in fewer than 25 own moves for each turn-order seed (501–503). The same held for A. These are three evaluations of one network trained from scratch with seed 17. Training used 64,000 actions, 795 collisions and 340.9 seconds. The limits here apply separately to each training run.
 
 ![Collisions, reward, deliveries and loss during the training](phase_3/results/notebook/training.png)
 
 Both Phase 3 pictures on this page are charts of the saved notebook.
 
-The discount in `config.json` comes from a comparison of two values with three seeds each. [The design](docs/phase-3-plan.md#comparison-of-two-discounts) explains the rule and the result, and [phase_3/results/comparison](phase_3/results/comparison) holds the table. To repeat it, run `compare_discounts.py` in the same way. It trains six times, two at once, and took about 20 minutes on the development computer.
+The [earlier comparison](phase_3/results/comparison) motivated keeping the discount at 0.8. It used the previous inputs and rewards. Running compare_discounts.py now tests the revised setup. The original six trials together exceeded the time and collision limits of a single run.
 
 Open the notebook from the repository root. Do not run anything heavy next to it, because the training stops after nine minutes.
 
