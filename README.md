@@ -22,7 +22,7 @@ The rovers learned to wait beside the lake until it suits them. This map comes f
 
 ![Learned moves of both rover types while the lake is dry and flooded](phase_2/results/rovers/learned_moves.png)
 
-The four couriers share one neural network. They learned to use one way to B and another one back, so they rarely meet head-on. This layout is one of 600.
+The four couriers share one neural network. In most layouts they learned to use one way to B and another one back, so they rarely meet head-on. This is one of the 600 layouts.
 
 ![Learned moves with and without an item, and both ways of a courier](phase_3/results/notebook/routes.png)
 
@@ -41,7 +41,7 @@ The files behind these results are in [phase_2/results](phase_2/results) and [ph
 - [02_rovers.ipynb](02_rovers.ipynb) covers Part 2, the two rover types and the lake.
 - [03_dqn.ipynb](03_dqn.ipynb) covers Phase 3, the four couriers with one neural network. It needs the environment of [Phase 3](#phase-3--four-couriers).
 
-Each notebook explains the task, the learning rule, the settings and the test, and shows the main code with the saved results of a full run. To run one yourself, finish the setup below, start JupyterLab from the repository root, open the notebook and choose **Restart Kernel and Run All Cells**. The rover notebook took about three minutes on the development computer and the Phase 3 notebook about seven.
+Each notebook explains the task, the learning rule, the settings and the test, and shows the main code with the saved results of a full run. To run one yourself, finish the setup below, start JupyterLab from the repository root, open the notebook and choose **Restart Kernel and Run All Cells**. The rover notebook took about three minutes on the development computer and the Phase 3 notebook seven to eight.
 
 ```powershell
 $python = (Resolve-Path .venv/Scripts/python.exe).Path

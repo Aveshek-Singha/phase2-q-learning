@@ -189,11 +189,11 @@ The final run used seed 17 and the settings in `phase_3/config.json`. The traini
 
 The ranges cover the three turn orders. Starts at A gave results in the same ranges. The run reached the target of 75% and earns one performance point for the share and none for the collisions. With a discount of 0.9, the same seed had passed 90.2%. The choice still follows the rule that was fixed before the comparison.
 
+The files are in `phase_3/results`. The `comparison` folder holds the settings before the choice and one row for each training. The `final` folder holds the settings, the totals after every run, the scores of every turn order and the verdict. The `notebook` folder holds two charts of the saved notebook for the README.
+
 ### Where the couriers fail
 
 The [notebook](../03_dqn.ipynb) follows the frozen policy for a single courier in every layout. In 60 of the 600 layouts it never finds the way to B or the way back. It walks into a wall again and again or moves in a circle, and without random moves nothing frees it. Each layout has eight starts at B, so this explains all 480 late starts. In the other 540 layouts only collisions cost a start.
-
-The files are in `phase_3/results`. The `comparison` folder holds the settings before the choice and one row for each training. The `final` folder holds the settings, the totals after every run, the scores of every turn order and the verdict.
 
 ## Components
 

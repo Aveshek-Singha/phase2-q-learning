@@ -17,9 +17,7 @@ from charts import (
 )
 from exam import Policy
 from lanes import create_lane
-from plot_style import (
-    LIGHT_FILL, MARKER_SIZE, MUTED, PANELS, Label,
-)
+from plot_style import LIGHT_FILL, MARKER_SIZE, MUTED, PANELS, Label
 from rules import SIZE
 from shuttle import Layout, Place
 

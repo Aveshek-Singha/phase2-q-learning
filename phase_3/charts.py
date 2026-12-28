@@ -44,7 +44,6 @@ class Lane(NamedTuple):
     target: int
 
 
-
 # One point of the training curves covers this many runs.
 RUNS_PER_POINT = 50
 # Deliveries are counted per this many steps.

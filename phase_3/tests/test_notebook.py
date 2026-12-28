@@ -5,9 +5,7 @@ from unittest import TestCase
 from unittest.mock import patch
 
 from artifacts import PICTURES
-from tests.notebooks import (
-    NOTEBOOK, read_output, run_cells, split_cells,
-)
+from tests.notebooks import NOTEBOOK, read_output, run_cells, split_cells
 from tests.practice import create_short
 from tests.routes import list_known_cases
 
