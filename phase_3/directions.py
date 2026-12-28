@@ -16,3 +16,5 @@ OFFSETS = {
     Direction.EAST: (0, 1),
     Direction.WEST: (0, -1),
 }
+
+UNDO = (Direction.WEST, Direction.EAST, Direction.NORTH, Direction.SOUTH)

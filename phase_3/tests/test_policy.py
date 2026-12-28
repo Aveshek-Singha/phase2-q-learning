@@ -3,7 +3,7 @@ from types import MappingProxyType
 from unittest import TestCase
 
 from directions import Direction
-from encoding import encode
+from encoding import encode, physical
 from learner import create_networks
 from network import choose_best
 from policy import freeze, list_observations
@@ -25,9 +25,9 @@ class Observations(TestCase):
 class Freezing(TestCase):
     def test_policy_equals_the_network(self) -> None:
         network = create_networks(LEARNING).online
-        policy = freeze(network)
-        sample = list_observations()[::STEP]
-        choices = [choose_best(network, encode(seen)) for seen in sample]
+        policy, sample = freeze(network), list_observations()[::STEP]
+        best = (choose_best(network, encode(s)) for s in sample)
+        choices = list(map(physical, sample, best))
         self.assertEqual([policy[seen] for seen in sample], choices)
         self.assertGreater(len(set(choices)), 1)
 
@@ -44,4 +44,5 @@ class Freezing(TestCase):
         set_values(network, (0, 0, 1, 0))
         policy = freeze(network)
         set_values(network, (1, 0, 0, 0))
-        self.assertEqual(set(policy.values()), {Direction.EAST})
+        for obs, actual in policy.items():
+            self.assertEqual(actual, physical(obs, Direction.EAST))

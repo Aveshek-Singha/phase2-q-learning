@@ -7,7 +7,7 @@ from torch import nn
 
 from cases import list_layouts
 from directions import Direction
-from encoding import encode
+from encoding import encode, physical
 from exam import Policy
 from network import find_best
 from rules import CELLS
@@ -28,5 +28,5 @@ def freeze(network: nn.Sequential) -> Policy:
     observations = list_observations()
     states = torch.tensor(tuple(map(encode, observations)))
     directions = map(Direction, find_best(network, states).tolist())
-    pairs = zip(observations, directions, strict=True)
-    return MappingProxyType(dict(pairs))
+    actions = map(physical, observations, directions)
+    return MappingProxyType(dict(zip(observations, actions, strict=True)))

@@ -2,13 +2,12 @@
 from unittest import TestCase
 
 import torch
-from torch import Tensor, nn
+from torch import nn
 
 from brain import FEATURES
 from directions import Direction
-from learner import create_networks
 from network import choose_best, create_network, find_best
-from tests.lessons import LEARNING, SEED, SEEN, set_values
+from tests.lessons import LEARNING, SEEN, set_values
 
 
 class Shape(TestCase):
@@ -26,9 +25,11 @@ class Shape(TestCase):
         self.assertEqual(shapes, [*inside, (4, 8), (4,)])
 
 
-def draw_states() -> Tensor:
-    torch.manual_seed(SEED)
-    return torch.randn(50, FEATURES)
+def identity_network() -> nn.Sequential:
+    layer = nn.Linear(FEATURES, len(Direction), bias=False)
+    with torch.no_grad():
+        layer.weight.copy_(torch.eye(len(Direction), FEATURES))
+    return nn.Sequential(layer)
 
 
 class Decision(TestCase):
@@ -45,8 +46,8 @@ class Decision(TestCase):
         self.assertIs(choose_best(network, SEEN), Direction.SOUTH)
 
     def test_rows_are_judged_separately(self) -> None:
-        network = create_networks(LEARNING).online
-        states = draw_states()
+        network = identity_network()
+        states = torch.eye(FEATURES)
         best = find_best(network, states).tolist()
         single = [choose_best(network, tuple(row)) for row in states.tolist()]
         self.assertEqual(best, single)

@@ -3,7 +3,8 @@
     "move": -1,
     "pickup": 10,
     "delivery": 10,
-    "collision": -10
+    "collision": -10,
+    "blocked": -3
   },
   "learning": {
     "seed": 17,
@@ -18,9 +19,9 @@
   "training": {
     "rounds": 16,
     "sync": 500,
-    "floor": 0.05,
-    "decay": 0.5,
-    "steps": 100000,
+    "floor": 0.02,
+    "decay": 0.1875,
+    "steps": 64000,
     "collisions": 3900,
     "seconds": 540
   }

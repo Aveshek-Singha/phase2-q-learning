@@ -1,6 +1,6 @@
 """Let one courier act and store what its last choice earned."""
 from brain import Choice, Features
-from encoding import encode
+from encoding import encode, physical
 from exploration import pick_direction
 from pending import finish_pending, start_pending
 from replay import remember
@@ -31,9 +31,13 @@ def make_choice(trainer: Trainer, progress: Progress, mover: int) -> Choice:
     return Choice(state, direction)
 
 
+def world_action(world: World, mover: int, choice: Choice) -> Action:
+    return Action(mover, physical(observe(world, mover), choice.direction))
+
+
 def act(trainer: Trainer, progress: Progress, mover: int) -> Progress:
     choice = make_choice(trainer, progress, mover)
-    action = Action(mover, choice.direction)
+    action = world_action(progress.world, mover, choice)
     turn = take_turn(trainer.settings.rewards, progress.world, action)
     pendings = start_pending(progress.pendings, choice, turn)
     return Progress(turn.world, pendings, count_turn(progress.tally, turn))

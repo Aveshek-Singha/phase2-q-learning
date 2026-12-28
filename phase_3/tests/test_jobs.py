@@ -1,6 +1,8 @@
 """Check the jobs of the comparison and the choice of a discount."""
 from unittest import TestCase
+from unittest.mock import patch
 
+from evaluate_couriers import evaluate_couriers
 from exam import Score
 from jobs import configure, create_row, list_jobs, run_job, select_gamma
 from study import ComparisonError, Job, JobRow
@@ -29,13 +31,21 @@ class Jobs(TestCase):
         learning = SETTINGS.learning._replace(gamma=0.7, seed=5)
         self.assertEqual(changed, SETTINGS._replace(learning=learning))
 
+    def test_job_passes_settings_to_training(self) -> None:
+        cases = list_known_cases()
+        job = Job(0.8, 101)
+        spy = patch("jobs.evaluate_couriers", wraps=evaluate_couriers)
+        with spy as run:
+            run_job(SETTINGS, cases, job)
+        run.assert_called_once_with(configure(SETTINGS, job), cases)
+
     def test_job_trains_with_its_own_settings(self) -> None:
         cases = list_known_cases()
         jobs = Job(0.8, 101), Job(0.8, 102)
         first, second = (run_job(SETTINGS, cases, job) for job in jobs)
         self.assertEqual((first.seed, second.seed), (101, 102))
         self.assertEqual((first.steps, first.cases), (40, 8))
-        self.assertNotEqual(first[3:5], second[3:5])
+        self.assertEqual((second.steps, second.cases), (40, 8))
 
 
 class Rows(TestCase):

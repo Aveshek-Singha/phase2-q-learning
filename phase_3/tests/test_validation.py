@@ -36,8 +36,8 @@ class RewardLimits(Checks):
         self.assert_refused("bonuses", REWARDS._replace(delivery=0))
 
     def test_three_hits_in_one_turn_stay_in_range(self) -> None:
-        self.assert_accepted(REWARDS._replace(move=-2, collision=-16))
-        too_low = REWARDS._replace(move=-3, collision=-16)
+        self.assert_accepted(REWARDS._replace(move=-2, collision=-15))
+        too_low = REWARDS._replace(move=-3, collision=-15)
         self.assert_refused("reward limit", too_low)
 
     def test_bonuses_stay_in_range(self) -> None:

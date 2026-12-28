@@ -6,6 +6,8 @@ CELLS = SIZE ** 2
 # The longest way along one side and the middle cell of the grid.
 EDGE = SIZE - 1
 CENTER = CELLS // 2
+POSITION_SCALE = 0.5
+LOAD_SCALE = 0.05
 COURIERS = 4
 # The number of a courier is its place in the world.
 COURIER_IDS = range(COURIERS)
