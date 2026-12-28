@@ -4,7 +4,7 @@ Pac-Man must collect all food in the maze of a given game without touching a gho
 
 [Assignment](https://freezing-mask-af3.notion.site/Practical-Assignment-37cd52f73f1a80dd9cfde4396ab2d31f#37cd52f73f1a81338d54df9cad680d3c) · [Code skeleton](https://github.com/hbokmann/Pacman/blob/e7a32a598e069e46fe200fe074a332a5d6f3ab33/pacman.py)
 
-**Status:** the maze, the ghosts, the search and the full game are complete. The demo script is still planned.
+**Status:** the maze, the ghosts, the search, the full game and the demo script are complete.
 
 ## What comes from the skeleton
 
@@ -103,9 +103,20 @@ Planning again after every step costs little: the plans of a whole game take a f
 
 A game also ends if no safe way exists or after 1,000 ticks. The ghosts are traced in advance for that time and for the longest look ahead of one search. With the saved settings Pac-Man eats all 209 dots in 324 ticks and touches no ghost.
 
-## Planned next
+## Demo
 
-**Demo:** a script that shows the whole game without keyboard input and can save it as a file.
+`demo.py` starts the demo. No key is needed at any time.
+
+| Command | What happens |
+| --- | --- |
+| `python phase_4/demo.py` | A window shows the whole game and closes by itself. This took about 40 seconds on the development computer. |
+| `python phase_4/demo.py --save` | No window opens. The game is saved as `pac_man.gif` in a new folder under `outputs/phase_4/`. |
+
+The game is played first and shown afterwards, so the drawing cannot change a move. Each tick has two pictures, one at its start and one in the middle. The actors move evenly between two places, as in the check for contacts. The green line is the current plan of A*, from Pac-Man to the next food. The last picture stays for two seconds in the file. [phase_4/results](../phase_4/results) holds a saved game.
+
+At the end the script writes the number of moves and dots. If food is left, it ends with an error. The window has no buttons, and keys do nothing in it. Closing it early only ends the pictures. The result is still written.
+
+All shapes are drawn with Matplotlib. The window needs Tk, which comes with Python on Windows. Without a screen, the script ends with an error that names `--save`.
 
 ## Components
 
@@ -139,13 +150,35 @@ flowchart LR
     R --> P
 ```
 
-An arrow points from a part to one that uses it or its result. `blueprint_file` reads the walls and routes, `parsing` turns JSON values into typed rows, and `blueprint_checks` refuses a maze that the game cannot use. `geometry` compares places in pixels. `maze` finds the cells, the exits of each cell and the food. `patrols` moves the ghosts. `contact` finds out whether two actors touch during a tick, and `safety` lists the steps without a contact and looks for a way out. `heuristic` estimates the distance. `food_search` describes the task, `config_file` reads its limits, and `search` solves it with A*. `game` plans and moves until the food is gone. The data types live in `shapes`, `ghosts`, `layout`, `motion`, `graph` and `world`, the fixed measures of the maze in `rules` and the fixed values of the search in `bounds`.
+The demo shows the finished game:
+
+```mermaid
+flowchart LR
+    P[game] --> F[frames]
+    S[safety] --> F
+    G[geometry] --> F
+    G --> C[scene]
+    F --> C
+    M[maze_plot] --> C
+    A[actor_plots] --> C
+    C --> B[playback]
+    B --> H[showcase]
+    F --> H
+    P --> H
+    J[blueprint_file] --> H
+    L[config_file] --> H
+    H --> D[demo.py]
+```
+
+An arrow points from a part to one that uses it or its result. `blueprint_file` reads the walls and routes, `parsing` turns JSON values into typed rows, and `blueprint_checks` refuses a maze that the game cannot use. `geometry` compares places in pixels. `maze` finds the cells, the exits of each cell and the food. `patrols` moves the ghosts. `contact` finds out whether two actors touch during a tick, and `safety` lists the steps without a contact and looks for a way out. `heuristic` estimates the distance. `food_search` describes the task, `config_file` reads its limits, and `search` solves it with A*. `game` plans and moves until the food is gone. `frames` turns the game into pictures without drawing them. `maze_plot` draws the walls, `actor_plots` draws Pac-Man and the ghosts, and `scene` puts them together. `playback` shows the pictures in a window or saves them. `showcase` runs these steps, and `demo.py` only starts it. The data types live in `shapes`, `ghosts`, `layout`, `motion`, `graph`, `world`, `film` and `look`, the fixed measures of the maze and the file names in `rules`, the fixed values of the search in `bounds` and the colors and sizes in `scene_style`.
 
 Phase 4 has its own folder. It reads JSON with the reader of Phase 2 and uses the same error type, style checker and coverage settings, so none of them exists a third time. `mypy.ini` and `pytest.ini` name that folder. It needs no package beyond those of Phase 2.
 
 ## Checks
 
 The unit tests compare the food with the rules of the skeleton and the ghosts with steps worked out by hand. They also check walls that touch, walls that overlap by one pixel, the closed gate and wrong input files. They solve all 128 ways to put walls on the 3 × 3 grid and compare the lengths with a breadth-first search. Contacts, traps, the horizon and a way back to let a ghost pass are checked in a short corridor. One test plays the whole game. It checks that every move goes to an open neighbor and compares the distance to each ghost after every pixel of every move.
+
+For the demo, the tests check the place of every actor in a short game, the shapes and colors, a window that is closed early, a computer without a screen, the pictures in a saved file and the start of the script from another folder. How the pictures look was checked by eye.
 
 A separate script ran the unchanged skeleton with a stand-in for Pygame. All four ghosts were in the same place at each of 20,000 ticks, the 209 dots were the same, and its player could enter exactly the same cells in all 852 possible steps. Two unit tests keep numbers from this run: the places of the ghosts after 400 ticks and the sums of all their places until then.
 

@@ -22,12 +22,6 @@ def start_turn(game: Game) -> Turn:
     return Turn(Visit(maze.start, 0), maze.food)
 
 
-def find_way(game: Game, turn: Turn) -> tuple[Visit, ...]:
-    """The planned visits, from the current one to the next food."""
-    problem = FoodSearch(game.world, turn.visit, turn.food, game.limits)
-    return find_path(problem).path
-
-
 def has_time(game: Game, turn: Turn) -> bool:
     """A search may not look further than the ghosts are known."""
     latest = turn.visit.tick + game.limits.count_ticks()
@@ -39,15 +33,24 @@ def is_running(game: Game, turn: Turn) -> bool:
     return has_food and has_time(game, turn)
 
 
+def find_way(game: Game, turn: Turn) -> tuple[Visit, ...]:
+    """The visits up to the next food, or none if the game ends."""
+    if is_running(game, turn):
+        world, limits = game
+        problem = FoodSearch(world, turn.visit, turn.food, limits)
+        return find_path(problem).path
+    return ()
+
+
 def take_step(turn: Turn, visit: Visit) -> Turn:
     """Pac-Man eats the food in the cell that it enters."""
     return Turn(visit, turn.food - {visit.cell})
 
 
 def list_next_turns(game: Game, turn: Turn) -> tuple[Turn, ...]:
-    """One turn, or none if the game is over or no way is safe."""
-    way = find_way(game, turn) if is_running(game, turn) else ()
-    return tuple(take_step(turn, visit) for visit in way[1:2])
+    """One turn, or none if the game ends here."""
+    following = find_way(game, turn)[1:2]
+    return tuple(take_step(turn, visit) for visit in following)
 
 
 def play(game: Game) -> Iterator[Turn]:
