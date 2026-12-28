@@ -15,10 +15,10 @@ def measure_gap(first: Point, second: Point) -> tuple[int, int]:
 @lru_cache(maxsize=CACHED_SPANS)
 def find_overlap(gap: int, change: int) -> Span:
     """When two actors overlap on one axis while their gap changes."""
-    if change == 0:
-        return WHOLE_TICK if abs(gap) < ACTOR else NEVER
-    edges = Fraction(-ACTOR - gap, change), Fraction(ACTOR - gap, change)
-    return Span(max(min(edges), TICK_START), min(max(edges), TICK_END))
+    if change:
+        edges = Fraction(-ACTOR - gap, change), Fraction(ACTOR - gap, change)
+        return Span(max(min(edges), TICK_START), min(max(edges), TICK_END))
+    return WHOLE_TICK if abs(gap) < ACTOR else NEVER
 
 
 # They touch while they overlap on both axes at the same time.
