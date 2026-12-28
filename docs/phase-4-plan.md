@@ -4,7 +4,7 @@ Pac-Man must collect all food in the maze of a given game without touching a gho
 
 [Assignment](https://freezing-mask-af3.notion.site/Practical-Assignment-37cd52f73f1a80dd9cfde4396ab2d31f#37cd52f73f1a81338d54df9cad680d3c) · [Code skeleton](https://github.com/hbokmann/Pacman/blob/e7a32a598e069e46fe200fe074a332a5d6f3ab33/pacman.py)
 
-**Status:** the maze, the ghosts and the search are complete. The full game and the demo script are still planned.
+**Status:** the maze, the ghosts, the search and the full game are complete. The demo script is still planned.
 
 ## What comes from the skeleton
 
@@ -91,10 +91,21 @@ Both values must be between 1 and 200, because some functions call themselves on
 
 If no food can be reached within the horizon, the path is empty. A* finds the nearest food each time. It does not promise the shortest way through all food.
 
+## Game
+
+`game` repeats three steps until no food is left:
+
+1. Plan a safe way to the nearest food.
+2. Take only the first step of that way.
+3. Remove the food in the new cell.
+
+Planning again after every step costs little: the plans of a whole game take a few seconds together. The rest of an old plan stays possible, because the ghosts keep to their routes. Every new plan is therefore at least one step shorter until Pac-Man eats something, so it cannot walk in circles forever.
+
+A game also ends if no safe way exists or after 1,000 ticks. The ghosts are traced in advance for that time and for the longest look ahead of one search. With the saved settings Pac-Man eats all 209 dots in 324 ticks and touches no ghost.
+
 ## Planned next
 
-1. **Game:** plan, take one step and plan again until no food is left.
-2. **Demo:** a script that shows the whole game without keyboard input and can save it as a file.
+**Demo:** a script that shows the whole game without keyboard input and can save it as a file.
 
 ## Components
 
@@ -123,16 +134,19 @@ flowchart LR
     H[heuristic] --> F
     L[config_file] --> F
     F --> A[search]
+    A --> P[game]
+    M --> P
+    R --> P
 ```
 
-An arrow points from a part to one that uses it or its result. `blueprint_file` reads the walls and routes, `parsing` turns JSON values into typed rows, and `blueprint_checks` refuses a maze that the game cannot use. `geometry` compares places in pixels. `maze` finds the cells, the exits of each cell and the food. `patrols` moves the ghosts. `contact` finds out whether two actors touch during a tick, and `safety` lists the steps without a contact and looks for a way out. `heuristic` estimates the distance. `food_search` describes the task, `config_file` reads its limits, and `search` solves it with A*. The data types live in `shapes`, `ghosts`, `layout`, `motion`, `graph` and `world`, the fixed measures of the maze in `rules` and the fixed values of the search in `bounds`.
+An arrow points from a part to one that uses it or its result. `blueprint_file` reads the walls and routes, `parsing` turns JSON values into typed rows, and `blueprint_checks` refuses a maze that the game cannot use. `geometry` compares places in pixels. `maze` finds the cells, the exits of each cell and the food. `patrols` moves the ghosts. `contact` finds out whether two actors touch during a tick, and `safety` lists the steps without a contact and looks for a way out. `heuristic` estimates the distance. `food_search` describes the task, `config_file` reads its limits, and `search` solves it with A*. `game` plans and moves until the food is gone. The data types live in `shapes`, `ghosts`, `layout`, `motion`, `graph` and `world`, the fixed measures of the maze in `rules` and the fixed values of the search in `bounds`.
 
 Phase 4 has its own folder. It reads JSON with the reader of Phase 2 and uses the same error type, style checker and coverage settings, so none of them exists a third time. `mypy.ini` and `pytest.ini` name that folder. It needs no package beyond those of Phase 2.
 
 ## Checks
 
-The unit tests compare the food with the rules of the skeleton and the ghosts with steps worked out by hand. They also check walls that touch, walls that overlap by one pixel, the closed gate and wrong input files. They solve all 128 ways to put walls on the 3 × 3 grid and compare the lengths with a breadth-first search. Contacts, traps, the horizon and a way back to let a ghost pass are checked in a short corridor.
+The unit tests compare the food with the rules of the skeleton and the ghosts with steps worked out by hand. They also check walls that touch, walls that overlap by one pixel, the closed gate and wrong input files. They solve all 128 ways to put walls on the 3 × 3 grid and compare the lengths with a breadth-first search. Contacts, traps, the horizon and a way back to let a ghost pass are checked in a short corridor. One test plays the whole game. It checks that every move goes to an open neighbor and compares the distance to each ghost after every pixel of every move.
 
 A separate script ran the unchanged skeleton with a stand-in for Pygame. All four ghosts were in the same place at each of 20,000 ticks, the 209 dots were the same, and its player could enter exactly the same cells in all 852 possible steps. Two unit tests keep numbers from this run: the places of the ghosts after 400 ticks and the sums of all their places until then.
 
-A second script compared 40,000 random pairs of movements with another way to find contacts. It also followed the plans from the start until all food was gone. Each of the 324 plans was as short as the one from a breadth-first search with its own rules for walls, ghosts and traps. Both scripts are not part of the repository.
+A second script compared 40,000 random pairs of movements with another way to find contacts. It also followed the plans from the start until all food was gone. Each of the 324 plans was as short as the one from a breadth-first search with its own rules for walls, ghosts and traps. A third script sent the 324 moves as key presses to the unchanged skeleton, again with a stand-in for Pygame. Pac-Man and the ghosts were in the same places after each of the first 323 ticks. After the last one the skeleton counted 209 of 209 dots and reported a win. With one wrong move in the middle it reported the end of the game instead. The three scripts are not part of the repository.

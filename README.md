@@ -1,12 +1,12 @@
-# Phases 2 and 3 — Q-learning on a grid
+# Phases 2 to 4 — Q-learning and A* on a grid
 
-How can a courier learn to deliver an item, how can two groups of rovers learn to share a lake safely, and how can four couriers avoid each other without seeing each other?
+How can a courier learn to deliver an item, how can two groups of rovers learn to share a lake safely, how can four couriers avoid each other without seeing each other, and how can Pac-Man find a safe way without a player?
 
-[Assignment](https://freezing-mask-af3.notion.site/Practical-Assignment-37cd52f73f1a80dd9cfde4396ab2d31f#37cd52f73f1a813f9d78e55113a2d377) · [Phase 2 design](docs/phase-2-plan.md) · [Phase 3 design](docs/phase-3-plan.md) · [Preparation and AI use](docs/ai-use.md)
+[Assignment](https://freezing-mask-af3.notion.site/Practical-Assignment-37cd52f73f1a80dd9cfde4396ab2d31f#37cd52f73f1a813f9d78e55113a2d377) · [Phase 2 design](docs/phase-2-plan.md) · [Phase 3 design](docs/phase-3-plan.md) · [Phase 4 design](docs/phase-4-plan.md) · [Preparation and AI use](docs/ai-use.md)
 
 ## Results
 
-Both parts of Phase 2 and Phase 3 are complete. The table shows the frozen policies, which no longer explore or learn, after training with seed 17 and the settings in `config.json`.
+Both parts of Phase 2 and Phase 3 are complete. In [Phase 4](#phase-4--pac-man) the search and the game are complete, and the demo script is still to come. The table shows the frozen policies, which no longer explore or learn, after training with seed 17 and the settings in `config.json`.
 
 | Task | Target | Result |
 | --- | --- | --- |
@@ -338,6 +338,33 @@ try {
 }
 ```
 
+## Phase 4 — Pac-Man
+
+Pac-Man collects all food in the maze of [the linked skeleton](https://github.com/hbokmann/Pacman/blob/e7a32a598e069e46fe200fe074a332a5d6f3ab33/pacman.py) while four ghosts walk on fixed routes. An A* search written for this task plans every move. It searches through cells and ticks, so it knows where each ghost will be. Nothing is learned here.
+
+With the settings in [config.json](phase_4/config.json), Pac-Man eats all 209 dots in 324 moves and touches no ghost. The unit tests play this game again and check every move. The search always goes to the nearest safe food, so 324 moves are not proven to be the fewest.
+
+[phase_4](phase_4) holds the maze, the ghosts, the search and the game. [The Phase 4 design](docs/phase-4-plan.md) explains them, with the 3 × 3 example that came first. The demo script that shows the game is still to come.
+
+Phase 4 uses the environment from [Run the checks](#run-the-checks). Run its checks from the repository root. The style checker is the one from Phase 2.
+
+```powershell
+$python = (Resolve-Path .venv/Scripts/python.exe).Path
+$files = (Get-ChildItem phase_4 -Recurse -Filter *.py).FullName
+Push-Location phase_2
+try {
+    & $python -m tests.style $files
+    if ($LASTEXITCODE) { throw "Code checks failed" }
+    Set-Location ../phase_4
+    & $python -m pytest -q --cov --cov-config=../phase_2/coverage.ini --cov-report=term-missing
+    if ($LASTEXITCODE) { throw "Tests or coverage failed" }
+    & $python -m mypy --strict .
+    if ($LASTEXITCODE) { throw "Type checks failed" }
+} finally {
+    Pop-Location
+}
+```
+
 ## Milestones
 
 1. Foundation — configuration, movement rules and tested Q-learning updates. [Pull request 1](https://github.com/Aveshek-Singha/phase2-q-learning/pull/1)
@@ -349,3 +376,4 @@ try {
 7. Phase 3 training — the environment, the shared network and a training that stops before the limits. [Pull request 7](https://github.com/Aveshek-Singha/phase2-q-learning/pull/7)
 8. Phase 3 test — all 9,600 starts, the comparison of two discounts and the recorded final run. [Pull request 8](https://github.com/Aveshek-Singha/phase2-q-learning/pull/8)
 9. Phase 3 notebook — the charts, the learned routes, the layouts that fail and this summary. [Pull request 9](https://github.com/Aveshek-Singha/phase2-q-learning/pull/9)
+10. Phase 4 search — the maze, the ghosts, A* through space and time and the whole game. [Pull request 10](https://github.com/Aveshek-Singha/phase2-q-learning/pull/10)

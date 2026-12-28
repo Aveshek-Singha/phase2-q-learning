@@ -6,7 +6,7 @@ from layout import Maze
 from maze import find_exits
 from search import find_path
 from shapes import Cell, Point
-from world import Limits, Visit, World
+from world import Game, Limits, Visit, World
 
 CELLS = tuple(Cell(0, column) for column in range(6))
 EXITS = {cell: find_exits(frozenset(CELLS), cell) for cell in CELLS}
@@ -23,14 +23,19 @@ def hide_from(column: int) -> Track:
     return (Point(place_actor(CELLS[column]).left, 900),) * TICKS
 
 
-def create_world(track: Track) -> World:
-    return World(Maze(CELLS[0], EXITS, frozenset()), (track,))
+def create_world(track: Track, start: int = 0, *food: int) -> World:
+    goals = frozenset(CELLS[column] for column in food)
+    return World(Maze(CELLS[start], EXITS, goals), (track,))
+
+
+def create_game(track: Track, start: int, *food: int) -> Game:
+    return Game(create_world(track, start, *food), LIMITS)
 
 
 def create_search(track: Track, start: int, *food: int) -> FoodSearch:
-    goals = frozenset(CELLS[column] for column in food)
-    visit = Visit(CELLS[start], 0)
-    return FoodSearch(create_world(track), visit, goals, LIMITS)
+    world = create_world(track, start, *food)
+    visit = Visit(world.maze.start, 0)
+    return FoodSearch(world, visit, world.maze.food, LIMITS)
 
 
 def list_columns(problem: FoodSearch) -> tuple[int, ...]:

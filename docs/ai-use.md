@@ -158,3 +158,12 @@ Claude ran pytest with coverage, the source audit and strict type checks locally
 | Review fixes | A second review by Claude found that the described rule for the estimate was not enough for a search that never opens a closed node again. The estimate of this project meets the full rule, which a new test now checks. The review also found limits without an upper bound, a missing arrow in the diagram, repeated test code and a constant in the wrong module. Claude fixed them after approval and inserted five more deliberate faults, which the tests all found. |
 
 Claude ran pytest with coverage, the source audit and strict type checks locally for this work.
+
+## Phase 4 game work
+
+| Area | Assistance and verification |
+| --- | --- |
+| Game | Claude wrote the module that plans and moves until no food is left, its tests and the short Phase 4 section in the README. |
+| Check | Claude sent the moves of the whole game as key presses to the unchanged skeleton with a stand-in for Pygame. The skeleton counted all dots and reported a win. Claude also inserted 24 deliberate faults into the game and its settings. The tests missed three at first. One showed that the longest game could run one tick too long, which Claude fixed with a test. One led to simpler code. The third changes nothing, because all ghosts are known for the same number of ticks. The scripts are not part of the repository. |
+
+Claude ran pytest with coverage, the source audit and strict type checks locally for this work.

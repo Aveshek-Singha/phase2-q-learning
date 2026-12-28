@@ -1,4 +1,4 @@
-"""What Pac-Man knows when a search starts."""
+"""What Pac-Man knows during the game."""
 from typing import NamedTuple
 
 from ghosts import Track
@@ -23,3 +23,19 @@ class Limits(NamedTuple):
 
     horizon: int
     escape: int
+
+    def count_ticks(self) -> int:
+        """How far one search can look ahead."""
+        return self.horizon + self.escape
+
+
+class Game(NamedTuple):
+    world: World
+    limits: Limits
+
+
+class Turn(NamedTuple):
+    """Where Pac-Man is at one tick and which food is left."""
+
+    visit: Visit
+    food: frozenset[Cell]

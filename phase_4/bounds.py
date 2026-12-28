@@ -1,4 +1,4 @@
-"""Fixed values of the search."""
+"""Fixed values of the search and the game."""
 from fractions import Fraction
 
 from motion import Span
@@ -12,3 +12,5 @@ CACHED_SPANS = 10_000
 # Some functions call themselves once per tick. Python stops after
 # about 1,000 nested calls, so the limits in config.json stay below.
 MOST_TICKS = 200
+# A game stops after this many ticks, even if food is left.
+GAME_TICKS = 1_000
