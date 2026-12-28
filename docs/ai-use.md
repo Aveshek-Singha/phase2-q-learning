@@ -131,5 +131,6 @@ Claude ran pytest with coverage, the source audit and strict type checks locally
 | Notebook and charts | Claude wrote the charts, the notebook and its explanations, with tests of the plotted values. Claude ran the whole notebook from a fresh kernel. Its totals and scores equal the recorded run. |
 | Failures | Claude found that the late trips come from 60 layouts in which the frozen policy gets stuck. A separate script with its own grid rules gave the same count. The script is not part of the repository. |
 | Check | Claude inserted 46 deliberate faults into this part. The unit tests missed three of them at first, so Claude added tests that find them. |
+| Summary | Claude wrote the Phase 3 summary in the README and speaking notes for the video. A test ties the two pictures to the saved notebook. |
 
 Claude ran pytest with coverage, the source audit and strict type checks locally for this work.

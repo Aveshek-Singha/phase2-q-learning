@@ -1,9 +1,13 @@
 """Check the saved notebook with a new run on a small scale."""
 import sys
+from base64 import b64encode
 from unittest import TestCase
 from unittest.mock import patch
 
-from tests.notebooks import read_output, run_cells, split_cells
+from artifacts import PICTURES
+from tests.notebooks import (
+    NOTEBOOK, read_output, run_cells, split_cells,
+)
 from tests.practice import create_short
 from tests.routes import list_known_cases
 
@@ -33,3 +37,11 @@ class SavedNotebook(TestCase):
         saved = "".join(read_output(cell) for cell in self.late)
         for name in ("totals", "scores"):
             self.assertIn(SAME.format(name), saved)
+
+    def test_pictures_of_the_readme_come_from_the_notebook(self) -> None:
+        text = NOTEBOOK.read_text("utf8")
+        pictures = tuple(PICTURES.iterdir())
+        self.assertEqual(len(pictures), 2)
+        for path in pictures:
+            code = b64encode(path.read_bytes()).decode()
+            self.assertIn(code, text)

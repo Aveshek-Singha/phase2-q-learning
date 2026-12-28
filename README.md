@@ -1,17 +1,18 @@
-# Phase 2 — Q-learning on a grid
+# Phases 2 and 3 — Q-learning on a grid
 
-How can a courier learn to deliver an item, and how can two groups of rovers learn to share a lake safely?
+How can a courier learn to deliver an item, how can two groups of rovers learn to share a lake safely, and how can four couriers avoid each other without seeing each other?
 
-[Assignment](https://freezing-mask-af3.notion.site/Practical-Assignment-37cd52f73f1a80dd9cfde4396ab2d31f#37cd52f73f1a813f9d78e55113a2d377) · [Design](docs/phase-2-plan.md) · [Phase 3, in progress](#phase-3--four-couriers) · [Preparation and AI use](docs/ai-use.md)
+[Assignment](https://freezing-mask-af3.notion.site/Practical-Assignment-37cd52f73f1a80dd9cfde4396ab2d31f#37cd52f73f1a813f9d78e55113a2d377) · [Phase 2 design](docs/phase-2-plan.md) · [Phase 3 design](docs/phase-3-plan.md) · [Preparation and AI use](docs/ai-use.md)
 
 ## Results
 
-Both parts are complete. The table shows the frozen policies, which no longer explore or learn, after training with seed 17 and the settings in `config.json`.
+Both parts of Phase 2 and Phase 3 are complete. The table shows the frozen policies, which no longer explore or learn, after training with seed 17 and the settings in `config.json`.
 
-| Part | Target | Result |
+| Task | Target | Result |
 | --- | --- | --- |
-| 1, courier | Deliver from every start and pickup cell within 10 moves, after fewer than 20,000 training episodes | 625 of 625 pairs delivered after 1,500 episodes. The longest route took 9 moves. |
-| 2, rovers | Type A crosses the lake only when it is dry and Type B only when it is flooded, so they never collide there | No wrong crossing, no collision and no water damage in 30 test runs of 10,000 steps. In each of the six runs that decide, each type made at least 5,887 trips through the lake. |
+| Phase 2, Part 1, courier | Deliver from every start and pickup cell within 10 moves, after fewer than 20,000 training episodes | 625 of 625 pairs delivered after 1,500 episodes. The longest route took 9 moves. |
+| Phase 2, Part 2, rovers | Type A crosses the lake only when it is dry and Type B only when it is flooded, so they never collide there | No wrong crossing, no collision and no water damage in 30 test runs of 10,000 steps. In each of the six runs that decide, each type made at least 5,887 trips through the lake. |
+| Phase 3, four couriers | At least 75% of all starts at B lead to a delivery and back within 25 steps without a collision, after at most 1,500,000 steps, 4,000 collisions and 10 minutes of training | 88.8% to 88.9% of the 4,800 starts passed. The training took 100,000 steps, 2,891 collisions and 333 seconds. |
 
 The courier learned to deliver every pair in three blocks of 500 episodes.
 
@@ -21,13 +22,18 @@ The rovers learned to wait beside the lake until it suits them. This map comes f
 
 ![Learned moves of both rover types while the lake is dry and flooded](phase_2/results/rovers/learned_moves.png)
 
+The four couriers share one neural network. They learned to use one way to B and another one back, so they rarely meet head-on. This layout is one of 600.
+
+![Learned moves with and without an item, and both ways of a courier](phase_3/results/notebook/routes.png)
+
 These results have limits.
 
-- They cover the one board of each part that `config.json` describes.
+- Phase 2 covers the one board of each part that its `config.json` describes. Phase 3 covers every position of A and B.
 - The courier result uses one training seed. The rover settings also passed with [three new seeds](#compare-the-settings).
 - The rovers are safe only with the frozen policy. During training they still take random actions and collide.
+- In 60 of the 600 layouts the Phase 3 policy gets stuck, which costs 10% of the starts. Its limit of 25 steps counts the moves of one courier. If the moves of all four counted, only 49.1% would pass. [The Phase 3 design](docs/phase-3-plan.md#decisions-where-the-assignment-leaves-room) explains this choice.
 
-The files behind these results are in [phase_2/results](phase_2/results). The sections below explain them. The video walkthroughs are still to come. A private practice version informed this work.
+The files behind these results are in [phase_2/results](phase_2/results) and [phase_3/results](phase_3/results). The sections below explain them. The video walkthroughs are still to come. A private practice version informed this work.
 
 ## Open the notebooks
 
@@ -272,7 +278,7 @@ The shared grid keeps an agent in place when a move crosses a boundary. Transpor
 
 ## Phase 3 — Four couriers
 
-Phase 3 is in progress. Four couriers will share one neural network and learn to carry items from A to B without head-on collisions. So far [phase_3](phase_3) holds the environment, the network, the training, the test of all starts, the recorded results and the charts. [03_dqn.ipynb](03_dqn.ipynb) explains and shows all of it. The final summary is still to come. [The Phase 3 design](docs/phase-3-plan.md) lists the rules, the decisions and the remaining parts.
+Four couriers share one neural network and learn to carry items from A to B without head-on collisions. No courier sees the others. [phase_3](phase_3) holds the environment, the network, the training, the test of all starts, the recorded results and the charts. [03_dqn.ipynb](03_dqn.ipynb) explains and shows all of it. [The Phase 3 design](docs/phase-3-plan.md) lists the rules and the decisions.
 
 Phase 3 needs PyTorch, so it uses a second virtual environment. Create it once from the repository root.
 
@@ -296,7 +302,11 @@ try {
 }
 ```
 
-The recorded final run is in [phase_3/results/final](phase_3/results/final). After 100,000 steps and 2,891 collisions, 88.8% to 88.9% of the 4,800 starts at B passed, depending on the turn order.
+The recorded final run is in [phase_3/results/final](phase_3/results/final). After 100,000 steps and 2,891 collisions, 88.8% to 88.9% of the 4,800 starts at B passed, depending on the turn order. More than 85% earns one performance point. The collisions earn none, because only fewer than 1,000 count. The assignment also offers easier setups, such as extra sensors, that reduce the marks. None of them is used.
+
+![Collisions, deliveries and loss during the training](phase_3/results/notebook/training.png)
+
+Both Phase 3 pictures on this page are charts of the saved notebook.
 
 The discount in `config.json` comes from a comparison of two values with three seeds each. [The design](docs/phase-3-plan.md#comparison-of-two-discounts) explains the rule and the result, and [phase_3/results/comparison](phase_3/results/comparison) holds the table. To repeat it, run `compare_discounts.py` in the same way. It trains six times, two at once, and took about 20 minutes on the development computer.
 
@@ -338,3 +348,4 @@ try {
 6. Evidence — recorded runs of both parts and this summary. The video walkthroughs are still to come. [Pull request 6](https://github.com/Aveshek-Singha/phase2-q-learning/pull/6)
 7. Phase 3 training — the environment, the shared network and a training that stops before the limits. [Pull request 7](https://github.com/Aveshek-Singha/phase2-q-learning/pull/7)
 8. Phase 3 test — all 9,600 starts, the comparison of two discounts and the recorded final run. [Pull request 8](https://github.com/Aveshek-Singha/phase2-q-learning/pull/8)
+9. Phase 3 notebook — the charts, the learned routes, the layouts that fail and this summary. [Pull request 9](https://github.com/Aveshek-Singha/phase2-q-learning/pull/9)

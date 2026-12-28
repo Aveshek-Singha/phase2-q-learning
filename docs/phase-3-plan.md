@@ -4,7 +4,7 @@ Four couriers carry items from A to B on a 5 × 5 grid and go back for more. The
 
 [Assignment](https://freezing-mask-af3.notion.site/Practical-Assignment-37cd52f73f1a80dd9cfde4396ab2d31f#37cd52f73f1a8167ae15dbc2c635acd6)
 
-**Status:** the environment, the network, the training, the test of all starts, the charts and the notebook are built, and the settings are chosen. The final summary is still to come.
+**Status:** the environment, the network, the training, the test of all starts, the charts and the notebook are complete. The [README](../README.md#results) summarizes the result.
 
 ## Rules of the environment
 
@@ -83,7 +83,7 @@ The distances learned much faster, and their square roots gave almost the same r
 | --- | --- |
 | Whose steps count for the limit of 25? | The moves of the measured courier. The longest shortest round trip takes 16 of them. If the moves of all four couriers counted, only 340 of the 600 possible layouts would leave enough time even with perfect routes. That is 57%, below the required 75%. The test reports both counts. |
 | Does the measured trip start at A or at B? | The assignment names both: a delivery "starting at B", with steps counted from A to B and back to A. The main result uses starts at B: fetch an item from A and deliver it at B. The test also reports starts at A. |
-| Is the training budget per run or in total? | Per training run. The report will list the steps, collisions and time of every recorded run, including those for choosing settings. |
+| Is the training budget per run or in total? | Per training run. This page lists the steps and collisions of the trials, the comparison and the final run. |
 | Does a random start at A or B count as a paid training condition? | No, because no start is chosen in advance. If a reviewer disagrees, C is 2. |
 | Do the pictures or the text decide? | The text. One picture shows a courier that waits and sees the others. The text forbids waiting and lists what a courier sees. |
 
