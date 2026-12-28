@@ -4,7 +4,7 @@ Four couriers carry items from A to B on a 5 × 5 grid and go back for more. The
 
 [Assignment](https://freezing-mask-af3.notion.site/Practical-Assignment-37cd52f73f1a80dd9cfde4396ab2d31f#37cd52f73f1a8167ae15dbc2c635acd6)
 
-**Status:** the environment, the network and the training are built and tested. The final test of all starts and the choice of the settings are still to come.
+**Status:** the environment, the network, the training and the test of all starts are built, and the settings are chosen. The notebook and the charts are still to come.
 
 ## Rules of the environment
 
@@ -75,14 +75,14 @@ Short trials compared ways to describe the observation. The script for them is n
 | Distances, with the modules of this repository | 0.9 | 17 | 60,000 | 2,320 | 78.7% |
 | Distances, with the modules of this repository | 0.8 | 17 | 60,000 | 2,324 | 69.2% |
 
-The distances learned much faster, and their square roots gave almost the same result, so the simpler form stays. The first trials with distances divided the third pair by 2 instead of 4. The last two rows use the final form. One or two seeds are too few to choose the discount. The setting stays at 0.9 until a comparison with several seeds decides. These trials are not the final result.
+The distances learned much faster, and their square roots gave almost the same result, so the simpler form stays. The first trials with distances divided the third pair by 2 instead of 4. The last two rows use the final form. One or two seeds are too few to choose the discount. The [comparison](#comparison-of-two-discounts) with three seeds decided later. These trials are not the final result.
 
 ## Decisions where the assignment leaves room
 
 | Question | Decision |
 | --- | --- |
-| Whose steps count for the limit of 25? | The moves of the measured courier. The longest shortest round trip takes 16 of them. If the moves of all four couriers counted, only 340 of the 600 possible layouts would leave enough time even with perfect routes. That is 57%, below the required 75%. The report will show both counts. |
-| Does the measured trip start at A or at B? | The assignment names both: a delivery "starting at B", with steps counted from A to B and back to A. The main result uses starts at B: fetch an item from A and deliver it at B. The report also shows starts at A. |
+| Whose steps count for the limit of 25? | The moves of the measured courier. The longest shortest round trip takes 16 of them. If the moves of all four couriers counted, only 340 of the 600 possible layouts would leave enough time even with perfect routes. That is 57%, below the required 75%. The test reports both counts. |
+| Does the measured trip start at A or at B? | The assignment names both: a delivery "starting at B", with steps counted from A to B and back to A. The main result uses starts at B: fetch an item from A and deliver it at B. The test also reports starts at A. |
 | Is the training budget per run or in total? | Per training run. The report will list the steps, collisions and time of every recorded run, including those for choosing settings. |
 | Does a random start at A or B count as a paid training condition? | No, because no start is chosen in advance. If a reviewer disagrees, C is 2. |
 | Do the pictures or the text decide? | The text. One picture shows a courier that waits and sees the others. The text forbids waiting and lists what a courier sees. |
@@ -123,16 +123,73 @@ New starts, random moves and replay batches use separate random streams. The sam
 | 17 | 100,000 | 3,002 | 339 s | same training as the second run |
 | 17 | 100,000 | 3,002 | 456 s | same training as the second run |
 
-All five used the settings in `phase_3/config.json` and ended at the planned number of steps. The first run used an earlier version that copied the target network after the update instead of before it. The second and the third ran at the same time, which made both slower. A separate script tested these two, so the shares are only a first sign. The last two runs repeated the second with the command from the README, one before and one after the code review. Both gave the same totals, down to the sum of the losses. Another program slowed the last one down. The numbers that count will come from the test in this repository.
+All five used a discount of 0.9 and otherwise the settings in `phase_3/config.json`. They ended at the planned number of steps. The first run used an earlier version that copied the target network after the update instead of before it. The second and the third ran at the same time, which made both slower. A separate script tested these two. The last two runs repeated the second with the command from the README, one before and one after the code review. Both gave the same totals, down to the sum of the losses. Another program slowed the last one down.
 
 The main weakness is a courier that does not arrive in time. In 50 of the 600 layouts for seed 17 and in 64 for seed 41, the trip took more than 25 moves. The number of collisions is also far above the 1,000 that would earn a performance point.
 
-The final test follows in the next part:
+### Test of all starts
 
-- Freeze the network and test every start: 600 layouts times 16 ways to place four couriers at A or B, which is 9,600 runs for each seed of the turn order.
-- Measure the round trip of one courier. It passes with a delivery and the return to its start within 25 of its own moves and no collision of any courier until then.
-- Report starts at A and at B separately. The target is at least 75% of the starts at B.
-- Measure the performance points too. They need fewer than 25 moves, so a trip of exactly 25 counts for the target but not for the points. More than 85% or 95% gives one or two points. Fewer than 1,000 or 500 collisions during training gives one or two more.
+`evaluate_couriers` trains from random weights and then tests the result:
+
+1. Freeze the network into one direction for each of the 30,000 observations. Nothing is random or learned from here on, apart from the turn orders.
+2. Play every start: 600 layouts times 16 ways to place four couriers at A or B, which is 9,600 runs. Three seeds that the training never uses give other turn orders, so the test plays 28,800 runs.
+3. Measure the round trip of the first courier. It passes with a delivery and the return to its start within 25 of its own moves and no collision of any courier until then.
+4. Count starts at A and at B separately. For every seed, at least 75% of the 4,800 starts at B must pass, and the training must have stayed below its three limits. Otherwise the command ends with an error.
+
+The log also shows the performance points. More than 85% or 95% of the starts at B gives one or two points. Fewer than 1,000 or 500 collisions during training gives one or two more. A trip of exactly 25 moves would count for the target but not for the points.
+
+The first run of this command used seed 17 and still the discount of 0.9. It repeated the training above with 3,002 collisions and passed in 312 seconds of training:
+
+| Result of 4,800 starts at B | Starts | Share |
+| --- | ---: | ---: |
+| Passed | 4,330 | 90.2% |
+| Ended by a collision | 182 | 3.8% |
+| Not back in time | 288 | 6.0% |
+| Passed even if the moves of all four couriers count | 2,298 | 47.9% |
+
+The result earns one performance point for the share and none for the collisions. The starts at A gave the same counts, because the network sees both ways as the same task. The three turn orders gave the same counts too. The frozen couriers all move at the same pace, so the order within a round did not change how any start ended. Every passed trip took fewer than 25 moves.
+
+### Comparison of two discounts
+
+The assignment advises a discount between 0.9 and 0.99. Two of the early trials with 0.8 passed more starts, but with only one seed. `compare_discounts` therefore trains 0.9 and 0.8 with the seeds 101, 102 and 103, which no earlier run used. All other settings stay as in `phase_3/config.json`.
+
+This rule was fixed before the first of these runs:
+
+1. Each training gets the full test, and its weakest turn order counts.
+2. The discount whose weakest seed passes more starts at B wins. The average does not decide, because a single training must be reliable.
+3. If both are equal, the one with fewer collisions during training wins.
+
+A review after the runs added two cases that did not occur. After a complete tie, the advised 0.9 stays. If the better discount misses 75% with any seed, the command fails.
+
+The final run then uses the better discount and seed 17, the seed that `phase_3/config.json` has had from the start.
+
+| Discount | Seed | Collisions in training | Passed, starts at B |
+| ---: | ---: | ---: | ---: |
+| 0.9 | 101 | 3,386 | 87.2% |
+| 0.9 | 102 | 3,051 | 75.7% |
+| 0.9 | 103 | 3,347 | 92.6% |
+| 0.8 | 101 | 3,135 | 89.5% |
+| 0.8 | 102 | 3,028 | 81.2% |
+| 0.8 | 103 | 2,954 | 86.8% |
+
+All six trainings used 100,000 steps, took between 340 and 368 seconds and reached the target. The weakest seed passed 81.2% with 0.8 and 75.7% with 0.9, so the rule chose 0.8. The averages are almost equal, 85.8% and 85.2%. Three seeds do not prove that 0.8 is better in general.
+
+The value 0.8 lies outside the advised range. The reason is the length of a trip. The next bonus is at most eight good moves away, so the network does not need to look far ahead. The comparison supports the lower value for the weakest seed.
+
+### Final run
+
+The final run used seed 17 and the settings in `phase_3/config.json`. The training took 100,000 steps, 2,891 collisions and 333 seconds.
+
+| Result of 4,800 starts at B | Starts | Share |
+| --- | ---: | ---: |
+| Passed | 4,264 to 4,266 | 88.8% to 88.9% |
+| Ended by a collision | 54 to 56 | 1.1% to 1.2% |
+| Not back in time | 480 | 10.0% |
+| Passed even if the moves of all four couriers count | 2,358 | 49.1% |
+
+The ranges cover the three turn orders. Starts at A gave results in the same ranges. The run reached the target of 75% and earns one performance point for the share and none for the collisions. With a discount of 0.9, the same seed had passed 90.2%. The choice still follows the rule that was fixed before the comparison.
+
+The files are in `phase_3/results`. The `comparison` folder holds the settings before the choice and one row for each training. The `final` folder holds the settings, the totals after every run, the scores of every turn order and the verdict.
 
 ## Components
 
@@ -151,15 +208,34 @@ flowchart LR
     N[network] --> U[learner]
     V[targets] --> U
     U --> L
-    L --> F[Frozen network]
-    F --> E[Test of all starts]
-    T --> E
-    S --> E
-    E --> P[Notebook and charts]
 ```
 
-An arrow points from a part to one that uses it, directly or through a helper. The lower-case names are modules that exist. The other parts follow.
+The test and the comparison build on the training:
 
-`movement` moves one courier and changes its load. `collisions` finds the couriers it hits. `turns` joins both, pays all four couriers and returns the new world. `starts` creates the first world and the turn order. `encoding` turns an observation into the six numbers. `pending` collects the reward of a choice until the next own turn, and `replay` stores it and draws batches. `network` builds the network and finds the best direction. `targets` calculates the target values and the loss, and `learner` holds the online and target networks and updates them. `train_couriers` is the command that trains. `trainer` prepares its parts, `runs` plays one run, `coach` plays one turn, and `updates` learns from the memory after it. `exploration` mixes in random moves, `budget` checks the limits, and `tallies` counts steps, collisions, deliveries and updates. The data types live in `shuttle`, `brain` and `training`, and the fixed facts of the task in `rules`.
+```mermaid
+flowchart LR
+    A[cases] --> F[policy]
+    O[encoding] --> F
+    N[network] --> F
+    M[movement] --> R[trials]
+    S[starts] --> R
+    T[turns] --> R
+    R --> E[scores]
+    G[verdict] --> I[evidence]
+    X[files] --> I
+    A --> K[evaluate_couriers]
+    F --> K
+    E --> K
+    G --> K
+    I --> K
+    L[train_couriers] --> K
+    K --> J[jobs]
+    J --> D[compare_discounts]
+    K --> P[Notebook and charts]
+```
 
-Phase 3 has its own folder and settings. It uses the style checker and the coverage settings of Phase 2 and changes no Phase 2 code. A few small functions, such as `require` and the JSON reader, therefore exist in both phases. Sharing them would mean moving finished Phase 2 modules and changing its commands and notebooks. PyTorch is allowed only in this phase, so it has its own requirements and virtual environment.
+An arrow points from a part to one that uses it, directly or through a helper. The lower-case names are modules that exist. The notebook and the charts follow.
+
+`movement` moves one courier and changes its load. `collisions` finds the couriers it hits. `turns` joins both and returns the new world. For the training it also pays all four couriers. `starts` creates the first world and the turn order. `encoding` turns an observation into the six numbers. `pending` collects the reward of a choice until the next own turn, and `replay` stores it and draws batches. `network` builds the network and finds the best direction. `targets` calculates the target values and the loss, and `learner` holds the online and target networks and updates them. `train_couriers` is the command that trains. `trainer` prepares its parts, `runs` plays one run, `coach` plays one turn, and `updates` learns from the memory after it. `exploration` mixes in random moves, `budget` checks the limits, and `tallies` counts steps, collisions, deliveries and updates. `evaluate_couriers` is the command that trains and tests. `cases` lists all starts, `policy` freezes the network, `trials` plays one start, `scores` counts the results, and `verdict` compares them with the target. `evidence` and `files` save the results. `compare_discounts` is the command for the comparison, and `jobs` trains and ranks its candidates. The data types live in `shuttle`, `brain`, `training`, `exam`, `study` and `artifacts`, and the fixed facts of the task in `rules`.
+
+Phase 3 has its own folder and settings. It uses the style checker and the coverage settings of Phase 2 and changes no Phase 2 code. A few small functions, such as `require`, the JSON reader and the writers in `files`, therefore exist in both phases. Sharing them would mean moving finished Phase 2 modules and changing its commands and notebooks. PyTorch is allowed only in this phase, so it has its own requirements and virtual environment.

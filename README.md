@@ -271,7 +271,7 @@ The shared grid keeps an agent in place when a move crosses a boundary. Transpor
 
 ## Phase 3 — Four couriers
 
-Phase 3 is in progress. Four couriers will share one neural network and learn to carry items from A to B without head-on collisions. So far [phase_3](phase_3) holds the environment, the network and the training. The final test of all starts is still to come. [The Phase 3 design](docs/phase-3-plan.md) lists the rules, the decisions and the remaining parts.
+Phase 3 is in progress. Four couriers will share one neural network and learn to carry items from A to B without head-on collisions. So far [phase_3](phase_3) holds the environment, the network, the training, the test of all starts and the recorded results. The notebook and the charts are still to come. [The Phase 3 design](docs/phase-3-plan.md) lists the rules, the decisions and the remaining parts.
 
 Phase 3 needs PyTorch, so it uses a second virtual environment. Create it once from the repository root.
 
@@ -282,18 +282,22 @@ $python = (Resolve-Path .venv-phase3/Scripts/python.exe).Path
 & $python -m pip check
 ```
 
-Train the couriers from random weights. This takes about six minutes. The log shows the totals of steps, collisions, deliveries and updates. The training stops by itself before it reaches 1,500,000 steps, 4,000 collisions or 10 minutes. It saves no file yet.
+Train the couriers from random weights and test every possible start. This takes about seven minutes. The training stops by itself before it reaches 1,500,000 steps, 4,000 collisions or 10 minutes. The test then plays 9,600 starts with three random turn orders each. The command fails unless at least 75% of the starts at B pass. The log shows the training totals and every score. The settings, the totals after every run, the scores and the verdict go into a new folder under `outputs/phase_3`. To train without the test, run `train_couriers.py` instead.
 
 ```powershell
 $python = (Resolve-Path .venv-phase3/Scripts/python.exe).Path
 Push-Location phase_3
 try {
-    & $python train_couriers.py
-    if ($LASTEXITCODE) { throw "Training failed" }
+    & $python evaluate_couriers.py
+    if ($LASTEXITCODE) { throw "Training or test failed" }
 } finally {
     Pop-Location
 }
 ```
+
+The recorded final run is in [phase_3/results/final](phase_3/results/final). After 100,000 steps and 2,891 collisions, 88.8% to 88.9% of the 4,800 starts at B passed, depending on the turn order.
+
+The discount in `config.json` comes from a comparison of two values with three seeds each. [The design](docs/phase-3-plan.md#comparison-of-two-discounts) explains the rule and the result, and [phase_3/results/comparison](phase_3/results/comparison) holds the table. To repeat it, run `compare_discounts.py` in the same way. It trains six times, two at once, and took about 20 minutes on the development computer.
 
 Run the checks from the repository root. The style checker is the one from Phase 2.
 
@@ -323,3 +327,4 @@ try {
 5. Comparison and rover notebook — two update methods, five discounts, saved results and charts. [Pull request 5](https://github.com/Aveshek-Singha/phase2-q-learning/pull/5)
 6. Evidence — recorded runs of both parts and this summary. The video walkthroughs are still to come. [Pull request 6](https://github.com/Aveshek-Singha/phase2-q-learning/pull/6)
 7. Phase 3 training — the environment, the shared network and a training that stops before the limits. [Pull request 7](https://github.com/Aveshek-Singha/phase2-q-learning/pull/7)
+8. Phase 3 test — all 9,600 starts, the comparison of two discounts and the recorded final run. [Pull request 8](https://github.com/Aveshek-Singha/phase2-q-learning/pull/8)

@@ -15,6 +15,12 @@ REWARD_LIMIT = 50
 MAX_STEPS = 1_500_000
 MAX_COLLISIONS = 4_000
 MAX_SECONDS = 600
+# At least this share of the starts must pass within this many moves.
+MIN_SHARE = 0.75
+MAX_MOVES = 25
+# Passing each level earns one performance point.
+SHARE_LEVELS = 0.85, 0.95
+COLLISION_LEVELS = 1_000, 500
 
 ROOT = Path(__file__).resolve().parent
 CONFIG = ROOT / "config.json"

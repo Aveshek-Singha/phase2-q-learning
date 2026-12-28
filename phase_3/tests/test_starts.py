@@ -5,7 +5,7 @@ from unittest import TestCase
 
 from settings import ConfigurationError
 from shuttle import Courier, Layout, Place, World
-from starts import create_world, draw_order, draw_world
+from starts import create_world, draw_movers, draw_order, draw_world
 from tests.scenes import EMPTY, LAYOUT, LOADED
 
 SEED = 17
@@ -45,6 +45,12 @@ class Draws(TestCase):
         first, second = Random(SEED), Random(SEED)
         self.assertEqual(draw_world(first), draw_world(second))
         self.assertEqual(draw_order(first), draw_order(second))
+
+    def test_every_round_has_one_turn_for_each_courier(self) -> None:
+        movers = tuple(draw_movers(Random(SEED), rounds=3))
+        random = Random(SEED)
+        orders = [draw_order(random) for _ in range(3)]
+        self.assertEqual(movers, (*orders[0], *orders[1], *orders[2]))
 
     def test_every_layout_and_start_can_occur(self) -> None:
         random = Random(SEED)

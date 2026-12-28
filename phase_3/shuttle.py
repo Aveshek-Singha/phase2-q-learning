@@ -28,6 +28,8 @@ class Courier(NamedTuple):
 
 type Couriers = tuple[Courier, ...]
 type Places = tuple[Place, ...]
+# A courier carries an item or not.
+LOADS = False, True
 # The numbers of some couriers.
 type Ids = tuple[int, ...]
 type Scores = tuple[int, ...]
@@ -58,6 +60,14 @@ class Move(NamedTuple):
     mover: int
     start: Courier
     end: Courier
+
+
+class Step(NamedTuple):
+    """One move, the couriers it hit and the new world."""
+
+    move: Move
+    hits: Ids
+    world: World
 
 
 class Turn(NamedTuple):

@@ -1,4 +1,4 @@
-"""Play one turn and pay every courier."""
+"""Let one courier move and pay every courier for it."""
 from collisions import list_hits
 from movement import (
     get_courier, has_collected, has_delivered, move_courier,
@@ -6,7 +6,8 @@ from movement import (
 from rules import COURIER_IDS
 from settings import Rewards
 from shuttle import (
-    Action, Couriers, Ids, Move, Observation, Scores, Turn, World,
+    Action, Couriers, Ids, Move, Observation, Scores, Step, Turn,
+    World,
 )
 
 
@@ -30,10 +31,16 @@ def replace_courier(world: World, move: Move) -> Couriers:
     return *before, move.end, *world.couriers[move.mover + 1:]
 
 
-def take_turn(rewards: Rewards, world: World, action: Action) -> Turn:
+def make_step(world: World, action: Action) -> Step:
+    """Rewards belong to the training, so the test needs only this."""
     move = move_courier(world, action)
     hits = list_hits(world, move)
     result = world._replace(couriers=replace_courier(world, move))
+    return Step(move, hits, result)
+
+
+def take_turn(rewards: Rewards, world: World, action: Action) -> Turn:
+    move, hits, result = make_step(world, action)
     return Turn(move, hits, score_turn(rewards, move, hits), result)
 
 
