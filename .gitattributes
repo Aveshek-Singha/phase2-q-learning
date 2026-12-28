@@ -1,5 +1,6 @@
 phase_2/** -text
 phase_3/** -text
+phase_4/** -text
 inputs/** -text
 *.ipynb -text
 *.png binary

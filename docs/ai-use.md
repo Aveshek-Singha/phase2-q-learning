@@ -1,6 +1,6 @@
 # Preparation and AI assistance
 
-Private practice versions of both Phase 2 tasks and of Phase 3 predate this repository. ChatGPT and Codex helped plan the design, write and revise Python modules and notebooks, run experiments, debug failures, check results and draft explanations.
+Private practice versions of both Phase 2 tasks, of Phase 3 and of Phase 4 predate this repository. ChatGPT and Codex helped plan the design, write and revise Python modules and notebooks, run experiments, debug failures, check results and draft explanations.
 
 ## Foundation work
 
@@ -135,5 +135,35 @@ Claude ran pytest with coverage, the source audit and strict type checks locally
 | Review fixes | Reviews by Claude found a wrong sentence about the learned routes, a misplaced paragraph, a constant in the wrong module, an unnamed number and unclear names. Claude fixed them after approval. |
 | Repetition | Claude repeated the final run after these fixes with the same totals and scores. A separate training loop and a separate simulator with their own grid rules also gave the same results. |
 | Reward chart | Claude added the total reward to the training log and a chart of the reward per run. Claude trained the final run and ran the notebook again. All other totals and the scores stayed the same, and a separate count of the rewards agreed. |
+
+Claude ran pytest with coverage, the source audit and strict type checks locally for this work.
+
+## Phase 4 maze work
+
+| Area | Assistance and verification |
+| --- | --- |
+| Design | Claude studied the assignment, the linked skeleton and the private practice version and drafted the design. A short trial script outside the repository showed that the plan can clear the maze. The author approved the plan. |
+| Maze and ghosts | Claude wrote the modules and tests again instead of copying the practice code. A script copied the walls and routes from the skeleton into `maze.json`. |
+| Check | Claude ran the unchanged skeleton with a stand-in for Pygame. The ghosts, the food and the steps of the player were equal. Claude also inserted 73 deliberate faults. The tests missed three at first. One of them changes nothing that Pac-Man or a ghost can notice, and a new test finds the other two. The scripts are not part of the repository. |
+| Review fixes | A review by Claude changed the ghost routes in 188 ways and found that the tests missed 29 of them. It also found a test that proved nothing, a wrong method name and a missing reason in the design, a type that allowed changes and unclear names. Claude fixed them after approval. |
+
+Claude ran pytest with coverage, the source audit and strict type checks locally for this work.
+
+## Phase 4 search work
+
+| Area | Assistance and verification |
+| --- | --- |
+| Search | Claude wrote A* and its tests on the 3 × 3 grid first. It then added the ticks, the contacts between moving actors, the check for traps and the limits. The practice code was not copied. |
+| Check | Claude compared the contacts and the plans of a whole game with separate code and found no difference. It also inserted 65 deliberate faults. The tests missed eight at first. Three of them do not change any result, and new or stricter tests find the other five. One old test had proved nothing. The review also found numbers in the plan that came from an early trial. They were measured again with the final code and corrected. The scripts are not part of the repository. |
+| Review fixes | A second review by Claude found that the described rule for the estimate was not enough for a search that never opens a closed node again. The estimate of this project meets the full rule, which a new test now checks. The review also found limits without an upper bound, a missing arrow in the diagram, repeated test code and a constant in the wrong module. Claude fixed them after approval and inserted five more deliberate faults, which the tests all found. |
+
+Claude ran pytest with coverage, the source audit and strict type checks locally for this work.
+
+## Phase 4 game work
+
+| Area | Assistance and verification |
+| --- | --- |
+| Game | Claude wrote the module that plans and moves until no food is left, its tests and the short Phase 4 section in the README. |
+| Check | Claude sent the moves of the whole game as key presses to the unchanged skeleton with a stand-in for Pygame. The skeleton counted all dots and reported a win. Claude also inserted 24 deliberate faults into the game and its settings. The tests missed three at first. One showed that the longest game could run one tick too long, which Claude fixed with a test. One led to simpler code. The third changes nothing, because all ghosts are known for the same number of ticks. The scripts are not part of the repository. |
 
 Claude ran pytest with coverage, the source audit and strict type checks locally for this work.
