@@ -1,10 +1,12 @@
 """Rotate observations and action labels together."""
-from functools import cache
+from functools import lru_cache
 from math import copysign, sqrt
 
 from brain import Features
 from directions import UNDO, Direction
-from rules import CENTER, EDGE, LOAD_SCALE, POSITION_SCALE, SIZE
+from rules import (
+    CENTER, EDGE, LOAD_SCALE, OBSERVATIONS, POSITION_SCALE, SIZE,
+)
 from shuttle import Observation
 
 
@@ -29,33 +31,40 @@ def is_aligned(start: int, end: int) -> bool:
     return all((down >= 0, right > 0))
 
 
-@cache
+def rotate_by(cell: int, count: int) -> int:
+    if count <= 0:
+        return cell
+    return rotate_by(rotate(cell), count - 1)
+
+
+@lru_cache(maxsize=OBSERVATIONS)
 def rotations(obs: Observation) -> int:
     start, end = list_ends(obs)
     for count in range(len(Direction)):
-        if is_aligned(start, end):
+        if is_aligned(rotate_by(start, count), rotate_by(end, count)):
             return count
-        start, end = rotate(start), rotate(end)
     raise ValueError("The endpoints must differ")
 
 
+def undo_turns(direction: Direction, count: int) -> Direction:
+    if count <= 0:
+        return direction
+    return undo_turns(UNDO[direction], count - 1)
+
+
 def physical(obs: Observation, direction: Direction) -> Direction:
-    for _ in range(rotations(obs)):
-        direction = UNDO[direction]
-    return direction
+    return undo_turns(direction, rotations(obs))
 
 
 def oriented(obs: Observation, cell: int) -> int:
-    for _ in range(rotations(obs)):
-        cell = rotate(cell)
-    return cell
+    return rotate_by(cell, rotations(obs))
 
 
 def stretch(value: float) -> float:
     return copysign(sqrt(abs(value)), value)
 
 
-@cache
+@lru_cache(maxsize=OBSERVATIONS)
 def encode(observation: Observation) -> Features:
     start, end = list_ends(observation)
     cells = observation.cell, start, end

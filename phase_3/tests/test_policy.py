@@ -7,6 +7,7 @@ from encoding import encode, physical
 from learner import create_networks
 from network import choose_best
 from policy import freeze, list_observations
+from rules import OBSERVATIONS
 from shuttle import Observation
 from tests.lessons import LEARNING, set_values
 
@@ -17,8 +18,8 @@ STEP = 97
 class Observations(TestCase):
     def test_every_situation_occurs_once(self) -> None:
         observations = list_observations()
-        self.assertEqual(len(observations), 600 * 25 * 2)
-        self.assertEqual(len(set(observations)), 600 * 25 * 2)
+        self.assertEqual(len(observations), OBSERVATIONS)
+        self.assertEqual(len(set(observations)), OBSERVATIONS)
         self.assertIn(Observation(3, 24, 0, True), observations)
 
 

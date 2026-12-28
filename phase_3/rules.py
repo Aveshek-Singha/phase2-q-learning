@@ -3,6 +3,8 @@ from pathlib import Path
 
 SIZE = 5
 CELLS = SIZE ** 2
+LAYOUTS = CELLS * (CELLS - 1)
+OBSERVATIONS = LAYOUTS * CELLS * len((True, False))
 # The longest way along one side and the middle cell of the grid.
 EDGE = SIZE - 1
 CENTER = CELLS // 2

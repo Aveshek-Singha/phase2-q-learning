@@ -17,6 +17,7 @@ LOADED, EMPTY = True, False
 EAST, WEST = Direction.EAST, Direction.WEST
 LAYOUT = Layout(pickup=10, dropoff=14)
 REWARDS = Rewards(move=-1, pickup=10, delivery=10, collision=-10)
+LIMIT_REWARDS = REWARDS._replace(move=-2, collision=-15)
 # Couriers that stay out of the way in the bottom row.
 AWAY = Courier(20, LOADED)
 PARKED = (AWAY, AWAY, AWAY)

@@ -3,7 +3,7 @@ from unittest import TestCase
 
 from configuration import SETTINGS
 from settings import ConfigurationError, Model, Settings
-from tests.scenes import REWARDS
+from tests.scenes import LIMIT_REWARDS, REWARDS
 from validation import validate
 
 LEARNING, TRAINING = SETTINGS.learning, SETTINGS.training
@@ -36,8 +36,8 @@ class RewardLimits(Checks):
         self.assert_refused("bonuses", REWARDS._replace(delivery=0))
 
     def test_three_hits_in_one_turn_stay_in_range(self) -> None:
-        self.assert_accepted(REWARDS._replace(move=-2, collision=-15))
-        too_low = REWARDS._replace(move=-3, collision=-15)
+        self.assert_accepted(LIMIT_REWARDS)
+        too_low = LIMIT_REWARDS._replace(move=LIMIT_REWARDS.move - 1)
         self.assert_refused("reward limit", too_low)
 
     def test_bonuses_stay_in_range(self) -> None:
