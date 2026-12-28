@@ -112,7 +112,7 @@ A game also ends if no safe way exists or after 1,000 ticks. The ghosts are trac
 | `python phase_4/demo.py` | A window shows the whole game and closes by itself. This took about 40 seconds on the development computer. |
 | `python phase_4/demo.py --save` | No window opens. The game is saved as `pac_man.gif` in a new folder under `outputs/phase_4/`. |
 
-The game is played first and shown afterwards, so the drawing cannot change a move. Each tick has two pictures, one at its start and one in the middle. The actors move evenly between two places, as in the check for contacts. The green line is the current plan of A*, from Pac-Man to the next food. The last picture stays for two seconds in the file.
+The game is played first and shown afterwards, so the drawing cannot change a move. Each tick has two pictures, one at its start and one in the middle. The actors move evenly between two places, as in the check for contacts. The green line is the current plan of A*, from Pac-Man to the next food. The last picture stays for two seconds in the file. [phase_4/results](../phase_4/results) holds a saved game.
 
 At the end the script writes the number of moves and dots. If food is left, it ends with an error. The window has no buttons, and keys do nothing in it. Closing it early only ends the pictures. The result is still written.
 

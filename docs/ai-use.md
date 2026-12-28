@@ -167,3 +167,14 @@ Claude ran pytest with coverage, the source audit and strict type checks locally
 | Check | Claude sent the moves of the whole game as key presses to the unchanged skeleton with a stand-in for Pygame. The skeleton counted all dots and reported a win. Claude also inserted 24 deliberate faults into the game and its settings. The tests missed three at first. One showed that the longest game could run one tick too long, which Claude fixed with a test. One led to simpler code. The third changes nothing, because all ghosts are known for the same number of ticks. The scripts are not part of the repository. |
 
 Claude ran pytest with coverage, the source audit and strict type checks locally for this work.
+
+## Phase 4 demo work
+
+| Area | Assistance and verification |
+| --- | --- |
+| Demo | Claude wrote the demo script, its modules and tests. The shapes were drawn again and do not come from the skeleton. |
+| Check | Claude compared the pictures of the saved file with the played game. Every dot that no actor covers was right at all 325 ticks. Claude also opened the real window, pressed keys in it and closed it early. Of 71 deliberate faults, the tests missed eight at first. One of them changes nothing, and stricter tests find the other seven. The scripts are not part of the repository. |
+| Review fixes | A review by Claude found a type in the module of constants, unnamed numbers, an import that hid type errors, a different log format, a log line with the full folder path, an unclear name, a window with buttons and keys that could close it, a long wait without a message and outdated comments. Claude fixed them after approval and inserted 18 more faults. The tests missed two at first and now find all of them. |
+| Summary | Claude wrote the demo part of the README and speaking notes for the video. |
+
+Claude ran pytest with coverage, the source audit and strict type checks locally for this work.

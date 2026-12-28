@@ -6,13 +6,14 @@ How can a courier learn to deliver an item, how can two groups of rovers learn t
 
 ## Results
 
-Both parts of Phase 2 and Phase 3 are complete. In [Phase 4](#phase-4--pac-man) the search and the game are complete, and the demo script is still to come. The table shows the frozen policies, which no longer explore or learn, after training with seed 17 and the settings in `config.json`.
+Phases 2, 3 and 4 are complete. For Phases 2 and 3 the table shows the frozen policies, which no longer explore or learn, after training with seed 17 and the settings in `config.json`. Phase 4 learns nothing. There a search plans every move.
 
 | Task | Target | Result |
 | --- | --- | --- |
 | Phase 2, Part 1, courier | Deliver from every start and pickup cell within 10 moves, after fewer than 20,000 training episodes | 625 of 625 pairs delivered after 1,500 episodes. The longest route took 9 moves. |
 | Phase 2, Part 2, rovers | Type A crosses the lake only when it is dry and Type B only when it is flooded, so they never collide there | No wrong crossing, no collision and no water damage in 30 test runs of 10,000 steps. In each of the six runs that decide, each type made at least 5,887 trips through the lake. |
 | Phase 3, four couriers | At least 75% of all starts at B lead to a delivery and back within 25 steps without a collision, after at most 1,500,000 steps, 4,000 collisions and 10 minutes of training | 88.8% to 88.9% of the 4,800 starts passed. The training took 100,000 steps, 2,891 collisions and 376 seconds. |
+| Phase 4, Pac-Man | Collect all food and avoid the four ghosts, without a player | All 209 dots eaten in 324 moves. No ghost touched Pac-Man. |
 
 The courier learned to deliver every pair in three blocks of 500 episodes.
 
@@ -26,14 +27,19 @@ The four couriers share one neural network. In most layouts they learned to use 
 
 ![Learned moves with and without an item, and both ways of a courier](phase_3/results/notebook/routes.png)
 
+Pac-Man plays without a keyboard. The green line is the way to the next food that A* has just planned.
+
+![Pac-Man eats all dots of the maze and avoids four ghosts](phase_4/results/pac_man.gif)
+
 These results have limits.
 
 - Phase 2 covers the one board of each part that its `config.json` describes. Phase 3 covers every position of A and B.
 - The courier result uses one training seed. The rover settings also passed with [three new seeds](#compare-the-settings).
 - The rovers are safe only with the frozen policy. During training they still take random actions and collide.
 - In 60 of the 600 layouts the Phase 3 policy gets stuck, which costs 10% of the starts. Its limit of 25 steps counts the moves of one courier. If the moves of all four counted, only 49.1% would pass. [The Phase 3 design](docs/phase-3-plan.md#decisions-where-the-assignment-leaves-room) explains this choice.
+- Phase 4 covers one maze. Its ghosts repeat fixed routes that the search knows in advance. Ghosts that react to Pac-Man would need another plan.
 
-The files behind these results are in [phase_2/results](phase_2/results) and [phase_3/results](phase_3/results). The sections below explain them. The video walkthroughs are still to come. A private practice version informed this work.
+The files behind these results are in [phase_2/results](phase_2/results), [phase_3/results](phase_3/results) and [phase_4/results](phase_4/results). The sections below explain them. The video walkthroughs are still to come. A private practice version informed this work.
 
 ## Open the notebooks
 
@@ -344,9 +350,23 @@ Pac-Man collects all food in the maze of [the linked skeleton](https://github.co
 
 With the settings in [config.json](phase_4/config.json), Pac-Man eats all 209 dots in 324 moves and touches no ghost. The unit tests play this game again and check every move. The search always goes to the nearest safe food, so 324 moves are not proven to be the fewest.
 
-[phase_4](phase_4) holds the maze, the ghosts, the search and the game. [The Phase 4 design](docs/phase-4-plan.md) explains them, with the 3 × 3 example that came first. The demo script that shows the game is still to come.
+[phase_4](phase_4) holds the maze, the ghosts, the search, the game and the demo. [The Phase 4 design](docs/phase-4-plan.md) explains them, with the 3 × 3 example that came first.
 
-Phase 4 uses the environment from [Run the checks](#run-the-checks). Run its checks from the repository root. The style checker is the one from Phase 2.
+Phase 4 uses the environment from [Run the checks](#run-the-checks). Watch the whole game from the repository root. The window needs no key and closes by itself after about 40 seconds.
+
+```powershell
+$python = (Resolve-Path .venv/Scripts/python.exe).Path
+& $python phase_4/demo.py
+```
+
+To save the game as a GIF instead, add `--save`. No window opens then. The file goes into a new folder under `outputs/phase_4`. The picture [above](#results) was made this way.
+
+```powershell
+$python = (Resolve-Path .venv/Scripts/python.exe).Path
+& $python phase_4/demo.py --save
+```
+
+Run the Phase 4 checks from the repository root. The style checker is the one from Phase 2.
 
 ```powershell
 $python = (Resolve-Path .venv/Scripts/python.exe).Path
@@ -377,3 +397,4 @@ try {
 8. Phase 3 test — all 9,600 starts, the comparison of two discounts and the recorded final run. [Pull request 8](https://github.com/Aveshek-Singha/phase2-q-learning/pull/8)
 9. Phase 3 notebook — the charts, the learned routes, the layouts that fail and this summary. [Pull request 9](https://github.com/Aveshek-Singha/phase2-q-learning/pull/9)
 10. Phase 4 search — the maze, the ghosts, A* through space and time and the whole game. [Pull request 10](https://github.com/Aveshek-Singha/phase2-q-learning/pull/10)
+11. Phase 4 demo — the whole game in a window or as a GIF without a keyboard, and this summary. [Pull request 11](https://github.com/Aveshek-Singha/phase2-q-learning/pull/11)
