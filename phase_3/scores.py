@@ -31,9 +31,13 @@ def select_trips(cases: Cases, trips: Trips, place: Place) -> Trips:
     return tuple(compress(trips, matches))
 
 
-def examine_seed(policy: Policy, cases: Cases, seed: int) -> Outcomes:
+def run_cases(policy: Policy, cases: Cases, seed: int) -> Trips:
     run = partial(run_case, policy, Random(seed))
-    trips = tuple(map(run, cases))
+    return tuple(map(run, cases))
+
+
+def examine_seed(policy: Policy, cases: Cases, seed: int) -> Outcomes:
+    trips = run_cases(policy, cases, seed)
     return tuple(
         Outcome(seed, place, create_score(select_trips(cases, trips, place)))
         for place in Place

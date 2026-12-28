@@ -33,8 +33,9 @@ The files behind these results are in [phase_2/results](phase_2/results). The se
 
 - [01_transport.ipynb](01_transport.ipynb) covers Part 1, the courier.
 - [02_rovers.ipynb](02_rovers.ipynb) covers Part 2, the two rover types and the lake.
+- [03_dqn.ipynb](03_dqn.ipynb) covers Phase 3, the four couriers with one neural network. It needs the environment of [Phase 3](#phase-3--four-couriers).
 
-Each notebook explains the task, the learning rule, the settings and the test, and shows the main code with the saved results of a full run. To run one yourself, finish the setup below, start JupyterLab from the repository root, open the notebook and choose **Restart Kernel and Run All Cells**. The rover notebook took about three minutes on the development computer.
+Each notebook explains the task, the learning rule, the settings and the test, and shows the main code with the saved results of a full run. To run one yourself, finish the setup below, start JupyterLab from the repository root, open the notebook and choose **Restart Kernel and Run All Cells**. The rover notebook took about three minutes on the development computer and the Phase 3 notebook about seven.
 
 ```powershell
 $python = (Resolve-Path .venv/Scripts/python.exe).Path
@@ -271,7 +272,7 @@ The shared grid keeps an agent in place when a move crosses a boundary. Transpor
 
 ## Phase 3 — Four couriers
 
-Phase 3 is in progress. Four couriers will share one neural network and learn to carry items from A to B without head-on collisions. So far [phase_3](phase_3) holds the environment, the network, the training, the test of all starts and the recorded results. The notebook and the charts are still to come. [The Phase 3 design](docs/phase-3-plan.md) lists the rules, the decisions and the remaining parts.
+Phase 3 is in progress. Four couriers will share one neural network and learn to carry items from A to B without head-on collisions. So far [phase_3](phase_3) holds the environment, the network, the training, the test of all starts, the recorded results and the charts. [03_dqn.ipynb](03_dqn.ipynb) explains and shows all of it. The final summary is still to come. [The Phase 3 design](docs/phase-3-plan.md) lists the rules, the decisions and the remaining parts.
 
 Phase 3 needs PyTorch, so it uses a second virtual environment. Create it once from the repository root.
 
@@ -299,7 +300,14 @@ The recorded final run is in [phase_3/results/final](phase_3/results/final). Aft
 
 The discount in `config.json` comes from a comparison of two values with three seeds each. [The design](docs/phase-3-plan.md#comparison-of-two-discounts) explains the rule and the result, and [phase_3/results/comparison](phase_3/results/comparison) holds the table. To repeat it, run `compare_discounts.py` in the same way. It trains six times, two at once, and took about 20 minutes on the development computer.
 
-Run the checks from the repository root. The style checker is the one from Phase 2.
+Open the notebook from the repository root. Do not run anything heavy next to it, because the training stops after nine minutes.
+
+```powershell
+$python = (Resolve-Path .venv-phase3/Scripts/python.exe).Path
+& $python -m jupyterlab 03_dqn.ipynb
+```
+
+Run the checks from the repository root. The style checker is the one from Phase 2. One test runs the notebook again with a very short training. The full numbers in the saved notebook must equal the recorded run.
 
 ```powershell
 $python = (Resolve-Path .venv-phase3/Scripts/python.exe).Path
@@ -308,6 +316,8 @@ Push-Location phase_2
 try {
     & $python -m tests.style $files
     if ($LASTEXITCODE) { throw "Code checks failed" }
+    & $python -m tests.style ../03_dqn.ipynb
+    if ($LASTEXITCODE) { throw "Notebook checks failed" }
     Set-Location ../phase_3
     & $python -m pytest -q --cov --cov-config=../phase_2/coverage.ini --cov-report=term-missing
     if ($LASTEXITCODE) { throw "Tests or coverage failed" }

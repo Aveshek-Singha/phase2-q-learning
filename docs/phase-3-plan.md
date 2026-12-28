@@ -4,7 +4,7 @@ Four couriers carry items from A to B on a 5 × 5 grid and go back for more. The
 
 [Assignment](https://freezing-mask-af3.notion.site/Practical-Assignment-37cd52f73f1a80dd9cfde4396ab2d31f#37cd52f73f1a8167ae15dbc2c635acd6)
 
-**Status:** the environment, the network, the training and the test of all starts are built, and the settings are chosen. The notebook and the charts are still to come.
+**Status:** the environment, the network, the training, the test of all starts, the charts and the notebook are built, and the settings are chosen. The final summary is still to come.
 
 ## Rules of the environment
 
@@ -189,6 +189,10 @@ The final run used seed 17 and the settings in `phase_3/config.json`. The traini
 
 The ranges cover the three turn orders. Starts at A gave results in the same ranges. The run reached the target of 75% and earns one performance point for the share and none for the collisions. With a discount of 0.9, the same seed had passed 90.2%. The choice still follows the rule that was fixed before the comparison.
 
+### Where the couriers fail
+
+The [notebook](../03_dqn.ipynb) follows the frozen policy for a single courier in every layout. In 60 of the 600 layouts it never finds the way to B or the way back. It walks into a wall again and again or moves in a circle, and without random moves nothing frees it. Each layout has eight starts at B, so this explains all 480 late starts. In the other 540 layouts only collisions cost a start.
+
 The files are in `phase_3/results`. The `comparison` folder holds the settings before the choice and one row for each training. The `final` folder holds the settings, the totals after every run, the scores of every turn order and the verdict.
 
 ## Components
@@ -231,11 +235,29 @@ flowchart LR
     L[train_couriers] --> K
     K --> J[jobs]
     J --> D[compare_discounts]
-    K --> P[Notebook and charts]
 ```
 
-An arrow points from a part to one that uses it, directly or through a helper. The lower-case names are modules that exist. The notebook and the charts follow.
+The charts and the notebook show the results:
 
-`movement` moves one courier and changes its load. `collisions` finds the couriers it hits. `turns` joins both and returns the new world. For the training it also pays all four couriers. `starts` creates the first world and the turn order. `encoding` turns an observation into the six numbers. `pending` collects the reward of a choice until the next own turn, and `replay` stores it and draws batches. `network` builds the network and finds the best direction. `targets` calculates the target values and the loss, and `learner` holds the online and target networks and updates them. `train_couriers` is the command that trains. `trainer` prepares its parts, `runs` plays one run, `coach` plays one turn, and `updates` learns from the memory after it. `exploration` mixes in random moves, `budget` checks the limits, and `tallies` counts steps, collisions, deliveries and updates. `evaluate_couriers` is the command that trains and tests. `cases` lists all starts, `policy` freezes the network, `trials` plays one start, `scores` counts the results, and `verdict` compares them with the target. `evidence` and `files` save the results. `compare_discounts` is the command for the comparison, and `jobs` trains and ranks its candidates. The data types live in `shuttle`, `brain`, `training`, `exam`, `study` and `artifacts`, and the fixed facts of the task in `rules`.
+```mermaid
+flowchart LR
+    X[files] --> P[Notebook]
+    C[curves] --> TP[training_plots]
+    Y[chart_axes of Phase 2] --> TP
+    Y --> DP[discount_plots]
+    V[verdict] --> DP
+    Y --> LP[lane_plots]
+    W[lanes] --> LP
+    E[scores] --> D[distances]
+    TP --> P
+    DP --> P
+    LP --> P
+    D --> P
+    K[evaluate_couriers and its parts] --> P
+```
 
-Phase 3 has its own folder and settings. It uses the style checker and the coverage settings of Phase 2 and changes no Phase 2 code. A few small functions, such as `require`, the JSON reader and the writers in `files`, therefore exist in both phases. Sharing them would mean moving finished Phase 2 modules and changing its commands and notebooks. PyTorch is allowed only in this phase, so it has its own requirements and virtual environment.
+An arrow points from a part to one that uses it, directly or through a helper. The lower-case names are modules.
+
+`movement` moves one courier and changes its load. `collisions` finds the couriers it hits. `turns` joins both and returns the new world. For the training it also pays all four couriers. `starts` creates the first world and the turn order. `encoding` turns an observation into the six numbers. `pending` collects the reward of a choice until the next own turn, and `replay` stores it and draws batches. `network` builds the network and finds the best direction. `targets` calculates the target values and the loss, and `learner` holds the online and target networks and updates them. `train_couriers` is the command that trains. `trainer` prepares its parts, `runs` plays one run, `coach` plays one turn, and `updates` learns from the memory after it. `exploration` mixes in random moves, `budget` checks the limits, and `tallies` counts steps, collisions, deliveries and updates. `evaluate_couriers` is the command that trains and tests. `cases` lists all starts, `policy` freezes the network, `trials` plays one start, `scores` counts the results, and `verdict` compares them with the target. `evidence` and `files` save the results, and `files` also reads the tables again. `compare_discounts` is the command for the comparison, and `jobs` trains and ranks its candidates. `curves` turns the totals of a training into points, and `training_plots` draws them. `discount_plots` draws the comparison. `lanes` follows the best moves for one layout, and `lane_plots` draws them as arrows. `distances` groups the results of the test by the distance between A and B. The data types live in `shuttle`, `brain`, `training`, `exam`, `study`, `artifacts` and `charts`, and the fixed facts of the task in `rules`.
+
+Phase 3 has its own folder and settings. It uses the style checker, the coverage settings and the chart axes, colors and code listing of Phase 2. `mypy.ini`, `pytest.ini` and the first cell of the notebook name that folder. Modules of Phase 3 come first there, because some names exist in both phases. No Phase 2 module changes. Only its test of the saved notebooks also covers the new one. A few small functions, such as `require`, the JSON reader and the writers in `files`, therefore exist in both phases. Sharing them would mean moving finished Phase 2 modules and changing its commands and notebooks. PyTorch is allowed only in this phase, so it has its own requirements and virtual environment.

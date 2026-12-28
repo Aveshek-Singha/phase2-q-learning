@@ -1,5 +1,4 @@
-"""Share a temporary folder and a reader for saved tables."""
-import csv
+"""Share a temporary folder."""
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest import TestCase
@@ -12,8 +11,3 @@ class FolderCase(TestCase):
         parent = TemporaryDirectory()
         self.addCleanup(parent.cleanup)
         self.folder = Path(parent.name) / "run"
-
-
-def read_table(path: Path) -> tuple[dict[str, str], ...]:
-    with path.open(newline="", encoding="utf8") as stream:
-        return tuple(csv.DictReader(stream))

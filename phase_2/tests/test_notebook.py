@@ -6,12 +6,13 @@ from unittest import TestCase
 from exam import Exam
 from tests.limits import NotebookRun
 from tests.notebooks import (
-    COURIER, ROVERS, get_result, list_code_cells, read_output, run_notebook,
+    COURIER, COURIERS, ROVERS, get_result,
+    list_code_cells, read_output, run_notebook,
 )
 from tests.style import audit
 
 # How many charts each notebook shows.
-CHART_COUNTS = {COURIER: 2, ROVERS: 5}
+CHART_COUNTS = {COURIER: 2, ROVERS: 5, COURIERS: 4}
 # JSON stores each backslash of a Windows path twice.
 LOCAL_PATH = re.compile(r"\b[A-Za-z]:(\\\\|/)\w|/Users/|/home/")
 FAILURE = re.compile(r'"output_type": "error"|"name": "stderr"')

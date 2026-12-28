@@ -8,6 +8,9 @@ from study import JobRow
 from training import Tally
 
 OUTPUTS = ROOT.parent / "outputs" / ROOT.name
+# The recorded runs, kept in the repository.
+COMPARISON_RUN = ROOT / "results" / "comparison"
+FINAL_RUN = ROOT / "results" / "final"
 
 
 class Artifact(StrEnum):

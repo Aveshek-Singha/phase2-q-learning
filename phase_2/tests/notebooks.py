@@ -15,6 +15,8 @@ from tests.sources import get_cell, get_cells, join_code, parse_cells
 
 COURIER = ROOT.parent / "01_transport.ipynb"
 ROVERS = ROOT.parent / "02_rovers.ipynb"
+# Phase 3 runs this one in its own tests.
+COURIERS = ROOT.parent / "03_dqn.ipynb"
 # Where the courier notebook saves its files.
 OUTPUTS = "evidence.OUTPUTS"
 
