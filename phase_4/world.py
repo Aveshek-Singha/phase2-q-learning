@@ -39,3 +39,7 @@ class Turn(NamedTuple):
 
     visit: Visit
     food: frozenset[Cell]
+
+
+class GameError(RuntimeError):
+    """The game ended before all food was eaten."""
