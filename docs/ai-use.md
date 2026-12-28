@@ -119,7 +119,21 @@ Claude ran pytest with coverage, the source audit and strict type checks locally
 | Check | A separate simulator with its own grid rules gave the same counts for two trained networks. Claude also inserted 82 deliberate faults. The unit tests missed four of them at first, so Claude added tests that find them. The simulator is not part of the repository. |
 | Run | Claude ran the full training and test once with seed 17 and a discount of 0.9. The plan lists the result. |
 | Comparison | Claude proposed the two discounts and the rule for the choice, and wrote the comparison and the saving of the results. It ran the six trainings and the final run. Claude inserted 45 deliberate faults into this part. The unit tests missed five of them at first, so Claude added tests that find them. |
-| Review fixes | A review by Claude found repeated code, misplaced constants, an incomplete diagram and two cases that the rule for the choice did not cover. Claude fixed them after approval and repeated the final run. |
+| Review fixes | A review by Claude found repeated code, misplaced constants, an incomplete diagram and two cases that the rule for the choice did not cover. Claude fixed them after approval and repeated the final run. All 46 new deliberate faults were found. |
 | Repetition | Claude trained the final run and three runs of the comparison again. All totals were equal, and the separate simulator gave the same counts as the saved tables. |
+
+Claude ran pytest with coverage, the source audit and strict type checks locally for this work.
+
+## Phase 3 notebook work
+
+| Area | Assistance and verification |
+| --- | --- |
+| Notebook and charts | Claude wrote the charts, the notebook and its explanations, with tests of the plotted values. Claude ran the whole notebook from a fresh kernel. Its totals and scores equal the recorded run. |
+| Failures | Claude found that the late trips come from 60 layouts in which the frozen policy gets stuck. A separate script with its own grid rules gave the same count. The script is not part of the repository. |
+| Check | Claude inserted 46 deliberate faults into this part. The unit tests missed three of them at first, so Claude added tests that find them. |
+| Summary | Claude wrote the Phase 3 summary in the README and speaking notes for the video. A test ties the two pictures to the saved notebook. |
+| Review fixes | Reviews by Claude found a wrong sentence about the learned routes, a misplaced paragraph, a constant in the wrong module, an unnamed number and unclear names. Claude fixed them after approval. |
+| Repetition | Claude repeated the final run after these fixes with the same totals and scores. A separate training loop and a separate simulator with their own grid rules also gave the same results. |
+| Reward chart | Claude added the total reward to the training log and a chart of the reward per run. Claude trained the final run and ran the notebook again. All other totals and the scores stayed the same, and a separate count of the rewards agreed. |
 
 Claude ran pytest with coverage, the source audit and strict type checks locally for this work.

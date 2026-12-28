@@ -10,21 +10,24 @@ from tests.scenes import (
 )
 from training import Tally
 
-EARLIER = Tally(7, 6, 5, 4, 3, 2.5)
+EARLIER = Tally(7, 6, 5, 40, 4, 3, 2.5)
 
 
 class Counting(TestCase):
     def test_every_opponent_is_a_collision(self) -> None:
         turn = play(place_couriers(OUTBOUND, RETURNING, RETURNING), EAST)
-        expected = EARLIER._replace(steps=8, collisions=8)
+        expected = EARLIER._replace(steps=8, collisions=8, rewards=-1)
         self.assertEqual(count_turn(EARLIER, turn), expected)
 
-    def test_only_a_delivery_counts_as_one(self) -> None:
-        beside_b = place_couriers(Courier(13, LOADED))
-        delivered = count_turn(EARLIER, play(beside_b, EAST))
-        self.assertEqual(delivered, EARLIER._replace(steps=8, deliveries=6))
+    def test_delivery_is_counted(self) -> None:
+        turn = play(place_couriers(Courier(13, LOADED)), EAST)
+        expected = EARLIER._replace(steps=8, deliveries=6, rewards=49)
+        self.assertEqual(count_turn(EARLIER, turn), expected)
+
+    def test_pickup_is_no_delivery(self) -> None:
         collected = play(place_couriers(RETURNING._replace(cell=11)), WEST)
-        self.assertEqual(count_turn(Tally(), collected), Tally(steps=1))
+        expected = Tally(steps=1, rewards=9)
+        self.assertEqual(count_turn(Tally(), collected), expected)
 
     def test_only_sums_below_the_range_are_cut_off(self) -> None:
         inside, below = Pending(EAST_CHOICE, -50), Pending(EAST_CHOICE, -51)

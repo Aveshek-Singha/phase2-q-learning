@@ -46,13 +46,15 @@ class Timer(NamedTuple):
 class Tally(NamedTuple):
     """Totals since the start of the training.
 
-    Cut-offs count the reward sums below the advised range. Loss adds
-    up the losses of all updates.
+    Rewards add up what all couriers earned and paid. Cut-offs count
+    the reward sums below the advised range. Loss adds up the losses of
+    all updates.
     """
 
     steps: int = 0
     collisions: int = 0
     deliveries: int = 0
+    rewards: int = 0
     cut_offs: int = 0
     updates: int = 0
     loss: float = 0.0

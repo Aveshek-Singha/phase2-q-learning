@@ -1,9 +1,8 @@
 """Share a short training and a clock that the tests control."""
 from itertools import chain, repeat
 
-from brain import Pending
+from brain import NOTHING, Pending
 from configuration import SETTINGS
-from pending import NOTHING
 from settings import Training
 from shuttle import World
 from tests.lessons import EAST_CHOICE, LEARNING

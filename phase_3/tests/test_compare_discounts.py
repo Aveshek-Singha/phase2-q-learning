@@ -5,10 +5,11 @@ from unittest.mock import patch
 from artifacts import Artifact
 from compare_discounts import compare_discounts
 from configuration import load_settings
+from files import read_table
 from jobs import create_row, list_jobs, run_job
 from study import ComparisonError, JobRow
 from tests.exams import create_exam
-from tests.folders import FolderCase, read_table
+from tests.folders import FolderCase
 from tests.practice import create_short
 from tests.routes import list_known_cases
 
@@ -16,19 +17,15 @@ SETTINGS, CASES = create_short().settings, list_known_cases()
 GOOD_ROWS = tuple(create_row(job, create_exam(90)) for job in list_jobs())
 
 
-def describe(row: JobRow) -> dict[str, str]:
-    return {name: str(value) for name, value in row._asdict().items()}
-
-
-def drop_time(row: dict[str, str]) -> dict[str, str]:
+def drop_time(row: JobRow) -> JobRow:
     """The time differs between two equal trainings."""
-    return row | {"seconds": ""}
+    return row._replace(seconds=0)
 
 
-def list_expected() -> list[dict[str, str]]:
+def list_expected() -> list[JobRow]:
     """Run the same jobs one by one in this process."""
     rows = (run_job(SETTINGS, CASES, job) for job in list_jobs())
-    return [drop_time(describe(row)) for row in rows]
+    return [*map(drop_time, rows)]
 
 
 class Comparison(FolderCase):
@@ -40,7 +37,7 @@ class Comparison(FolderCase):
         with self.assertLogs("compare_discounts", level=INFO) as logs:
             self.assertRaises(ComparisonError, self.compare)
         self.assertEqual(len(logs.output), 6)
-        saved = read_table(self.folder / Artifact.COMPARISON)
+        saved = read_table(self.folder / Artifact.COMPARISON, JobRow)
         self.assertEqual([*map(drop_time, saved)], list_expected())
 
     def test_choice_and_settings_are_recorded(self) -> None:

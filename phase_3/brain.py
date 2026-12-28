@@ -6,6 +6,7 @@ from typing import NamedTuple
 from torch import Tensor, nn, optim
 
 from directions import Direction
+from rules import COURIERS
 
 # Three offsets, each with a number for the rows and the columns.
 FEATURES = 6
@@ -28,6 +29,7 @@ class Pending(NamedTuple):
 
 # A courier without a turn so far has nothing pending.
 type Pendings = tuple[Pending | None, ...]
+NOTHING: Pendings = (None,) * COURIERS
 
 
 class Transition(NamedTuple):

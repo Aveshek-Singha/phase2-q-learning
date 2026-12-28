@@ -1,9 +1,9 @@
 """Play one run from a new start until its last round or a limit."""
 from functools import partial, reduce
 
+from brain import NOTHING
 from budget import list_stops
 from coach import play_turn, store_result
-from pending import NOTHING
 from rules import COURIER_IDS
 from starts import draw_movers, draw_world
 from training import Progress, Tally, Trainer

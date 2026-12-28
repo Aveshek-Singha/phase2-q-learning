@@ -24,9 +24,9 @@ LOGGER = logging.getLogger(__name__)
 
 def log_outcome(outcome: Outcome) -> None:
     seed, place, score = outcome
-    share = calculate_share(score.passed, score.cases)
-    text = "seed %d, start at %s: %.1f%% passed, %s"
-    LOGGER.info(text, seed, place, 100 * share, score)
+    share = f"{calculate_share(score.passed, score.cases):.1%}"
+    text = "seed %d, start at %s: %s passed, %s"
+    LOGGER.info(text, seed, place, share, score)
 
 
 def log_exam(exam: Exam) -> None:
