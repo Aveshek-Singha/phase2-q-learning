@@ -1,6 +1,6 @@
 # Preparation and AI assistance
 
-Private practice versions of both Phase 2 tasks and of Phase 3 predate this repository. ChatGPT and Codex helped plan the design, write and revise Python modules and notebooks, run experiments, debug failures, check results and draft explanations.
+Private practice versions of both Phase 2 tasks, of Phase 3 and of Phase 4 predate this repository. ChatGPT and Codex helped plan the design, write and revise Python modules and notebooks, run experiments, debug failures, check results and draft explanations.
 
 ## Foundation work
 
@@ -135,5 +135,16 @@ Claude ran pytest with coverage, the source audit and strict type checks locally
 | Review fixes | Reviews by Claude found a wrong sentence about the learned routes, a misplaced paragraph, a constant in the wrong module, an unnamed number and unclear names. Claude fixed them after approval. |
 | Repetition | Claude repeated the final run after these fixes with the same totals and scores. A separate training loop and a separate simulator with their own grid rules also gave the same results. |
 | Reward chart | Claude added the total reward to the training log and a chart of the reward per run. Claude trained the final run and ran the notebook again. All other totals and the scores stayed the same, and a separate count of the rewards agreed. |
+
+Claude ran pytest with coverage, the source audit and strict type checks locally for this work.
+
+## Phase 4 maze work
+
+| Area | Assistance and verification |
+| --- | --- |
+| Design | Claude studied the assignment, the linked skeleton and the private practice version and drafted the design. A short trial script outside the repository showed that the plan can clear the maze. The author approved the plan. |
+| Maze and ghosts | Claude wrote the modules and tests again instead of copying the practice code. A script copied the walls and routes from the skeleton into `maze.json`. |
+| Check | Claude ran the unchanged skeleton with a stand-in for Pygame. The ghosts, the food and the steps of the player were equal. Claude also inserted 73 deliberate faults. The tests missed three at first. One of them changes nothing that Pac-Man or a ghost can notice, and a new test finds the other two. The scripts are not part of the repository. |
+| Review fixes | A review by Claude changed the ghost routes in 188 ways and found that the tests missed 29 of them. It also found a test that proved nothing, a wrong method name and a missing reason in the design, a type that allowed changes and unclear names. Claude fixed them after approval. |
 
 Claude ran pytest with coverage, the source audit and strict type checks locally for this work.
