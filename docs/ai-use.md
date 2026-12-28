@@ -138,6 +138,18 @@ Claude ran pytest with coverage, the source audit and strict type checks locally
 
 Claude ran pytest with coverage, the source audit and strict type checks locally for this work.
 
+## Phase 3 performance revision
+
+OpenAI Codex reviewed the earlier failures, changed the input representation, action mapping, rewards and training schedule, updated tests and documentation, trained the network locally and evaluated all starting cases. The earlier Phase 3 notes above describe the baseline.
+
+## Phase 3 joint evaluation
+
+OpenAI Codex added the four-courier test, notebook section, result export and tests. This evaluation uses the same frozen policy and random turn orders as the first-courier test. It adds no training rewards, observations or action rules.
+
+## Phase 3 review corrections
+
+OpenAI Codex moved joint evaluation records into a dedicated module, removed mutable updates in the evaluator and rotation code, and added checks for every recorded seed and start group. The regression tests reject a quick-return share of exactly 95%.
+
 ## Phase 4 maze work
 
 | Area | Assistance and verification |

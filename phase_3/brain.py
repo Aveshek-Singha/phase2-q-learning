@@ -8,8 +8,8 @@ from torch import Tensor, nn, optim
 from directions import Direction
 from rules import COURIERS
 
-# Three offsets, each with a number for the rows and the columns.
-FEATURES = 6
+# Two offsets, position and load.
+FEATURES = 7
 type Features = tuple[float, ...]
 
 

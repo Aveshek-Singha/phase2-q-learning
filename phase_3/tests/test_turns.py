@@ -25,9 +25,9 @@ class Payment(TestCase):
         self.assertEqual(pay(Courier(11, EMPTY), WEST), (6, 0, 0, 0))
         self.assertEqual(pay(Courier(13, LOADED), EAST), (8, 0, 0, 0))
 
-    def test_wall_costs_one_normal_step(self) -> None:
+    def test_wall_costs_move_and_blocked_penalty(self) -> None:
         turn = play(place_couriers(Courier(0, LOADED)), WEST)
-        self.assertEqual(turn.rewards, (-1, 0, 0, 0))
+        self.assertEqual(turn.rewards, (-4, 0, 0, 0))
 
 
 class Sequence(TestCase):

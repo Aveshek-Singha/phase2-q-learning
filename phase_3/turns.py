@@ -14,7 +14,8 @@ from shuttle import (
 def score_mover(rewards: Rewards, move: Move, hits: Ids) -> int:
     pickup = rewards.pickup * has_collected(move)
     delivery = rewards.delivery * has_delivered(move)
-    return rewards.move + pickup + delivery + rewards.collision * len(hits)
+    cost = rewards.move + rewards.blocked * (move.start.cell == move.end.cell)
+    return cost + pickup + delivery + rewards.collision * len(hits)
 
 
 def score_turn(rewards: Rewards, move: Move, hits: Ids) -> Scores:

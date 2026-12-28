@@ -1,5 +1,23 @@
 # Phase 3 design and verification plan
 
+## Current run
+
+The [recorded scores](../phase_3/results/final/scores.csv) cover all 600 ordered endpoint pairs and eight starts of the other three couriers for each starting end of the first courier. For each order seed (501, 502 and 503), all 4,800 B cases and all 4,800 A cases finished in fewer than 25 moves by that courier. No opposing collision occurred before its return. This test ends at the first courier’s return. It does not measure all four completing their trips.
+
+The separate [joint evaluation](../phase_3/results/final/team_scores.csv) continues until the last first return, the first collision or the end of round 25. Every round gives each courier one turn in random order. A blocked action counts. Couriers continue moving after finishing, but their first return times stay fixed. The passed column allows 25 own moves, while quick requires fewer than 25 for everyone. For each turn-order seed, all four couriers returned without a collision in 9,600 of 9,600 cases (100%). The slowest first return took 16 own moves. The 600 all-B and 600 all-A starts are subsets of these cases. Both passed in full. The first joint notebook run took 316 seconds. The post-review rerun took 264 seconds. Each used 64,000 training actions and recorded 795 training collisions. Both reproduced the same joint scores.
+
+Counting 25 individual actions across the team gives 2,304/4,800 (48%) at either end. In 25 actions a courier gets at most seven turns. A round trip needs at least twice the distance, so only distances up to three can fit. Only 340/600 pairs qualify even before allowing for detours. The 75% target therefore depends on how steps are counted.
+
+The previous policy stalled on 60 layouts. To help the DQN reuse experience, rotate each observation until the current trip points right and either level or down. Rotate the chosen action back before moving. Replay stores the action in the network’s coordinates. All four actions remain available. No path, action ranking or other courier’s position is supplied.
+
+The seven inputs are the two offsets to the target, two from the trip origin to the target, two from the grid center to the courier and the load flag. Divide distances by four, apply signed square roots to the first four numbers, halve the center offsets and scale the flag to 0.05. This highlights small distances. A blocked move costs three extra reward units to discourage repeated wall hits.
+
+Training starts from random weights with seed 17. Exploration drops from 1 to 0.02 over 12,000 actions, leaving 52,000 for mostly learned choices. The recorded run took 340.9 seconds with 795 collisions. The time and collision limits are enforced per training run. The historical experiments together exceed one run’s allowance. The archived comparison settings explicitly mark the former extra wall penalty as zero. The discount remains 0.8. Several changes were tested together, so these results cannot establish the effect of any one change.
+
+## Historical design at 40c6d5b
+
+Everything below describes the previous implementation and its results. For the current settings and measurements use the section above and the current notebook.
+
 Four couriers carry items from A to B on a 5 × 5 grid and go back for more. They share one Deep Q-Network (DQN), a neural network that estimates the value of each move. They must learn to avoid head-on collisions although no courier sees the others.
 
 [Assignment](https://freezing-mask-af3.notion.site/Practical-Assignment-37cd52f73f1a80dd9cfde4396ab2d31f#37cd52f73f1a8167ae15dbc2c635acd6)

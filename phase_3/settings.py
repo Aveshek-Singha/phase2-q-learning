@@ -7,6 +7,7 @@ class Rewards(NamedTuple):
     pickup: int
     delivery: int
     collision: int
+    blocked: int = -3
 
 
 class Learning(NamedTuple):

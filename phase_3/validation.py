@@ -24,9 +24,14 @@ def validate(settings: Settings) -> Settings:
 
 # Later turns of other couriers can add more. The pending module cuts
 # that sum off.
+def worst_cost(rewards: Rewards) -> int:
+    cost = rewards.move + rewards.blocked
+    return cost + rewards.collision * (COURIERS - 1)
+
+
 def check_rewards(rewards: Rewards) -> None:
-    """Keep one turn in range, even if it hits every other courier."""
-    worst = rewards.move + rewards.collision * (COURIERS - 1)
+    worst = worst_cost(rewards)
+    require(rewards.blocked <= 0, "blocked")
     best = max(rewards.pickup, rewards.delivery)
     require(max(rewards.move, rewards.collision) < 0, "costs")
     require(min(rewards.pickup, rewards.delivery) > 0, "bonuses")
