@@ -4,7 +4,7 @@ Pac-Man must collect all food in the maze of a given game without touching a gho
 
 [Assignment](https://freezing-mask-af3.notion.site/Practical-Assignment-37cd52f73f1a80dd9cfde4396ab2d31f#37cd52f73f1a81338d54df9cad680d3c) · [Code skeleton](https://github.com/hbokmann/Pacman/blob/e7a32a598e069e46fe200fe074a332a5d6f3ab33/pacman.py)
 
-**Status:** the maze and the ghosts are complete. The search, the full game and the demo script are still planned.
+**Status:** the maze, the ghosts and the search are complete. The full game and the demo script are still planned.
 
 ## What comes from the skeleton
 
@@ -36,13 +36,65 @@ The four ghosts do not chase Pac-Man. Each one repeats a fixed route, a list of 
 
 The skeleton moves its route counter once per tick, but reads the speed one place ahead of the counter. The first leg therefore takes two steps less than the same leg would later. `patrols` keeps this detail, because without it every later place would be wrong. After its last leg, Clyde goes on with the third leg. The others start again with the first one.
 
-Because the routes never react to Pac-Man, `trace_ghosts` can list the place of every ghost at every later tick. The search will use this list to avoid them.
+Because the routes never react to Pac-Man, `trace_ghosts` can list the place of every ghost at every later tick. The search uses this list to avoid them.
+
+## Search
+
+A* keeps a list of open nodes and always continues with the most promising one:
+
+```text
+f = g + h
+g = steps from the start to this node
+h = estimated steps from this node to the nearest food
+```
+
+`h` is the Manhattan distance: the difference in rows plus the difference in columns. Pac-Man moves only in these four directions, and every step costs 1. Walls and ghosts can make the real way longer, but never shorter. The estimate is therefore never too high. One step also changes it by at most 1, so A* already knows the best way to a node when it closes it. Without this second rule, a closed node could keep a way that is too long. With both rules, the first food that A* takes from the list has a shortest way.
+
+A min-heap holds the open nodes, so the smallest `f` is always on top. A tie goes to the smaller `h` and then to the older entry, which makes every run the same. A dictionary keeps the best `g` of each node. A second dictionary holds the closed nodes, so no node is expanded twice.
+
+This is the test on a 3 × 3 grid before the search met the real maze. `S` is the start, `F` the food and `#` a wall:
+
+```text
+S # F
+. . .
+. . .
+```
+
+| Cell (row, column) | g | h | f |
+| --- | ---: | ---: | ---: |
+| (0, 0) | 0 | 2 | 2 |
+| (1, 0) | 1 | 3 | 4 |
+| (1, 1) | 2 | 2 | 4 |
+| (1, 2) | 3 | 1 | 4 |
+| (0, 2) | 4 | 0 | 4 |
+
+A* expands exactly these cells. The cells in the bottom row have `f = 6` and stay open.
+
+`search` knows nothing about Pac-Man. A task tells it the start, the possible steps, the estimate and the goal. The small grid and the real maze use the same code.
+
+## Ghosts in the search
+
+A cell can be dangerous now and safe three ticks later. A node of the search is therefore a cell together with a tick. Pac-Man can come back to the same cell at a later tick, for example to let a ghost pass.
+
+**Contact.** Both actors move at a steady speed during a tick. `contact` calculates when they overlap from left to right and when they overlap from top to bottom. If both happen at the same moment, they touch. The skeleton looks only at the end of a tick and can miss two actors that pass through each other. This rule is stricter. Fractions keep the times exact. An actor is wider than a step, so a ghost also blocks the cells next to its own.
+
+**Traps.** Food can lie in a place where the ghosts then close every way out. Such food does not count as a goal yet. After taking it, Pac-Man must have a safe way for the next 8 ticks. Without this rule, Pac-Man has no safe step left at tick 229, with 39 dots still in the maze. The last food needs no way out, because the game ends there.
+
+**Limits.** `phase_4/config.json` sets how far the search looks:
+
+| Setting | Value | Reason |
+| --- | ---: | --- |
+| `horizon` | 60 | The most ticks of one plan. The longest shortest way in the maze has 38 steps, so there is room for detours. The longest plan in the game had 34 steps. |
+| `escape` | 8 | The ticks that must stay safe after taking food. Values from 0 to 5 end in a trap at tick 228 or 229. The tested values from 6 to 20 all clear the maze in 324 ticks. |
+
+Both values must be between 1 and 200, because some functions call themselves once per tick and Python limits such nested calls.
+
+If no food can be reached within the horizon, the path is empty. A* finds the nearest food each time. It does not promise the shortest way through all food.
 
 ## Planned next
 
-1. **Search:** A* with `f = g + h`, the Manhattan distance as `h` and a min-heap. It is tested on a 3 × 3 grid first and compared with a breadth-first search. Then it also counts the ticks, so it can plan around moving ghosts.
-2. **Game:** plan, take one step and plan again until no food is left. The settings of the search get their own `config.json`.
-3. **Demo:** a script that shows the whole game without keyboard input and can save it as a file.
+1. **Game:** plan, take one step and plan again until no food is left.
+2. **Demo:** a script that shows the whole game without keyboard input and can save it as a file.
 
 ## Components
 
@@ -59,12 +111,28 @@ flowchart LR
     F --> R
 ```
 
-An arrow points from a part to one that uses it or its result. `blueprint_file` reads the walls and routes, `parsing` turns JSON values into typed rows, and `blueprint_checks` refuses a maze that the game cannot use. `geometry` compares places in pixels. `maze` finds the cells, the exits of each cell and the food. `patrols` moves the ghosts. The data types live in `shapes`, `ghosts` and `layout`, and the fixed measures in `rules`.
+The search builds on these parts:
+
+```mermaid
+flowchart LR
+    M[maze] --> S[safety]
+    G[geometry] --> S
+    R[patrols] --> S
+    K[contact] --> S
+    S --> F[food_search]
+    H[heuristic] --> F
+    L[config_file] --> F
+    F --> A[search]
+```
+
+An arrow points from a part to one that uses it or its result. `blueprint_file` reads the walls and routes, `parsing` turns JSON values into typed rows, and `blueprint_checks` refuses a maze that the game cannot use. `geometry` compares places in pixels. `maze` finds the cells, the exits of each cell and the food. `patrols` moves the ghosts. `contact` finds out whether two actors touch during a tick, and `safety` lists the steps without a contact and looks for a way out. `heuristic` estimates the distance. `food_search` describes the task, `config_file` reads its limits, and `search` solves it with A*. The data types live in `shapes`, `ghosts`, `layout`, `motion`, `graph` and `world`, the fixed measures of the maze in `rules` and the fixed values of the search in `bounds`.
 
 Phase 4 has its own folder. It reads JSON with the reader of Phase 2 and uses the same error type, style checker and coverage settings, so none of them exists a third time. `mypy.ini` and `pytest.ini` name that folder. It needs no package beyond those of Phase 2.
 
 ## Checks
 
-The unit tests compare the food with the rules of the skeleton and the ghosts with steps worked out by hand. They also check walls that touch, walls that overlap by one pixel, the closed gate and wrong input files.
+The unit tests compare the food with the rules of the skeleton and the ghosts with steps worked out by hand. They also check walls that touch, walls that overlap by one pixel, the closed gate and wrong input files. They solve all 128 ways to put walls on the 3 × 3 grid and compare the lengths with a breadth-first search. Contacts, traps, the horizon and a way back to let a ghost pass are checked in a short corridor.
 
-A separate script ran the unchanged skeleton with a stand-in for Pygame. All four ghosts were in the same place at each of 20,000 ticks, the 209 dots were the same, and its player could enter exactly the same cells in all 852 possible steps. The script is not part of the repository. Two unit tests keep numbers from this run: the places of the ghosts after 400 ticks and the sums of all their places until then.
+A separate script ran the unchanged skeleton with a stand-in for Pygame. All four ghosts were in the same place at each of 20,000 ticks, the 209 dots were the same, and its player could enter exactly the same cells in all 852 possible steps. Two unit tests keep numbers from this run: the places of the ghosts after 400 ticks and the sums of all their places until then.
+
+A second script compared 40,000 random pairs of movements with another way to find contacts. It also followed the plans from the start until all food was gone. Each of the 324 plans was as short as the one from a breadth-first search with its own rules for walls, ghosts and traps. Both scripts are not part of the repository.

@@ -10,4 +10,6 @@ ACTOR = 32
 # Left and top edge of an actor in the first row and column.
 ORIGIN_LEFT, ORIGIN_TOP = 17, 19
 
-MAZE_FILE = Path(__file__).resolve().parent / "maze.json"
+ROOT = Path(__file__).resolve().parent
+MAZE_FILE = ROOT / "maze.json"
+CONFIG_FILE = ROOT / "config.json"

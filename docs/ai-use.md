@@ -148,3 +148,13 @@ Claude ran pytest with coverage, the source audit and strict type checks locally
 | Review fixes | A review by Claude changed the ghost routes in 188 ways and found that the tests missed 29 of them. It also found a test that proved nothing, a wrong method name and a missing reason in the design, a type that allowed changes and unclear names. Claude fixed them after approval. |
 
 Claude ran pytest with coverage, the source audit and strict type checks locally for this work.
+
+## Phase 4 search work
+
+| Area | Assistance and verification |
+| --- | --- |
+| Search | Claude wrote A* and its tests on the 3 × 3 grid first. It then added the ticks, the contacts between moving actors, the check for traps and the limits. The practice code was not copied. |
+| Check | Claude compared the contacts and the plans of a whole game with separate code and found no difference. It also inserted 65 deliberate faults. The tests missed eight at first. Three of them do not change any result, and new or stricter tests find the other five. One old test had proved nothing. The review also found numbers in the plan that came from an early trial. They were measured again with the final code and corrected. The scripts are not part of the repository. |
+| Review fixes | A second review by Claude found that the described rule for the estimate was not enough for a search that never opens a closed node again. The estimate of this project meets the full rule, which a new test now checks. The review also found limits without an upper bound, a missing arrow in the diagram, repeated test code and a constant in the wrong module. Claude fixed them after approval and inserted five more deliberate faults, which the tests all found. |
+
+Claude ran pytest with coverage, the source audit and strict type checks locally for this work.

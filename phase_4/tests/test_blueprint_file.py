@@ -1,8 +1,6 @@
 """Check that maze.json is read completely and errors are logged."""
 import json
 from logging import ERROR
-from pathlib import Path
-from tempfile import TemporaryDirectory
 from unittest import TestCase
 
 from blueprint_file import load_blueprint, parse_blueprint
@@ -13,13 +11,7 @@ from parsing import get_section
 from rules import MAZE_FILE
 from settings import ConfigurationError, Json
 from tests.scenes import BLUEPRINT
-
-
-def load_text(text: str) -> Blueprint:
-    with TemporaryDirectory() as folder:
-        path = Path(folder) / MAZE_FILE.name
-        path.write_text(text, encoding="utf8")
-        return load_blueprint(path)
+from tests.text_files import load_text
 
 
 def change_root(changes: dict[str, Json]) -> Json:
@@ -55,16 +47,16 @@ class Errors(TestCase):
     def test_broken_json_is_logged(self) -> None:
         with self.assertLogs("json_input", level=ERROR):
             with self.assertRaisesRegex(ConfigurationError, "Invalid JSON"):
-                load_text('{"start":')
+                load_text(load_blueprint, '{"start":')
 
     def test_missing_field(self) -> None:
         with self.assertRaisesRegex(ConfigurationError, "Expected fields"):
-            load_text("{}")
+            load_text(load_blueprint, "{}")
 
     def test_loaded_maze_is_checked(self) -> None:
         text = json.dumps(change_root({"start": [0, 19]}))
         with self.assertRaisesRegex(ConfigurationError, "outside the grid"):
-            load_text(text)
+            load_text(load_blueprint, text)
 
     def test_parsing_leaves_the_checks_to_loading(self) -> None:
         outside = change_root({"start": [0, 19]})
