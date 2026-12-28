@@ -50,7 +50,7 @@ class Results(FolderCase):
     def test_tables(self) -> None:
         self.assertEqual(self.read_lines(Artifact.SCORES), SCORE_LINES)
         *_, last = self.read_lines(Artifact.TRAINING)
-        self.assertEqual(last, "64,400,0,0,0,0.0")
+        self.assertEqual(last, "64,400,0,0,0,0,0.0")
 
     def test_summary(self) -> None:
         summary = json.loads("".join(self.read_lines(Artifact.SUMMARY)))

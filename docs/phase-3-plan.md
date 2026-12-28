@@ -178,7 +178,7 @@ The value 0.8 lies outside the advised range. The reason is the length of a trip
 
 ### Final run
 
-The final run used seed 17 and the settings in `phase_3/config.json`. The training took 100,000 steps, 2,891 collisions and 333 seconds.
+The final run used seed 17 and the settings in `phase_3/config.json`. The training took 100,000 steps, 2,891 collisions and 376 seconds.
 
 | Result of 4,800 starts at B | Starts | Share |
 | --- | ---: | ---: |

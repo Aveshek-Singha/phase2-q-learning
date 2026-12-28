@@ -134,5 +134,6 @@ Claude ran pytest with coverage, the source audit and strict type checks locally
 | Summary | Claude wrote the Phase 3 summary in the README and speaking notes for the video. A test ties the two pictures to the saved notebook. |
 | Review fixes | Reviews by Claude found a wrong sentence about the learned routes, a misplaced paragraph, a constant in the wrong module, an unnamed number and unclear names. Claude fixed them after approval. |
 | Repetition | Claude repeated the final run after these fixes with the same totals and scores. A separate training loop and a separate simulator with their own grid rules also gave the same results. |
+| Reward chart | Claude added the total reward to the training log and a chart of the reward per run. Claude trained the final run and ran the notebook again. All other totals and the scores stayed the same, and a separate count of the rewards agreed. |
 
 Claude ran pytest with coverage, the source audit and strict type checks locally for this work.

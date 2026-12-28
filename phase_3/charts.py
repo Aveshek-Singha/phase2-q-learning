@@ -7,12 +7,13 @@ from plot_style import LINE_COLOR, LINE_WIDTH
 class Rate(NamedTuple):
     """The training at one point, compared with the point before.
 
-    Collisions are a total. Deliveries count per 1,000 steps and the
-    loss is a mean per update.
+    Collisions are a total. Rewards of all couriers and deliveries are
+    means per run, and the loss is a mean per update.
     """
 
     steps: int
     collisions: int
+    rewards: float
     deliveries: float
     loss: float
 
@@ -46,11 +47,10 @@ class Lane(NamedTuple):
 
 # One point of the training curves covers this many runs.
 RUNS_PER_POINT = 50
-# Deliveries are counted per this many steps.
-STEP_UNIT = 1_000
 # The panels of the training chart, in the order of a rate.
 TITLES = (
-    "Collisions so far", "Deliveries per 1,000 steps", "Mean loss per update",
+    "Collisions so far", "Reward per run", "Deliveries per run",
+    "Loss per update",
 )
 # Both pairs of colors pass the checks for color blindness.
 LIMIT_COLOR = "#d9581f"

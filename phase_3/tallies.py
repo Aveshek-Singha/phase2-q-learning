@@ -1,4 +1,4 @@
-"""Count the steps, the collisions and the updates of a training."""
+"""Count the steps, the rewards and the updates of a training."""
 from brain import Pending
 from movement import has_delivered
 from pending import is_cut_off
@@ -9,7 +9,7 @@ from training import Tally
 def count_turn(tally: Tally, turn: Turn) -> Tally:
     """Every opponent in the cell is one collision."""
     return tally._replace(
-        steps=tally.steps + 1,
+        steps=tally.steps + 1, rewards=tally.rewards + sum(turn.rewards),
         collisions=tally.collisions + len(turn.hits),
         deliveries=tally.deliveries + has_delivered(turn.move),
     )

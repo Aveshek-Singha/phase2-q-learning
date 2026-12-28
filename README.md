@@ -12,7 +12,7 @@ Both parts of Phase 2 and Phase 3 are complete. The table shows the frozen polic
 | --- | --- | --- |
 | Phase 2, Part 1, courier | Deliver from every start and pickup cell within 10 moves, after fewer than 20,000 training episodes | 625 of 625 pairs delivered after 1,500 episodes. The longest route took 9 moves. |
 | Phase 2, Part 2, rovers | Type A crosses the lake only when it is dry and Type B only when it is flooded, so they never collide there | No wrong crossing, no collision and no water damage in 30 test runs of 10,000 steps. In each of the six runs that decide, each type made at least 5,887 trips through the lake. |
-| Phase 3, four couriers | At least 75% of all starts at B lead to a delivery and back within 25 steps without a collision, after at most 1,500,000 steps, 4,000 collisions and 10 minutes of training | 88.8% to 88.9% of the 4,800 starts passed. The training took 100,000 steps, 2,891 collisions and 333 seconds. |
+| Phase 3, four couriers | At least 75% of all starts at B lead to a delivery and back within 25 steps without a collision, after at most 1,500,000 steps, 4,000 collisions and 10 minutes of training | 88.8% to 88.9% of the 4,800 starts passed. The training took 100,000 steps, 2,891 collisions and 376 seconds. |
 
 The courier learned to deliver every pair in three blocks of 500 episodes.
 
@@ -304,7 +304,7 @@ try {
 
 The recorded final run is in [phase_3/results/final](phase_3/results/final). After 100,000 steps and 2,891 collisions, 88.8% to 88.9% of the 4,800 starts at B passed, depending on the turn order. More than 85% earns one performance point. The collisions earn none, because only fewer than 1,000 count. The assignment also offers easier setups, such as extra sensors, that reduce the marks. None of them is used.
 
-![Collisions, deliveries and loss during the training](phase_3/results/notebook/training.png)
+![Collisions, reward, deliveries and loss during the training](phase_3/results/notebook/training.png)
 
 Both Phase 3 pictures on this page are charts of the saved notebook.
 

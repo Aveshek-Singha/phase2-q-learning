@@ -12,9 +12,9 @@ from rules import MAX_COLLISIONS
 
 
 def show_numbers(axis: Axes) -> None:
-    """Always show zero, so that heights can be compared."""
+    """Always show zero. Only the rewards can be below it."""
     axis.grid(axis="y", color=GRIDLINE)
-    axis.set_ylim(bottom=0)
+    axis.set_ylim(bottom=min(0, axis.dataLim.y0))
     axis.xaxis.set_major_formatter("{x:,.0f}")
     axis.yaxis.set_major_formatter("{x:,.0f}")
     axis.set_xlabel("Training steps of all couriers")
