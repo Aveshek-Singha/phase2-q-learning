@@ -1,43 +1,60 @@
 """Check the whole test on a small scale."""
+from contextlib import AbstractContextManager
 from logging import INFO
 from unittest import TestCase
 from unittest.mock import patch
 
-from evaluate_couriers import evaluate_couriers, log_exam, report_verdict
-from exam import EvaluationError, Exam
+from artifacts import Artifact
+from configuration import load_settings
+from evaluate_couriers import (
+    evaluate_couriers, log_exam, record_run, report_verdict,
+)
+from exam import EvaluationError
+from tests.detours import LOOP, STUCK, Turns
 from tests.exams import create_exam
+from tests.folders import FolderCase
 from tests.practice import create_short
-from tests.routes import LOOP, STUCK, Turns, create_policy, list_known_cases
+from tests.routes import create_policy, list_known_cases
+
+SETTINGS = create_short().settings
 
 
-def evaluate(turns: Turns) -> Exam:
-    """Train for a moment, but test a policy written by hand."""
+def replace_policy(turns: Turns) -> AbstractContextManager[object]:
+    """Test a policy written by hand instead of the trained one."""
     policy = create_policy(turns)
-    with patch("evaluate_couriers.freeze", return_value=policy):
-        return evaluate_couriers(create_short().settings, list_known_cases())
+    return patch("evaluate_couriers.freeze", return_value=policy)
 
 
 class Evaluation(TestCase):
     def test_result_joins_the_scores_and_the_training(self) -> None:
-        exam = evaluate(LOOP)
-        self.assertEqual(len(exam.outcomes), 6)
+        with replace_policy(LOOP):
+            exam = evaluate_couriers(SETTINGS, list_known_cases())
         self.assertEqual({item.score.passed for item in exam.outcomes}, {8})
-        self.assertEqual(exam.tally.steps, 40)
+        steps = [tally.steps for tally in exam.history]
+        self.assertEqual(steps, [0, 12, 24, 36, 40])
         self.assertGreater(exam.seconds, 0)
-
-    def test_scores_reach_the_log(self) -> None:
-        with self.assertLogs("evaluate_couriers", level=INFO) as logs:
-            evaluate(LOOP)
-        self.assertEqual(len(logs.output), 9)
-
-    def test_weak_policy_stops_with_an_error(self) -> None:
-        with self.assertRaisesRegex(EvaluationError, "missed the target"):
-            evaluate(STUCK)
 
     def test_untrained_couriers_fail(self) -> None:
         """Forty steps are too few, so a pass would be a mistake."""
+        exam = evaluate_couriers(SETTINGS, list_known_cases())
         with self.assertRaises(EvaluationError):
-            evaluate_couriers(create_short().settings, list_known_cases())
+            report_verdict(exam)
+
+
+class Recording(FolderCase):
+    def test_scores_reach_the_log(self) -> None:
+        with self.assertLogs("evaluate_couriers", level=INFO) as logs:
+            with replace_policy(LOOP):
+                record_run(SETTINGS, list_known_cases(), self.folder)
+        self.assertEqual(len(logs.output), 9)
+
+    def test_weak_policy_is_saved_before_the_error(self) -> None:
+        with self.assertRaisesRegex(EvaluationError, "missed the target"):
+            with replace_policy(STUCK):
+                record_run(SETTINGS, list_known_cases(), self.folder)
+        self.assertTrue((self.folder / Artifact.SCORES).exists())
+        saved = load_settings(self.folder / Artifact.SETTINGS)
+        self.assertEqual(saved, SETTINGS)
 
 
 class Log(TestCase):

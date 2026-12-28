@@ -14,4 +14,4 @@ def create_outcome(passed: int) -> Outcome:
 def create_exam(*passed: int) -> Exam:
     """Each number stands for one seed. Training used nothing up."""
     outcomes = tuple(map(create_outcome, passed))
-    return Exam(outcomes, Tally(), seconds=0)
+    return Exam(outcomes, (Tally(),), seconds=0)

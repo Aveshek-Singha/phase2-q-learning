@@ -1,12 +1,13 @@
 """Describe the test of the trained couriers and its results."""
+from collections.abc import Mapping
 from typing import NamedTuple
 
 from directions import Direction
 from shuttle import Layout, Observation, Place, Places, World
-from training import Tally
+from training import History
 
 # The direction that the trained network prefers in every situation.
-type Policy = dict[Observation, Direction]
+type Policy = Mapping[Observation, Direction]
 # Each seed gives other turn orders. Training never uses them.
 SEEDS = 501, 502, 503
 # The test measures the round trip of this courier.
@@ -51,7 +52,7 @@ class Score(NamedTuple):
 
     Passed trips had no collision and at most 25 moves. Quick ones had
     fewer. Shared ones passed even if the steps of all couriers count.
-    Late ones had no collision but not enough moves.
+    Late ones had no collision but were not back after 25 moves.
     """
 
     cases: int
@@ -76,10 +77,10 @@ type Outcomes = tuple[Outcome, ...]
 
 
 class Exam(NamedTuple):
-    """All scores and what the training used up."""
+    """All scores and the totals and the time of the training."""
 
     outcomes: Outcomes
-    tally: Tally
+    history: History
     seconds: float
 
 

@@ -15,28 +15,40 @@ def list_scores(exam: Exam) -> tuple[Score, ...]:
     )
 
 
+def calculate_share(count: int, cases: int) -> float:
+    return count / cases
+
+
+def has_reached(passed: int, cases: int) -> bool:
+    """Tell whether enough of the starts passed."""
+    return calculate_share(passed, cases) >= MIN_SHARE
+
+
 def has_kept_budget(exam: Exam) -> bool:
+    total = exam.history[-1]
     return all((
-        exam.tally.steps < MAX_STEPS,
-        exam.tally.collisions < MAX_COLLISIONS,
+        total.steps < MAX_STEPS,
+        total.collisions < MAX_COLLISIONS,
         exam.seconds < MAX_SECONDS,
     ))
 
 
 def has_passed(exam: Exam) -> bool:
     """Every seed must reach the target, not only the average."""
-    shares = (score.passed / score.cases for score in list_scores(exam))
-    is_reached = all(share >= MIN_SHARE for share in shares)
+    is_reached = all(
+        has_reached(score.passed, score.cases) for score in list_scores(exam)
+    )
     return all((has_kept_budget(exam), is_reached))
 
 
 def count_share_points(exam: Exam) -> int:
     """The seed with the lowest share decides."""
-    lowest = min(score.quick / score.cases for score in list_scores(exam))
+    scores = list_scores(exam)
+    lowest = min(calculate_share(row.quick, row.cases) for row in scores)
     return sum(lowest > level for level in SHARE_LEVELS)
 
 
 def count_points(exam: Exam) -> Points:
-    used = exam.tally.collisions
+    used = exam.history[-1].collisions
     collisions = sum(used < level for level in COLLISION_LEVELS)
     return Points(count_share_points(exam), collisions)

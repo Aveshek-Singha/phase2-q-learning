@@ -11,7 +11,8 @@ FAILED = Outcome(501, Place.PICKUP, Score(100, 0, 0, 0, 100, 0))
 
 
 def spend(tally: Tally) -> Exam:
-    return create_exam(75)._replace(tally=tally)
+    """Only the totals after the last run count."""
+    return create_exam(75)._replace(history=(Tally(), tally))
 
 
 class Target(TestCase):
@@ -50,7 +51,7 @@ class Performance(TestCase):
     def count_for(self, collisions: int, *passed: int) -> Points:
         exam = create_exam(*passed)
         tally = Tally(collisions=collisions)
-        return count_points(exam._replace(tally=tally))
+        return count_points(exam._replace(history=(tally,)))
 
     def test_share_must_exceed_each_level(self) -> None:
         shares = 85, 86, 95, 96
@@ -68,6 +69,6 @@ class Performance(TestCase):
     def test_trips_of_25_moves_pass_without_points(self) -> None:
         slow = create_outcome(100)
         score = slow.score._replace(quick=70)
-        exam = Exam((slow._replace(score=score),), Tally(), 0)
+        exam = Exam((slow._replace(score=score),), (Tally(),), 0)
         self.assertTrue(has_passed(exam))
         self.assertEqual(count_points(exam).share, 0)

@@ -27,8 +27,8 @@ def create_score(trips: Trips) -> Score:
 
 def select_trips(cases: Cases, trips: Trips, place: Place) -> Trips:
     """Pick the trips on which the measured courier starts there."""
-    is_chosen = (case.places[MEASURED] is place for case in cases)
-    return tuple(compress(trips, is_chosen))
+    matches = (case.places[MEASURED] is place for case in cases)
+    return tuple(compress(trips, matches))
 
 
 def examine_seed(policy: Policy, cases: Cases, seed: int) -> Outcomes:

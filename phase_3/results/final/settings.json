@@ -1,0 +1,27 @@
+{
+  "rewards": {
+    "move": -1,
+    "pickup": 10,
+    "delivery": 10,
+    "collision": -10
+  },
+  "learning": {
+    "seed": 17,
+    "hidden": 64,
+    "gamma": 0.8,
+    "learning_rate": 0.001,
+    "max_gradient": 10,
+    "capacity": 20000,
+    "warm_up": 512,
+    "batch": 64
+  },
+  "training": {
+    "rounds": 16,
+    "sync": 500,
+    "floor": 0.05,
+    "decay": 0.5,
+    "steps": 100000,
+    "collisions": 3900,
+    "seconds": 540
+  }
+}

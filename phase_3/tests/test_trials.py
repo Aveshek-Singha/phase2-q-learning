@@ -4,13 +4,13 @@ from unittest import TestCase
 
 from exam import Case, Trip
 from shuttle import Action, Courier, Place
-from tests.routes import LOOP, SAME_ROW, STUCK, Turns, create_policy
+from tests.detours import LOOP, SAME_ROW, STUCK, Turns
+from tests.routes import create_policy
 from tests.scenes import (
-    AWAY, EAST, EMPTY, LAYOUT, OUTBOUND, RETURNING, REWARDS, WEST,
-    place_couriers, play,
+    AWAY, EAST, EMPTY, LAYOUT, OUTBOUND, RETURNING, WEST, place_couriers,
 )
 from trials import count_step, run_case
-from turns import take_turn
+from turns import make_step
 
 AT_A, AT_B = Place.PICKUP, Place.DROPOFF
 BOTH_WAYS = AT_B, AT_A, AT_A, AT_A
@@ -54,19 +54,21 @@ class Trips(TestCase):
 
 class Counts(TestCase):
     def test_wrong_way_is_only_a_move(self) -> None:
-        turn = play(place_couriers(AWAY), EAST)
-        self.assertEqual(count_step(Trip(), turn), Trip(moves=1, steps=1))
+        step = make_step(place_couriers(AWAY), Action(0, EAST))
+        self.assertEqual(count_step(Trip(), step), Trip(moves=1, steps=1))
 
     def test_pickup_and_delivery_finish_a_leg(self) -> None:
-        delivery = play(place_couriers(AWAY._replace(cell=13)), EAST)
-        pickup = play(place_couriers(Courier(11, EMPTY)), WEST)
+        near_b = place_couriers(AWAY._replace(cell=13))
+        near_a = place_couriers(Courier(11, EMPTY))
+        delivery = make_step(near_b, Action(0, EAST))
+        pickup = make_step(near_a, Action(0, WEST))
         self.assertEqual(count_step(Trip(), delivery).legs, 1)
         self.assertEqual(count_step(Trip(), pickup).legs, 1)
 
     def test_other_couriers_add_only_steps_and_collisions(self) -> None:
         world = place_couriers(AWAY, OUTBOUND, RETURNING)
-        turn = take_turn(REWARDS, world, Action(1, EAST))
-        self.assertEqual(count_step(Trip(), turn), Trip(steps=1, collisions=1))
+        step = make_step(world, Action(1, EAST))
+        self.assertEqual(count_step(Trip(), step), Trip(steps=1, collisions=1))
         near = place_couriers(AWAY, AWAY._replace(cell=13))
-        delivery = take_turn(REWARDS, near, Action(1, EAST))
+        delivery = make_step(near, Action(1, EAST))
         self.assertEqual(count_step(Trip(), delivery), Trip(steps=1))

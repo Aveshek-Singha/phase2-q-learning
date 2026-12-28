@@ -117,6 +117,9 @@ Claude ran pytest with coverage, the source audit and strict type checks locally
 | --- | --- |
 | Test | Claude wrote the list of all starts, the frozen policy, the round trips, the scores and the verdict, with unit tests that use policies written by hand. |
 | Check | A separate simulator with its own grid rules gave the same counts for two trained networks. Claude also inserted 82 deliberate faults. The unit tests missed four of them at first, so Claude added tests that find them. The simulator is not part of the repository. |
-| Run | Claude ran the full training and test once with seed 17. The plan lists the result. |
+| Run | Claude ran the full training and test once with seed 17 and a discount of 0.9. The plan lists the result. |
+| Comparison | Claude proposed the two discounts and the rule for the choice, and wrote the comparison and the saving of the results. It ran the six trainings and the final run. Claude inserted 45 deliberate faults into this part. The unit tests missed five of them at first, so Claude added tests that find them. |
+| Review fixes | A review by Claude found repeated code, misplaced constants, an incomplete diagram and two cases that the rule for the choice did not cover. Claude fixed them after approval and repeated the final run. |
+| Repetition | Claude trained the final run and three runs of the comparison again. All totals were equal, and the separate simulator gave the same counts as the saved tables. |
 
 Claude ran pytest with coverage, the source audit and strict type checks locally for this work.

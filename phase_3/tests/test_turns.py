@@ -8,7 +8,7 @@ from tests.scenes import (
     AWAY, EAST, EMPTY, LOADED, OUTBOUND, PARKED, RETURNING, REWARDS, WEST,
     place_couriers, play,
 )
-from turns import observe, take_turn
+from turns import make_step, observe, take_turn
 
 AHEAD = Courier(12, LOADED)
 # Different bonuses show which one was paid.
@@ -42,6 +42,13 @@ class Sequence(TestCase):
     def test_move_records_both_ends(self) -> None:
         move = play(place_couriers(OUTBOUND), EAST).move
         self.assertEqual(move, (0, OUTBOUND, AHEAD))
+
+    def test_step_equals_a_turn_without_rewards(self) -> None:
+        world = place_couriers(OUTBOUND, RETURNING)
+        move, hits, _, result = play(world, EAST)
+        step = make_step(world, Action(0, EAST))
+        self.assertEqual(step, (move, hits, result))
+        self.assertEqual(hits, (1,))
 
     def test_reward_goes_to_the_mover(self) -> None:
         world = place_couriers(AWAY, RETURNING, OUTBOUND)

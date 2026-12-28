@@ -7,11 +7,10 @@ from unittest.mock import patch
 from exam import Outcome, Score, Trip
 from scores import create_score, examine, select_trips
 from shuttle import Place
-from tests.routes import LOOP, SAME_ROW, create_policy, list_known_cases
+from tests.detours import LOOP, SAME_ROW
+from tests.routes import create_policy, list_known_cases
 
 AT_A, AT_B = Place.PICKUP, Place.DROPOFF
-
-
 TRIPS = (
     Trip(moves=6, steps=24, legs=2),
     Trip(moves=7, steps=25, legs=2),

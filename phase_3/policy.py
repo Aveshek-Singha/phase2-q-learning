@@ -1,5 +1,6 @@
 """Freeze the trained network into one direction per observation."""
 from itertools import product
+from types import MappingProxyType
 
 import torch
 from torch import nn
@@ -10,9 +11,7 @@ from encoding import encode
 from exam import Policy
 from network import find_best
 from rules import CELLS
-from shuttle import Observation
-
-LOADS = False, True
+from shuttle import LOADS, Observation
 
 
 def list_observations() -> tuple[Observation, ...]:
@@ -25,8 +24,9 @@ def list_observations() -> tuple[Observation, ...]:
 
 
 def freeze(network: nn.Sequential) -> Policy:
-    """Nothing is random or learned in this policy anymore."""
+    """Nobody can change the result, and nothing in it is random."""
     observations = list_observations()
     states = torch.tensor(tuple(map(encode, observations)))
     directions = map(Direction, find_best(network, states).tolist())
-    return dict(zip(observations, directions, strict=True))
+    pairs = zip(observations, directions, strict=True)
+    return MappingProxyType(dict(pairs))

@@ -1,4 +1,5 @@
 """Check that the frozen policy repeats the choices of the network."""
+from types import MappingProxyType
 from unittest import TestCase
 
 from directions import Direction
@@ -33,6 +34,10 @@ class Freezing(TestCase):
     def test_every_observation_has_a_direction(self) -> None:
         policy = freeze(create_networks(LEARNING).online)
         self.assertEqual(tuple(policy), list_observations())
+
+    def test_policy_cannot_change(self) -> None:
+        policy = freeze(create_networks(LEARNING).online)
+        self.assertIsInstance(policy, MappingProxyType)
 
     def test_later_changes_do_not_reach_the_policy(self) -> None:
         network = create_networks(LEARNING).online
