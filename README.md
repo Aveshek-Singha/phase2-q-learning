@@ -1,8 +1,13 @@
-# Phases 2 to 4 — Q-learning and A* on a grid
+# Phases 2–6 — Grid agents, technical report and backend design
 
 How can a courier learn to deliver an item, how can two groups of rovers learn to share a lake safely, how can four couriers avoid each other without seeing each other, and how can Pac-Man find a safe way without a player?
 
 [Assignment](https://freezing-mask-af3.notion.site/Practical-Assignment-37cd52f73f1a80dd9cfde4396ab2d31f#37cd52f73f1a813f9d78e55113a2d377) · [Phase 2 design](docs/phase-2-plan.md) · [Phase 3 design](docs/phase-3-plan.md) · [Phase 4 design](docs/phase-4-plan.md) · [Preparation and AI use](docs/ai-use.md)
+
+## Report and backend design
+
+- Phase 5 covers the grid experiments in the [technical report (PDF)](phase_5/technical-report.pdf) and [editable report (DOCX)](phase_5/technical-report.docx).
+- Phase 6 includes a [reusable backend design prompt](phase_6/backend-design-prompt.md) and a [worked example for a tool library](phase_6/worked-example.md). Copy the full prompt into a fresh chat, replace PRODUCT_IDEA and fill in any known constraints. The example is a design proposal.
 
 ## Results
 
