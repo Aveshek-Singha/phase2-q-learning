@@ -40,6 +40,8 @@ Use PostgreSQL with Django ORM migrations. Store timestamps in UTC and display t
 | `audit_events` | `id UUID PK`, `actor_id UUID FK → users.id`, `action VARCHAR(40)`, `loan_id UUID FK → loans.id`, `occurred_at TIMESTAMPTZ` | Index on `(loan_id, occurred_at)` for investigating loan activity |
 | `sessions` | `session_key VARCHAR(40) PK`, `session_data TEXT`, `expire_date TIMESTAMPTZ` | Framework-managed session storage. Index on `expire_date` for cleanup |
 
+Django stores group membership and permissions in its own authorization tables. The Administrators group holds the custom permission `accounts.grant_staff_access`. The library role `staff` alone grants neither that permission nor Django admin access.
+
 One tool has many copies. A member can have several loans. Each loan links to one copy and may have several audit events. A copy is available when its condition is `serviceable` and it has no loan with a null `returned_at`. Availability should be calculated from these records to avoid inconsistent status fields.
 
 Enforce a PostgreSQL partial unique index on `loans.copy_id` where `returned_at IS NULL`. This provides the final database guarantee against simultaneous checkout of the same copy. Additional database checks require `due_at` to be later than `checked_out_at`, and `returned_at` and `returned_by` to be either both present or both absent. A return cannot precede checkout.
@@ -59,7 +61,7 @@ Expose a versioned JSON REST API under `/api/v1`. All endpoints require authenti
 | `GET /auth/csrf` | Public | None | `200` CSRF token and cookie | `429` |
 | `POST /auth/login` | Public | Username, password and CSRF token. Account must be active | `200` session cookie and role | `400`, `401`, `403`, `429` |
 | `POST /auth/logout` | Authenticated | Valid session and CSRF token | `204` session revoked | `401`, `403` |
-| `GET /copies` | Member, staff | Optional `q`, `available`, `page`. Validate search length, boolean and positive page number | `200` paginated copies with tool details and availability | `400`, `401`, `403` |
+| `GET /copies` | Member, staff | Optional `q`, `is_available` (true or false), `page`. Validate search length and positive page number. Omit the filter to include both states | `200` paginated copies with tool details and availability | `400`, `401`, `403` |
 | `GET /members` | Staff | Exact username lookup through `username` | `200` matching member ID and active status, or empty list | `400`, `401`, `403` |
 | `POST /loans` | Staff | `copy_id`, `member_id`, `request_id` as UUIDs. Validate member role, account status and copy availability | `201` created loan or `200` identical retry | `400`, `401`, `403`, `404`, `409`, `422` |
 | `GET /me/loans` | Member | Optional `status=active\|returned\|all`, default `active`. Optional page | `200` caller's paginated loans | `400`, `401`, `403` |
@@ -76,7 +78,8 @@ Example staff checkout with session and CSRF headers omitted. The server sets th
 
 ## 4. Authentication and authorization
 
-- Staff verify membership before creating accounts. Only designated administrators grant staff access through Django admin. Use Django password hashing and require a password change after temporary credentials.
+- Staff verify membership and create member accounts only. Use Django password hashing and require a password change after temporary credentials.
+- To grant staff access, the server requires an active staff account with Django admin access (`is_staff`) and `accounts.grant_staff_access`. Assign that permission only through the Administrators group. Ordinary staff cannot change roles, groups or privileges.
 - Rotate the database session on login. Use Secure, HttpOnly, SameSite=Lax cookies over HTTPS. Expire after 30 idle minutes or eight hours total. Revoke on logout, password reset, deactivation or role change.
 - Check account status and permissions on every protected request. Derive member ownership from the session to prevent access to another member's loans. Require staff privileges for member lookup and lending. Return `401` for missing authentication and `403` for permission or CSRF failures.
 - Rate-limit login, use generic errors, validate fields and filters, and use the Django ORM with a least-privilege database account.
