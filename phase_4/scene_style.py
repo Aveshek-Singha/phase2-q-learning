@@ -1,5 +1,6 @@
 """Colors, sizes and speed of the demo."""
 from math import cos, pi, sin
+from types import MappingProxyType
 
 from matplotlib import rcParams
 
@@ -7,9 +8,9 @@ from look import Look
 
 WINDOW_TITLE = "Pac-Man with A*"
 # The window needs no buttons, and no key may close or change it.
-WINDOW_SETTINGS = {
+WINDOW_SETTINGS = MappingProxyType({
     **dict.fromkeys(rcParams.find_all("keymap"), ""), "toolbar": "None",
-}
+})
 # The skeleton shows one picture for each tick, 10 in a second.
 FRAMES_PER_TICK = 2
 FRAMES_PER_SECOND = 20

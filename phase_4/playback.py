@@ -38,7 +38,7 @@ def show_frame(scene: Scene, frame: Frame) -> None:
 
 def show_film(film: Film) -> None:
     """The window closes by itself after the last picture."""
-    with plt.rc_context(WINDOW_SETTINGS):
+    with plt.rc_context(dict(WINDOW_SETTINGS)):
         scene = Scene(open_window(), film.blueprint)
         for frame in film.frames:
             show_frame(scene, frame)

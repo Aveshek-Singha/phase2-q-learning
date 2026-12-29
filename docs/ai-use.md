@@ -190,3 +190,9 @@ Claude ran pytest with coverage, the source audit and strict type checks locally
 | Summary | Claude wrote the demo part of the README and speaking notes for the video. |
 
 Claude ran pytest with coverage, the source audit and strict type checks locally for this work.
+
+## Phase 4 review and corrections
+
+OpenAI Codex reviewed the Phase 4 implementation against the assignment. It replaced mutable A* search state and the game loop with immutable snapshots, made maze exits and window settings read-only, and isolated the demo's import path in a child process. Matplotlib still updates its own display objects. The game state stays separate from those updates.
+
+Codex added a bounded cache for exact contact calculations, simplified the food, wall and ghost checks, updated the tests and revised the design notes. Local verification included the source audit, strict type checks, pytest with coverage and a comparison of all 325 game states against the earlier run. The comparison checks the position and remaining food at each tick.

@@ -13,15 +13,16 @@ from tests.scenes import BLUEPRINT, MAZE
 HOUSE = frozenset(product((7, 8), (8, 9, 10)))
 PAC_MAN = Box(287, 439, 32, 32)
 START = Cell(14, 9)
+FOOD_BARRIERS = *BLUEPRINT.walls, PAC_MAN
 
 
 def has_food(row: int, column: int) -> bool:
-    """The skeleton skips the house, walls and Pac-Man."""
     if (row, column) in HOUSE:
         return False
     dot = Box(32 + 30 * column, 32 + 30 * row, 4, 4)
-    barriers = *BLUEPRINT.walls, PAC_MAN
-    return not any(has_overlap(dot, barrier) for barrier in barriers)
+    if any(has_overlap(dot, box) for box in FOOD_BARRIERS):
+        return False
+    return True
 
 
 def cover_step(start: Cell, end: Cell) -> Box:

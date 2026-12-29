@@ -1,63 +1,72 @@
-"""A* finds a shortest path to the nearest goal.
+"""A* with immutable snapshots and a stable priority queue."""
+from bisect import bisect_left
+from functools import partial, reduce
+from itertools import accumulate, repeat
+from types import MappingProxyType
 
-The open and closed nodes change in place. Copying them in every step
-would make a long search slow.
-"""
-from collections.abc import Iterator
-from heapq import heappop, heappush
-from itertools import count
-
-from graph import Entry, Problem, SearchResult
-
-
-class Search[Node]:
-    def __init__(self, problem: Problem[Node]) -> None:
-        self.problem = problem
-        self.order = count()
-        self.heap: list[Entry[Node]] = []
-        self.costs: dict[Node, int] = {}
-        self.parents: dict[Node, Node] = {}
-        self.closed: dict[Node, None] = {}
-
-    def open_node(self, node: Node, cost: int) -> None:
-        """Remember the best cost so far, which is g."""
-        self.costs[node] = cost
-        estimate = self.problem.estimate_cost(node)
-        entry = Entry(cost + estimate, estimate, next(self.order), node)
-        heappush(self.heap, entry)
-
-    def close_nodes(self) -> Iterator[Node]:
-        while self.heap:
-            node = heappop(self.heap).node
-            if node in self.closed:
-                continue
-            self.closed[node] = None
-            yield node
-
-    def expand(self, node: Node) -> None:
-        cost = self.costs[node] + 1
-        for neighbor in self.problem.list_steps(node):
-            if cost < self.costs.get(neighbor, cost + 1):
-                self.parents[neighbor] = node
-                self.open_node(neighbor, cost)
-
-    def trace_path(self, node: Node) -> tuple[Node, ...]:
-        """Follow the parents back to the start."""
-        if node in self.parents:
-            return *self.trace_path(self.parents[node]), node
-        return (node,)
+from graph import Entry, Problem, Search, SearchResult
 
 
 def start_search[Node](problem: Problem[Node]) -> Search[Node]:
-    search = Search(problem)
-    search.open_node(problem.start, 0)
-    return search
+    start = problem.start
+    estimate = problem.estimate_cost(start)
+    first = Entry(estimate, estimate, 0, (start,))
+    costs = MappingProxyType({start: 0})
+    return Search(problem, (first,), costs, (), 1)
+
+
+def insert[Node](state: Search[Node], item: Entry[Node]) -> Search[Node]:
+    queue = state.frontier
+    index = bisect_left(queue, item)
+    updated = (*queue[:index], item, *queue[index:])
+    cost = item.total - item.estimate
+    costs = MappingProxyType({**state.costs, item.path[-1]: cost})
+    return state._replace(frontier=updated, costs=costs, order=state.order + 1)
+
+
+def relax[Node](
+    path: tuple[Node, ...], state: Search[Node], node: Node,
+) -> Search[Node]:
+    if len(path) >= state.costs.get(node, len(path) + 1):
+        return state
+    h = state.problem.estimate_cost(node)
+    return insert(state, Entry(len(path) + h, h, state.order, (*path, node)))
+
+
+def expand[Node](state: Search[Node], _: Search[Node]) -> Search[Node]:
+    item = state.frontier[0]
+    rest = state._replace(frontier=state.frontier[1:])
+    if is_stale(state):
+        return rest
+    return expand_path(rest, item.path)
+
+
+def expand_path[Node](
+    state: Search[Node], path: tuple[Node, ...],
+) -> Search[Node]:
+    explored = (*state.explored, path[-1])
+    current = state._replace(explored=explored)
+    neighbors = state.problem.list_steps(path[-1])
+    return reduce(partial(relax, path), neighbors, current)
+
+
+def is_stale[Node](state: Search[Node]) -> bool:
+    item = state.frontier[0]
+    return item.total - item.estimate > state.costs[item.path[-1]]
+
+
+def has_ended[Node](state: Search[Node]) -> bool:
+    if len(state.frontier) == 0:
+        return True
+    if is_stale(state):
+        return False
+    return state.problem.is_goal(state.frontier[0].path[-1])
 
 
 def find_path[Node](problem: Problem[Node]) -> SearchResult[Node]:
-    search = start_search(problem)
-    for node in search.close_nodes():
-        if problem.is_goal(node):
-            return SearchResult(search.trace_path(node), tuple(search.closed))
-        search.expand(node)
-    return SearchResult((), tuple(search.closed))
+    initial = start_search(problem)
+    state = next(filter(has_ended, accumulate(repeat(initial), expand)))
+    if len(state.frontier) == 0:
+        return SearchResult((), state.explored)
+    path = state.frontier[0].path
+    return SearchResult(path, (*state.explored, path[-1]))

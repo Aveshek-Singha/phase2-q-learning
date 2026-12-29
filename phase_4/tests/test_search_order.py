@@ -1,27 +1,25 @@
 """Check the order of A* with steps and estimates written by hand."""
-from collections.abc import Iterator
 from unittest import TestCase
 
-from search import find_path, start_search
+from search import expand, find_path, start_search
 from tests.grids import TableProblem
-
-
-def list_expanded(problem: TableProblem) -> Iterator[str]:
-    """Expand every node, even after the goal."""
-    search = start_search(problem)
-    for node in search.close_nodes():
-        search.expand(node)
-        yield node
 
 
 class Order(TestCase):
     def test_better_way_wins_and_nothing_is_expanded_twice(self) -> None:
-        """C finds D after 3 steps before B finds it after 2 steps."""
         steps = dict(S="AB", A="C", C="D", B="D", D="E", E="G", G="")
         estimates = dict(S=0, A=0, C=0, B=2, D=1, E=1, G=0)
         problem = TableProblem(steps, estimates)
         self.assertEqual("".join(find_path(problem).path), "SBDEG")
-        self.assertEqual("".join(list_expanded(problem)), "SACBDEG")
+        exhausted = problem._replace(goal="unreachable")
+        self.assertEqual("".join(find_path(exhausted).explored), "SACBDEG")
+
+    def test_expansion_preserves_the_previous_snapshot(self) -> None:
+        problem = TableProblem(dict(S="G", G=""), dict(S=1, G=0))
+        initial = start_search(problem)
+        following = expand(initial, initial)
+        self.assertEqual(initial, start_search(problem))
+        self.assertEqual(following.explored, ("S",))
 
     def test_smaller_estimate_wins_a_tie(self) -> None:
         steps = dict(S="AB", A="C", B="G", C="", G="")

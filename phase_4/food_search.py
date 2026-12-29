@@ -27,13 +27,15 @@ class FoodSearch(NamedTuple):
     def is_goal(self, node: Visit) -> bool:
         """Food in a trap does not count."""
         if node.cell in self.food:
-            return self.is_last_food() or self.can_leave(node)
+            return self.is_safe_target(node)
         return False
 
     def is_last_food(self) -> bool:
         """The game ends with the last food, so nothing follows."""
         return len(self.food) == 1
 
-    def can_leave(self, node: Visit) -> bool:
+    def is_safe_target(self, node: Visit) -> bool:
+        if self.is_last_food():
+            return True
         visits = frozenset({node})
         return has_escape(self.world, visits, self.limits.escape)

@@ -50,7 +50,7 @@ h = estimated steps from this node to the nearest food
 
 `h` is the Manhattan distance: the difference in rows plus the difference in columns. Pac-Man moves only in these four directions, and every step costs 1. Walls and ghosts can make the real way longer, but never shorter. The estimate is therefore never too high. One step also changes it by at most 1, so A* already knows the best way to a node when it closes it. Without this second rule, a closed node could keep a way that is too long. With both rules, the first food that A* takes from the list has a shortest way.
 
-A min-heap holds the open nodes, so the smallest `f` is always on top. A tie goes to the smaller `h` and then to the older entry, which makes every run the same. A dictionary keeps the best `g` of each node. A second dictionary holds the closed nodes, so no node is expanded twice.
+An immutable priority queue orders paths by smallest `f`, then smallest `h`, then insertion order. Binary search finds the insertion point. Each update produces a new tuple and a read-only map of best costs. An older, more expensive path is skipped. The consistent heuristic ensures a node is expanded at most once. Copying tuples costs more for large frontiers. The maze uses a bounded search horizon. A bounded cache reuses exact contact results for identical relative motions.
 
 This is the test on a 3 × 3 grid before the search met the real maze. `S` is the start, `F` the food and `#` a wall:
 
