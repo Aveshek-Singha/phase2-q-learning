@@ -188,4 +188,5 @@ one matching UUID exists. To exercise mirror recovery, leave the API running
 and disconnect Internet access briefly. Save from an already loaded page,
 inspect the pending job, then reconnect before the retry limit.
 
-The annotated recovery evidence and verification log are added in the evidence stage.
+[Annotated recovery evidence](../docs/failure-test-log.md) ·
+[Verification log](../docs/verification-log.md)
