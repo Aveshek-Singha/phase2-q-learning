@@ -5,13 +5,12 @@ from contextlib import suppress
 from dataclasses import dataclass
 from time import time
 
-from pydantic import ValidationError
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from app.config.settings import Settings
 from app.db.models import Job
-from app.domain.enums import Operation, Status
+from app.domain.enums import Status
 from app.domain.errors import (
     MirrorPermanentError,
     MirrorRetryableError,
@@ -20,27 +19,11 @@ from app.domain.errors import (
 from app.mirror.protocol import MirrorClient
 from app.repositories.mirror_jobs import fetch_due, record
 from app.retry.backoff import failed
+from app.retry.delivery import deliver
 from app.retry.outcome import Attempt, Outcome
 from app.retry.report import report
-from app.schemas.item_schemas import ItemCreate
 
 logger = logging.getLogger(__name__)
-
-
-async def deliver(client: MirrorClient, job: Job) -> None:
-    if job.operation == Operation.DELETE:
-        return await client.delete(job.item_id)
-    if job.payload_json is None:
-        raise MirrorPermanentError("MissingSnapshot")
-    await client.upsert(parse_snapshot(job.payload_json))
-
-
-def parse_snapshot(payload: str) -> ItemCreate:
-    try:
-        return ItemCreate.model_validate_json(payload)
-    except ValidationError as error:
-        logger.error("mirror.invalid_snapshot")
-        raise MirrorPermanentError("InvalidSnapshot") from error
 
 
 @dataclass(frozen=True)
