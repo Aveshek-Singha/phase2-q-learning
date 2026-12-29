@@ -1,5 +1,6 @@
 """Turn walls in pixels into a grid of cells, exits and food."""
 from itertools import product, starmap
+from types import MappingProxyType
 
 from directions import Direction
 from geometry import is_free, list_barriers, place_actor
@@ -40,4 +41,4 @@ def build_maze(blueprint: Blueprint) -> Maze:
     exits = {cell: find_exits(cells, cell) for cell in cells}
     origin = frozenset({blueprint.start})
     food = find_reachable(exits, origin) - origin
-    return Maze(blueprint.start, exits, food)
+    return Maze(blueprint.start, MappingProxyType(exits), food)

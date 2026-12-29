@@ -1,5 +1,5 @@
 """What A* needs to know about a task and what it finds."""
-from collections.abc import Iterable
+from collections.abc import Iterable, Mapping
 from typing import NamedTuple, Protocol
 
 
@@ -21,7 +21,7 @@ class Problem[Node](Protocol):
 
 
 class Entry[Node](NamedTuple):
-    """An open node. The heap compares the fields from left to right.
+    """An open node. A* compares the fields from left to right.
 
     The total is f = g + h: the cost so far plus the estimated rest. A
     tie goes to the smaller estimate and then to the older entry.
@@ -30,7 +30,15 @@ class Entry[Node](NamedTuple):
     total: int
     estimate: int
     order: int
-    node: Node
+    path: tuple[Node, ...]
+
+
+class Search[Node](NamedTuple):
+    problem: Problem[Node]
+    frontier: tuple[Entry[Node], ...]
+    costs: Mapping[Node, int]
+    explored: tuple[Node, ...]
+    order: int
 
 
 class SearchResult[Node](NamedTuple):

@@ -25,6 +25,14 @@ def find_overlap(gap: int, change: int) -> Span:
 def has_contact(first: Motion, second: Motion) -> bool:
     gaps = measure_gap(first.start, second.start)
     later = measure_gap(first.end, second.end)
+    return has_shared_time(gaps, later)
+
+
+# Reuse exact results for equal relative motions anywhere in the maze.
+@lru_cache(maxsize=CACHED_SPANS)
+def has_shared_time(
+    gaps: tuple[int, int], later: tuple[int, int],
+) -> bool:
     pairs = zip(gaps, later, strict=True)
     across, down = (find_overlap(gap, end - gap) for gap, end in pairs)
     return max(across.start, down.start) < min(across.end, down.end)

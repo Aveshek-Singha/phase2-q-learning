@@ -1,5 +1,7 @@
 """Play the whole game: plan, take one step and plan again."""
 from collections.abc import Iterator
+from functools import partial
+from itertools import accumulate, repeat
 
 from bounds import GAME_TICKS
 from food_search import FoodSearch
@@ -30,7 +32,7 @@ def has_time(game: Game, turn: Turn) -> bool:
 
 def is_running(game: Game, turn: Turn) -> bool:
     has_food = len(turn.food) > 0
-    return has_food and has_time(game, turn)
+    return all((has_food, has_time(game, turn)))
 
 
 def find_way(game: Game, turn: Turn) -> tuple[Visit, ...]:
@@ -53,10 +55,15 @@ def list_next_turns(game: Game, turn: Turn) -> tuple[Turn, ...]:
     return tuple(take_step(turn, visit) for visit in following)
 
 
+def advance(
+    game: Game, turns: tuple[Turn, ...], _: tuple[Turn, ...],
+) -> tuple[Turn, ...]:
+    return list_next_turns(game, turns[0])
+
+
 def play(game: Game) -> Iterator[Turn]:
-    """The list holds the next turn and stays empty at the end."""
-    turns = [start_turn(game)]
-    while turns:
-        turn = turns.pop()
-        yield turn
-        turns.extend(list_next_turns(game, turn))
+    initial = (start_turn(game),)
+    for turns in accumulate(repeat(initial), partial(advance, game)):
+        if len(turns) == 0:
+            return
+        yield turns[0]
