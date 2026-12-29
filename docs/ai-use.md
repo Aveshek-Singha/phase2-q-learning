@@ -196,3 +196,9 @@ Claude ran pytest with coverage, the source audit and strict type checks locally
 OpenAI Codex reviewed the Phase 4 implementation against the assignment. It replaced mutable A* search state and the game loop with immutable snapshots, made maze exits and window settings read-only, and isolated the demo's import path in a child process. Matplotlib still updates its own display objects. The game state stays separate from those updates.
 
 Codex added a bounded cache for exact contact calculations, simplified the food, wall and ghost checks, updated the tests and revised the design notes. Local verification included the source audit, strict type checks, pytest with coverage and a comparison of all 325 game states against the earlier run. The comparison checks the position and remaining food at each tick.
+
+## Phase 6 — Backend design prompt
+
+OpenAI Codex drafted the plan, prompt and README entry. GPT-6.3-Astra generated the tool library blueprint from the six inputs shown in the example. After removing the prompt's line limit, Codex repeated all six trials in independent chats and condensed the new library response for the worked example. It clarified checkout retries, return locking and permissions.
+
+The trials covered a tool library, a personal journal, a missing idea, conflicting hosting constraints, a public catalogue and an attempt to override the requested format. Codex checked Markdown rendering, links and sample data. The example describes a proposed backend. No service was deployed or tested.
