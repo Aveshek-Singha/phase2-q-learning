@@ -11,6 +11,8 @@ export const excerpt = 'On a clear day, the mountains look close enough to touch
 export const title = 'Field notes from the mountains';
 export const site = 'example.org';
 export const delay = 1050;
+export const copyFeedbackMs = 1600;
+export const historyLimit = 10;
 export const empty = new Set<string>([capture, reload]);
 export const recovery = new Map<string, string>([
   [offline, 'Retry now'], [invalid, 'Try shorter selection'], [reload, 'Reload sample'],

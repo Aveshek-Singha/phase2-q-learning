@@ -5,7 +5,7 @@ import logo from '../../extension/icons/48.png';
 import './gallery.css';
 import {Card} from './Card';
 import {Icon} from './Icon';
-import {states, labels, ready, saving, saved, delay} from './states';
+import {states, labels, ready, saving, saved, delay, historyLimit} from './states';
 import type {Entry, Props, State} from './types';
 
 function Help() {
@@ -61,7 +61,7 @@ function scheduleSave(choose: Props['choose']) {
 function rememberDemo(state: State, update: (apply: (list: Entry[]) => Entry[]) => void) {
   if (state === saved) {
     const time = new Date().toLocaleTimeString();
-    update(list => [{time, result: saved}, ...list].slice(0, 10));
+    update(list => [{time, result: saved}, ...list].slice(0, historyLimit));
   }
 }
 

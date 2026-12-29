@@ -20,7 +20,7 @@ async function copyPreview() {
   button.disabled = true;
   const result = await writePreview().catch(copyFailure);
   button.textContent = result;
-  setTimeout(() => restoreCopy(icon), 1600);
+  setTimeout(() => restoreCopy(icon), CONFIG.copyFeedbackMs);
 }
 
 async function writePreview() {

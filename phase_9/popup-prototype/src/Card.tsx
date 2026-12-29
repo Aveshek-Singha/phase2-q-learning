@@ -2,7 +2,7 @@ import {useState} from 'react';
 import logo from '../../extension/icons/48.png';
 import {Icon} from './Icon';
 import {ready, offline, rejected, empty, excerpt, site,
-  invalid, saving, recovery, states, title} from './states';
+  invalid, saving, recovery, states, title, copyFeedbackMs} from './states';
 import type {Entry, Props, State} from './types';
 
 function Copy({text}: {text: string}) {
@@ -15,7 +15,7 @@ function Copy({text}: {text: string}) {
 async function copyText(text: string, set: (message: string) => void) {
   await navigator.clipboard.writeText(text).then(
     () => set('Copied'), error => showCopyError(error, set));
-  setTimeout(() => set(''), 1600);
+  setTimeout(() => set(''), copyFeedbackMs);
 }
 
 function showCopyError(error: unknown, set: (message: string) => void) {

@@ -13,6 +13,7 @@ const CONFIG = Object.freeze({
   keyPattern: /^[A-Za-z0-9_-]{32,}$/,
   timeout: 6000,
   historySize: 10,
+  copyFeedbackMs: 1600,
   textMax: 5000,
   titleMax: 300,
   accessLevel: 'TRUSTED_CONTEXTS'
