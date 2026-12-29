@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Leafmark</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+<main class="leaf">
+  <header><img src="../icons/48.png" width="34" alt="">Leafmark
+    <small id="pending">0 waiting</small></header>
+  <article>
+    <div class="meta"><small id="source">Page capture</small><span id="count"></span>
+      <button id="copy" disabled aria-label="Copy capture" title="Copy capture"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 9h11v12H9z M15 6V3H4v12h2"/></svg></button></div>
+    <blockquote id="preview"></blockquote>
+    <div class="origin"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0 M2 12h20M12 2q-9 10 0 20 9-10 0-20"/></svg><span id="site"></span></div>
+  </article>
+  <button id="save" disabled><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4z"/></svg>Save capture</button>
+  <p id="status" role="status">Capturing…</p>
+  <button id="retry" hidden>Retry now</button>
+  <details><summary><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 11a9 9 0 1 1 2 7M3 5v6h6M12 7v5l3 2"/></svg>Recent captures</summary><ol id="history"></ol></details>
+  <details id="settings">
+    <summary><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 7h4m4 0h10M3 17h10m4 0h4 M11 7a2 2 0 1 1-4 0 2 2 0 1 1 4 0M17 17a2 2 0 1 1-4 0 2 2 0 1 1 4 0"/></svg>Settings</summary>
+    <form id="credentials">
+      <label for="key">Local API key</label>
+      <input id="key" type="password" required autocomplete="off">
+      <button>Update key</button>
+    </form>
+  </details>
+</main>
+<script src="../shared/constants.js"></script>
+<script src="../shared/storage.js"></script>
+<script src="../shared/api-client.js"></script>
+<script src="../background/outbox.js"></script>
+<script src="popup-view.js"></script>
+<script src="copy-preview-error.js"></script>
+<script src="actions.js"></script>
+<script src="popup.js"></script>
+</body>
+</html>

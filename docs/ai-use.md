@@ -208,3 +208,7 @@ The trials covered a tool library, a personal journal, a missing idea, conflicti
 OpenAI Codex helped prepare the private design, draft the mind map and runbook, and revise the installation, recovery and reflection documents. The outline and XMind map were opened for the candidate to inspect.
 
 Codex ran Windows checks with disposable Python wheels to exercise installation, activation, rollback and repair. It also checked a public GitHub release download and its SHA-256 digest. The [verification log](../phase_8/verification-log.md) records those results and their limits. The candidate has yet to report independent test results, as recorded in the [reflection](../phase_8/reflection.md).
+
+## Phase 9 — Leafmark Chrome extension
+
+OpenAI Codex assisted with the implementation, documentation and testing. See the [Phase 9 AI declaration](../phase_9/docs/ai-use.md) for the scope of assistance and the distinction between simulated and live checks.
