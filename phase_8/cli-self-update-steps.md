@@ -2,7 +2,7 @@
 
 **Design runbook · Phase 8**
 
-[Mind map](cli-self-update.pdf)
+[Mind map](cli-self-update.pdf) · [Verification log](verification-log.md) · [Reflection](reflection.md)
 
 The safety rule is simple. A release earns its place as the working version only after it starts with its own copy of the configuration. If it cannot start, a separate launcher can put the last working pair back.
 
