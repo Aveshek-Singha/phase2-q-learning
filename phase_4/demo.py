@@ -1,17 +1,18 @@
-"""Watch A* play Pac-Man. No key is needed.
-
-Run this file to open a window that shows the whole game and closes by
-itself. With --save it writes a GIF into a new folder instead.
-"""
-import logging
+"""Launch the demo with the shared reader on a private import path."""
+import os
+import subprocess
 import sys
 
-from rules import LOG_FORMAT, SHARED
+from rules import DEMO_ENTRY, IMPORT_PATH, SHARED
+
+
+def launch(arguments: tuple[str, ...]) -> int:
+    paths = str(SHARED), os.environ.get(IMPORT_PATH, "")
+    settings = {IMPORT_PATH: os.pathsep.join(filter(bool, paths))}
+    command = (sys.executable, str(DEMO_ENTRY), *arguments)
+    child = subprocess.run(command, env=os.environ | settings, check=False)
+    return child.returncode
+
 
 if __name__ == "__main__":
-    logging.basicConfig(level=logging.INFO, format=LOG_FORMAT)
-    # The next import needs the JSON reader and error type of Phase 2.
-    sys.path.append(str(SHARED))
-    from showcase import run_demo
-
-    run_demo(sys.argv[1:])
+    raise SystemExit(launch(tuple(sys.argv[1:])))

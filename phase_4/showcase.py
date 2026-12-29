@@ -1,5 +1,6 @@
 """Play the whole game, show it and report how it ended."""
 import logging
+import sys
 from argparse import ArgumentParser
 from collections.abc import Sequence
 from uuid import uuid4
@@ -10,7 +11,9 @@ from film import Film
 from frames import create_frames, describe_turn
 from game import create_game, play
 from playback import save_film, show_film
-from rules import CONFIG_FILE, FILM_NAME, MAZE_FILE, OUTPUTS, PROJECT
+from rules import (
+    CONFIG_FILE, FILM_NAME, LOG_FORMAT, MAZE_FILE, OUTPUTS, PROJECT,
+)
 from world import Game, GameError, Turn
 
 LOGGER = logging.getLogger(__name__)
@@ -44,3 +47,8 @@ def run_demo(arguments: Sequence[str]) -> None:
     turns = tuple(play(game))
     present(Film(blueprint, create_frames(game, turns)))
     report_end(game, turns[-1])
+
+
+if __name__ == "__main__":
+    logging.basicConfig(level=logging.INFO, format=LOG_FORMAT)
+    run_demo(sys.argv[1:])

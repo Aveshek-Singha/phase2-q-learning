@@ -16,6 +16,8 @@ CONFIG_FILE = ROOT / "config.json"
 PROJECT = ROOT.parent
 # This folder holds the JSON reader and the error type.
 SHARED = PROJECT / "phase_2"
+DEMO_ENTRY = ROOT / "showcase.py"
+IMPORT_PATH = "PYTHONPATH"
 # Without the project folder, so that the log shows no private path.
 OUTPUTS = Path("outputs") / ROOT.name
 FILM_NAME = "pac_man.gif"
