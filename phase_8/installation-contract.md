@@ -1,6 +1,6 @@
 # Launcher and release contract
 
-The numbered procedure will accompany this contract.
+[Return to the numbered procedure](cli-self-update-steps.md).
 
 ## Installation contract
 
@@ -26,7 +26,7 @@ ROOT/
 
 `a1` and `b2` abbreviate unique installation IDs. A pair records the version, ID, environment, configuration, accepted wheel SHA-256 and schema. The installer supplies the initial record. Before starting repair, persist a recovery-only marker for the broken active ID. The launcher refuses normal dispatch while this marker is set. The launcher passes the selected configuration path explicitly on every run. All state paths are derived from validated IDs inside ROOT. Never follow a link out of these directories.
 
-**Release-specific checks.** In Steps 2–8 substitute the selected version and expected schema throughout. The examples use 1.3.0 with schema 2 and 1.4.0 with schema 3. Step 2 of the numbered procedure reads the mapping from the release. The launcher knows the manifest format and its own version, so a new application version does not require changing a built-in list. The repair example expects `mycli-1.3.0-py3-none-any.whl`, `--version` output `1.3.0` and `READY 1.3.0 schema=2`. Use a new directory ID on every attempt.
+**Release-specific checks.** In Steps 2–8 substitute the selected version and expected schema throughout. The examples use 1.3.0 with schema 2 and 1.4.0 with schema 3. [Step 2](cli-self-update-steps.md) reads the mapping from the release. The launcher knows the manifest format and its own version, so a new application version does not require changing a built-in list. The repair example expects `mycli-1.3.0-py3-none-any.whl`, `--version` output `1.3.0` and `READY 1.3.0 schema=2`. Use a new directory ID on every attempt.
 
 **One pointer on both systems.** The launcher reads `state.json` on every start. Each state change writes a complete, validated temporary file beside it, flushes, calls `os.fsync`, closes it, then calls `os.replace(temp, state)`. Sync the parent directory where supported. This gives an atomic name change on a supported local filesystem. It cannot guarantee recovery from storage failure. If state is invalid, stop and restore a trusted backup of the managed directory before launching the application. If replacement reports an error, reread state under the lock before deciding whether the transition took effect.
 

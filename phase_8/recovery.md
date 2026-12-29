@@ -1,6 +1,6 @@
 # Recovery commands for Step 10
 
-Run recovery through the stable launcher under the Step 0 lock. Keep the original settings until recovery succeeds.
+[Return to the runbook](cli-self-update-steps.md). Run recovery through the stable launcher under the Step 0 lock. Keep the original settings until recovery succeeds.
 
 **Repair procedure when the previous environment is missing**
 
