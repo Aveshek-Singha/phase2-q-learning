@@ -16,6 +16,13 @@ The design uses a stable launcher to activate a verified GitHub release with its
 - Mind map — [XMind](phase_8/cli-self-update.xmind) · [PDF](phase_8/cli-self-update.pdf) · [PNG](phase_8/cli-self-update.png) · [Markdown outline](phase_8/cli-self-update-map.md)
 - [Numbered runbook](phase_8/cli-self-update-steps.md) · [Verification log](phase_8/verification-log.md) · [Reflection](phase_8/reflection.md)
 
+## Phase 9 — Leafmark Chrome extension
+
+Leafmark saves selected text or the page title to SQLite through FastAPI and retries delivery to Supabase when the service is unavailable.
+
+- [Phase 9 overview](phase_9/README.md) · [Backend setup and Load unpacked instructions](phase_9/backend/README.md)
+- [Failure and recovery evidence](phase_9/docs/failure-test-log.md) · [Verification log](phase_9/docs/verification-log.md)
+
 ## Results
 
 Phases 2, 3 and 4 are complete. For Phases 2 and 3 the table shows the frozen policies, which no longer explore or learn, after training with seed 17 and the settings in `config.json`. Phase 4 learns nothing. There a search plans every move.

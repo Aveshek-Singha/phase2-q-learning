@@ -1,5 +1,7 @@
 # Leafmark setup and API
 
+[Phase 9 overview](../README.md) · [AI assistance](../docs/ai-use.md)
+
 A capture has one UUID from browser to Supabase. The extension uses
 plain HTML, CSS and classic JavaScript. [Preview all eight popup states on Vercel](https://leafmark-phase-9.vercel.app/).
 The gallery uses sample data and runs independently of the API.
