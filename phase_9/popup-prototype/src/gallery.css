@@ -1,0 +1,56 @@
+@font-face { font-family: Fraunces; src: url('@fontsource-variable/fraunces/files/fraunces-latin-wght-normal.woff2'); font-display: swap; }
+@font-face { font-family: Fraunces; src: url('@fontsource-variable/fraunces/files/fraunces-latin-wght-italic.woff2'); font-style: italic; font-display: swap; }
+#root { min-height: 100svh; display: flex; flex-direction: column;
+  background: url('./valley.svg') center bottom / 100% min(47vw, 70vh) no-repeat,
+  radial-gradient(ellipse at 56% 72%, #ffebc5, transparent 46%), linear-gradient(#f9f9ef, #eef2e4 55%, #cedfcc); }
+nav, nav div, .picker, .tag { display: flex; align-items: center; }
+nav { margin: 0 6%; padding: 32px 0; gap: 14px; }
+nav div { margin-right: auto; gap: 11px; font-size: 26px; font-weight: 750; letter-spacing: -1.2px; }
+nav button { height: 40px; font-weight: 620; }
+nav button:last-child, .picker button { width: 42px; height: 42px; border-radius: 50%;
+  background: #fffff980; border: 1px solid #14372c38; }
+nav button:hover, .picker button:hover, select:hover { background: white; }
+main { flex: 1; display: flex; align-items: center; justify-content: space-between;
+  width: min(1180px, 79%); margin: auto; padding: 18px 0 clamp(58px, 10vh, 120px); }
+.intro { padding-bottom: 12px; }
+.tag { gap: 12px; font-size: 12px; font-weight: 750; letter-spacing: 2.2px; color: #3c7259; text-transform: uppercase; }
+.tag::before { content: ''; height: 2px; width: 34px; background: currentColor; }
+h1 { font: 430 clamp(60px, 6.45vw, 94px)/1.01 Fraunces, Georgia, serif;
+  letter-spacing: -.063em; margin: 24px 0; color: #103f32; }
+em { color: #357458; }
+.intro p { margin: 0; font-size: clamp(16px, 1.35vw, 19px); line-height: 1.55; letter-spacing: -.28px; color: #38594c; }
+.caption { margin: 38px 0 9px; font-weight: 660; }
+.caption span { margin-left: 6px; font-size: 13px; font-weight: 500; }
+.picker { gap: 9px; }
+.picker label { position: relative; margin-right: 4px; }
+select { width: 210px; border: 1px solid #16382d38; background: #fffef8; border-radius: 12px;
+  appearance: none; padding: 13px 38px 13px 16px; font-size: 15px; font-weight: 600; }
+.picker label svg { position: absolute; top: 50%; right: 15px; transform: translateY(-50%); pointer-events: none; }
+.picker button { background: #fffef8db; }
+.leaf { border-radius: 25px; box-shadow: 0 26px 65px #12332030, 0 4px 12px #10392412, 0 0 0 1px #234a3324; }
+footer { padding: 18px; color: #fffef4; font-size: 13px; text-align: center; text-shadow: 0 1px 4px #113e32; }
+dialog { background: #fffef8; color: inherit; border: none; border-radius: 22px; padding: 26px; width: min(90%,430px); font-size: 16px; }
+dialog::backdrop { background: #06272080; }
+dialog button { float: right; padding: 9px; }
+h2 { margin: 0; font: 500 30px Fraunces, Georgia, serif; }
+@media (max-width: 1120px) { main { width: 88%; } }
+@media (max-width: 840px) {
+  #root { background-size: max(100%, 730px) 340px, cover, cover; }
+  nav { padding: 18px 0; margin: 0 5%; gap: 5px; }
+  nav div { font-size: 21px; gap: 7px; }
+  nav img { width: 32px; }
+  nav button { font-size: 13px; }
+  main { flex-direction: column; width: 100%; gap: 19px; padding: 10px 0 60px; justify-content: center; }
+  .intro { text-align: center; padding: 0; }
+  .tag { justify-content: center; font-size: 10px; }
+  .tag::before { display: none; }
+  h1 { font-size: clamp(34px, 9vw, 55px); margin: 10px 0; }
+  h1 br { display: none; }
+  em::before { content: ' '; }
+  .intro p { font-size: 14px; }
+  .caption { display: none; }
+  .picker { margin-top: 17px; justify-content: center; gap: 6px; }
+  select { width: 192px; padding: 10px 30px 10px 12px; }
+  .leaf { max-width: 92vw; padding: 18px 18px 6px; }
+}
+@media (max-width: 365px) { nav button:first-of-type svg { display: none; } .meta { gap: 5px; } }
