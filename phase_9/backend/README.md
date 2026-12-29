@@ -43,9 +43,11 @@ python -m pip install -r requirements.txt
 cp -n .env.example .env
 ```
 
-1. For a new Supabase project, run [schema.sql](supabase/schema.sql) once in SQL Editor.
-   The existing test project already has this table. Leave row-level security
-   enabled with no public policies. Keep the server credential private.
+1. In Supabase SQL Editor, run [schema.sql](supabase/schema.sql) for a fresh
+   project, then run [delete-guard.sql](supabase/delete-guard.sql). On an
+   existing project with captured_items, apply only delete-guard.sql before
+   starting the updated backend. Use the captured_items table that this
+   migration protects. Keep the server credential private.
 2. Set `SUPABASE_URL` to the project HTTPS origin without a trailing slash
    and `SUPABASE_SECRET_KEY` to the project's secret key. The HTTP client
    uses the `apikey` header alone. It never follows redirects.
@@ -158,8 +160,15 @@ make a timeout safe to retry even when the remote write already committed.
 Deleting an item cancels pending uploads, clears stored job snapshots and
 queues a remote delete. Conditional updates ignore late acknowledgments.
 Deletion preserves the job ID history to reject stale client replays.
-Delivery is at least once while retrying. A remote operation that completes
-after a timeout and a subsequent delete may still need reconciliation.
+Supabase stores a deletion marker containing only the capture ID. The
+delete RPC writes the marker and removes the remote row in one transaction.
+A database trigger serializes upserts against the marker, so an upsert
+that arrives after deletion cannot recreate the capture. Keep the markers
+for as long as old requests may be replayed.
+
+Run the [SQL regression](supabase/delete-guard-regression.sql) on a disposable
+database after applying the schema and migration. The script rolls back its
+fixtures.
 
 ## Security and rotation
 

@@ -5,8 +5,8 @@ from pydantic import BaseModel, ConfigDict, Field, PositiveFloat
 
 CONFIG_PATH = Path(__file__).resolve().parents[2] / "config.json"
 ORIGIN_PATTERN = r"^chrome-extension://[a-p]{32}$"
-TABLE_PATTERN = r"^[a-z_]+$"
 MAX_ATTEMPTS = 100
+CaptureTable = Literal["captured_items"]
 LogLevel = Literal["INFO", "WARNING", "ERROR"]
 
 
@@ -15,7 +15,7 @@ class LocalDefaults(BaseModel):
 
     extension_origin: str = Field(pattern=ORIGIN_PATTERN)
     database_path: Path
-    supabase_table: str = Field(pattern=TABLE_PATTERN)
+    supabase_table: CaptureTable
     retry_base_seconds: PositiveFloat
     retry_max_delay_seconds: PositiveFloat
     retry_max_attempts: int = Field(ge=1, le=MAX_ATTEMPTS)

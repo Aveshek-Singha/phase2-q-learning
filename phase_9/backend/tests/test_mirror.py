@@ -1,3 +1,4 @@
+import json
 from secrets import token_urlsafe
 
 import httpx
@@ -17,10 +18,15 @@ TEST_KEY = token_urlsafe(32)
 def respond(request: httpx.Request) -> httpx.Response:
     assert request.headers["apikey"] == TEST_KEY
     assert "authorization" not in request.headers
-    assert request.url.path == "/rest/v1/captured_items"
-    if request.method == "POST":
+    assert request.method == "POST"
+    if request.url.path == "/rest/v1/captured_items":
         return verify_post(request)
-    assert request.url.params["id"] == f"eq.{ITEM['id']}"
+    return verify_delete(request)
+
+
+def verify_delete(request: httpx.Request) -> httpx.Response:
+    assert request.url.path == "/rest/v1/rpc/delete_capture"
+    assert json.loads(request.content) == {"capture_id": ITEM["id"]}
     return httpx.Response(204)
 
 

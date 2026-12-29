@@ -24,7 +24,9 @@ def open_http(settings: Settings) -> httpx.AsyncClient:
 class SupabaseClient:
     def __init__(self, settings: Settings, client: httpx.AsyncClient) -> None:
         self.client = client
-        self.url = f"{settings.supabase_url}/rest/v1/{settings.supabase_table}"
+        base = f"{settings.supabase_url}/rest/v1"
+        self.url = f"{base}/{settings.supabase_table}"
+        self.delete_url = f"{base}/rpc/delete_capture"
 
     async def send(self, request: httpx.Request) -> None:
         try:
@@ -44,5 +46,7 @@ class SupabaseClient:
         await self.send(request)
 
     async def delete(self, key: str) -> None:
-        url = f"{self.url}?id=eq.{key}"
-        await self.send(self.client.build_request("DELETE", url))
+        request = self.client.build_request(
+            "POST", self.delete_url, json={"capture_id": key}
+        )
+        await self.send(request)

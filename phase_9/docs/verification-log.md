@@ -232,3 +232,15 @@ profile, a controlled queue error displayed the storage error message
 and restored the Retry now button. The automated retry regression also
 confirmed the capture remained queued. This run made no live Supabase
 write. See the earlier live evidence for the successful mirror and cleanup.
+
+## Delayed upsert regression
+
+The deletion migration was tested in a local PostgreSQL engine. The
+regression reproduced resurrection without the trigger and passed with
+the trigger enabled. Normal upsert, repeated delete, migration reapply,
+and restricted delete RPC permissions passed. The updated backend
+passed 58 tests at 96.87% coverage. The extension passed 11 tests and
+the prototype production build succeeded.
+
+These checks did not apply the migration to the live Supabase project.
+The earlier live evidence in this document predates the migration.

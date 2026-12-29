@@ -1,0 +1,1 @@
+class CopyPreviewError extends Error {}

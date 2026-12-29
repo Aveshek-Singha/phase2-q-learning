@@ -11,7 +11,7 @@ async function retryAndRefresh() {
 
 function setRetryState(button, isRetrying) {
   button.disabled = isRetrying;
-  button.textContent = isRetrying ? 'Retryingâ€¦' : 'Retry now';
+  button.textContent = isRetrying ? 'RetryingÃ¢â‚¬Â¦' : 'Retry now';
 }
 
 async function copyPreview() {
@@ -32,8 +32,6 @@ async function writePreview() {
     throw new CopyPreviewError('Copy failed', {cause: error});
   }
 }
-
-class CopyPreviewError extends Error {}
 
 function copyFailure(error) {
   if (error instanceof CopyPreviewError) return error.message;

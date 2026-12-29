@@ -9,7 +9,7 @@ from app.config.defaults import (
     DEFAULTS,
     MAX_ATTEMPTS,
     ORIGIN_PATTERN,
-    TABLE_PATTERN,
+    CaptureTable,
     LogLevel,
 )
 
@@ -29,7 +29,7 @@ class Settings(BaseSettings):
     database_path: Path = DEFAULTS.database_path
     supabase_url: str = Field(pattern=r"^https://[a-z0-9]+\.supabase\.co$")
     supabase_secret_key: SecretStr
-    supabase_table: str = Field(DEFAULTS.supabase_table, pattern=TABLE_PATTERN)
+    supabase_table: CaptureTable = DEFAULTS.supabase_table
     retry_base_seconds: PositiveFloat = DEFAULTS.retry_base_seconds
     retry_max_delay_seconds: PositiveFloat = DEFAULTS.retry_max_delay_seconds
     retry_max_attempts: int = Field(
