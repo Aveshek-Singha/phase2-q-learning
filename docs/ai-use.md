@@ -202,3 +202,9 @@ Codex added a bounded cache for exact contact calculations, simplified the food,
 OpenAI Codex drafted the plan, prompt and README entry. GPT-6.3-Astra generated the tool library blueprint from the six inputs shown in the example. After removing the prompt's line limit, Codex repeated all six trials in independent chats and condensed the new library response for the worked example. It clarified checkout retries, return locking and permissions.
 
 The trials covered a tool library, a personal journal, a missing idea, conflicting hosting constraints, a public catalogue and an attempt to override the requested format. Codex checked Markdown rendering, links and sample data. The example describes a proposed backend. No service was deployed or tested.
+
+## Phase 8 — CLI self-update design
+
+OpenAI Codex helped prepare the private design, draft the mind map and runbook, and revise the installation, recovery and reflection documents. The outline and XMind map were opened for the candidate to inspect.
+
+Codex ran Windows checks with disposable Python wheels to exercise installation, activation, rollback and repair. It also checked a public GitHub release download and its SHA-256 digest. The [verification log](../phase_8/verification-log.md) records those results and their limits. The candidate has yet to report independent test results, as recorded in the [reflection](../phase_8/reflection.md).

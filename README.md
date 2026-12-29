@@ -9,6 +9,13 @@ How can a courier learn to deliver an item, how can two groups of rovers learn t
 - Phase 5 covers the grid experiments in the [technical report (PDF)](phase_5/technical-report.pdf) and [editable report (DOCX)](phase_5/technical-report.docx).
 - Phase 6 includes a [reusable backend design prompt](phase_6/backend-design-prompt.md) and a [worked example for a tool library](phase_6/worked-example.md). Copy the full prompt into a fresh chat, replace PRODUCT_IDEA and fill in any known constraints. The example is a design proposal.
 
+## Phase 8 — CLI self-update design
+
+The design uses a stable launcher to activate a verified GitHub release with its own settings and recover if a new release fails.
+
+- Mind map — [XMind](phase_8/cli-self-update.xmind) · [PDF](phase_8/cli-self-update.pdf) · [PNG](phase_8/cli-self-update.png) · [Markdown outline](phase_8/cli-self-update-map.md)
+- [Numbered runbook](phase_8/cli-self-update-steps.md) · [Verification log](phase_8/verification-log.md) · [Reflection](phase_8/reflection.md)
+
 ## Results
 
 Phases 2, 3 and 4 are complete. For Phases 2 and 3 the table shows the frozen policies, which no longer explore or learn, after training with seed 17 and the settings in `config.json`. Phase 4 learns nothing. There a search plans every move.
