@@ -1,0 +1,57 @@
+@font-face { font-family: DM; src: url('./dm.woff2') format('woff2'); font-weight: 100 1000; font-display: swap; }
+* { box-sizing: border-box; }
+body { margin: 0; color: #103e33; font: 14px/1.45 DM, sans-serif; }
+svg { width: 18px; height: 18px; stroke: currentColor; stroke-width: 1.8;
+  stroke-linejoin: round; stroke-linecap: round; fill: none; flex: none; }
+button, input, select { font: inherit; color: inherit; border: none; }
+button, select, summary { cursor: pointer; }
+button { display: inline-flex; align-items: center; justify-content: center; gap: 9px;
+  background: transparent; transition: background .16s, transform .16s; }
+button:active:enabled { transform: translateY(1px); }
+button:disabled { cursor: default; }
+[hidden] { display: none; }
+:focus-visible { outline: 3px solid #c07026; outline-offset: 2px; }
+.leaf { width: 370px; background: #fffefa; padding: 22px 22px 9px; overflow-wrap: anywhere; }
+.leaf header, .meta, .origin, .leaf summary { display: flex; align-items: center; gap: 10px; }
+.leaf header { font-size: 21px; font-weight: 760; letter-spacing: -.85px; }
+#pending { margin-left: auto; background: #eef4ea; padding: 5px 11px; border-radius: 30px;
+  letter-spacing: 0; font: 600 12px DM, sans-serif; display: flex; align-items: center; gap: 6px; }
+#pending::before, #status::before { content: ''; display: inline-block; width: 6px; height: 6px;
+  background: #45855c; border-radius: 50%; }
+#pending.busy { background: #fff0d4; color: #87460d; }
+.leaf article { margin: 21px 0 15px; padding: 13px 16px 15px; border: 1px solid #dce4d9;
+  border-radius: 16px; background: #f5f7f1; }
+.meta, .origin { font-size: 12px; color: #536c60; }
+.meta small { font: 750 11px DM, sans-serif; color: #31644c; letter-spacing: 1.45px; text-transform: uppercase; }
+#copy { margin: 0 -6px 0 auto; height: 30px; min-width: 32px; border-radius: 7px; }
+#copy:hover:enabled { background: #dce9d6; }
+#copy:disabled:has(svg), .origin:has(span:empty) { visibility: hidden; }
+.leaf blockquote { margin: 9px 0 18px; white-space: pre-wrap; max-height: 145px;
+  overflow: auto; font: 21px/1.38 Georgia, serif; color: #172f27; letter-spacing: -.35px; }
+.leaf blockquote:empty { min-height: 58px; }
+.origin { gap: 7px; font-weight: 550; }
+.origin svg, #copy svg { width: 16px; height: 16px; }
+.leaf button:not(#copy), .leaf input { width: 100%; padding: 13px; border-radius: 12px; }
+.leaf button:not(#copy) { background: #104b39; color: white; font-size: 15px; font-weight: 660; }
+.leaf button:not(#copy):hover:enabled { background: #19634b; }
+#save svg { color: #d6f790; }
+.leaf button:disabled:not(#copy) { background: #e6ece3; color: #506357; }
+#save:disabled svg { color: inherit; }
+#status { font-size: 13px; margin: 11px 0 18px; text-align: center; color: #416453; }
+#status::before { margin: 0 7px 2px 0; }
+#status.warn { color: #904611; }
+#status.warn::before, #pending.busy::before { background: #d78222; }
+#retry { margin-bottom: 16px; }
+.leaf details { border-top: 1px solid #e1e8de; }
+.leaf summary { padding: 15px 2px; font-weight: 600; list-style: none; }
+.leaf summary::-webkit-details-marker { display: none; }
+.leaf summary:hover { color: #277554; }
+.leaf summary::after { content: ''; width: 6px; height: 6px; border: solid currentColor;
+  border-width: 0 1.6px 1.6px 0; margin: 0 4px 4px auto; transform: rotate(45deg); }
+.leaf details[open] summary::after { transform: rotate(225deg); margin-bottom: -3px; }
+.leaf input { border: 1px solid #b9c7bc; margin: 5px 0 10px; }
+.leaf form, .leaf ol { margin: 0 0 14px; padding: 0; }
+.leaf ol { max-height: 145px; overflow: auto; list-style: none; color: #536c60; font-size: 12px; }
+.leaf ol:empty::before { content: 'Your last 10 captures will appear here.'; }
+.leaf li + li { margin-top: 12px; }
+.leaf strong { display: block; color: #163e32; font-size: 14px; }
