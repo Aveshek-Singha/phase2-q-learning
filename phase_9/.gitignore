@@ -1,0 +1,25 @@
+# Secrets: never commit
+.env
+*.pem
+
+# Python backend
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+backend/data/
+*.db
+*.db-wal
+*.db-shm
+
+# React prototype
+node_modules/
+dist/
+.vercel/
+
+# Submission artifacts (attach, don't commit)
+*.zip
