@@ -52,7 +52,9 @@ cp -n .env.example .env
 3. Set `API_KEYS` to a fresh, URL-safe local key of at least 32 characters.
    A private way to generate it is to use a password manager or Python's
    `secrets.token_urlsafe(32)`. This is the only credential for the popup.
-   All other settings have defaults shown in [.env.example](.env.example).
+   Non-secret defaults are in [config.json](config.json). Existing environment
+   variables or .env entries may override these defaults. Keep live credentials
+   in the ignored .env file alongside this backend README.
 4. Run the following command from this directory. Use one process so only
    one worker takes jobs. SQLite initializes automatically under `data/`.
 

@@ -1,11 +1,17 @@
 import re
 from pathlib import Path
-from typing import Literal
 
 from pydantic import Field, PositiveFloat, SecretStr, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 from app.config import constants as limits
+from app.config.defaults import (
+    DEFAULTS,
+    MAX_ATTEMPTS,
+    ORIGIN_PATTERN,
+    TABLE_PATTERN,
+    LogLevel,
+)
 
 
 def is_malformed(key: str) -> bool:
@@ -18,17 +24,19 @@ class Settings(BaseSettings):
     )
     api_keys: SecretStr
     extension_origin: str = Field(
-        default=limits.ORIGIN, pattern=r"^chrome-extension://[a-p]{32}$"
+        default=DEFAULTS.extension_origin, pattern=ORIGIN_PATTERN
     )
-    database_path: Path = Path("data/items.db")
+    database_path: Path = DEFAULTS.database_path
     supabase_url: str = Field(pattern=r"^https://[a-z0-9]+\.supabase\.co$")
     supabase_secret_key: SecretStr
-    supabase_table: str = Field("captured_items", pattern="^[a-z_]+$")
-    retry_base_seconds: PositiveFloat = limits.BASE
-    retry_max_delay_seconds: PositiveFloat = limits.CAP
-    retry_max_attempts: int = Field(limits.ATTEMPTS, ge=1, le=100)
-    worker_poll_seconds: PositiveFloat = limits.POLL
-    log_level: Literal["INFO", "WARNING", "ERROR"] = "INFO"
+    supabase_table: str = Field(DEFAULTS.supabase_table, pattern=TABLE_PATTERN)
+    retry_base_seconds: PositiveFloat = DEFAULTS.retry_base_seconds
+    retry_max_delay_seconds: PositiveFloat = DEFAULTS.retry_max_delay_seconds
+    retry_max_attempts: int = Field(
+        DEFAULTS.retry_max_attempts, ge=1, le=MAX_ATTEMPTS
+    )
+    worker_poll_seconds: PositiveFloat = DEFAULTS.worker_poll_seconds
+    log_level: LogLevel = DEFAULTS.log_level
 
     @field_validator("api_keys")
     @classmethod

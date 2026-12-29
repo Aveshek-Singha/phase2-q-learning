@@ -37,12 +37,17 @@ export async function open(selected, fetch, data = {settings: {apiKey: key}}) {
 
 export async function save(status, selected = '') {
   const requests = [];
-  const fetch = async (url, options) => {
-    requests.push({url, options});
-    return {status};
-  };
+  const fetch = recordRequests(requests, status);
   const view = await open(selected, fetch);
   view.get('save').click();
   await tick();
   return {...view, requests};
+}
+
+
+function recordRequests(requests, status) {
+  return async (url, options) => {
+    requests.push({url, options});
+    return {status};
+  };
 }

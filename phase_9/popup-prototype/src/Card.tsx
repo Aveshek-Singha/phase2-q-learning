@@ -7,13 +7,20 @@ import type {Entry, Props, State} from './types';
 
 function Copy({text}: {text: string}) {
   const [feedback, set] = useState('');
-  async function copy() {
-    try { await navigator.clipboard.writeText(text); set('Copied'); }
-    catch { set('Copy failed'); }
-    setTimeout(() => set(''), 1600);
-  }
+  const copy = () => copyText(text, set);
   return <button id="copy" disabled={!text} onClick={copy} aria-label="Copy capture"
     title="Copy capture">{feedback || <Icon name="copy"/>}</button>;
+}
+
+async function copyText(text: string, set: (message: string) => void) {
+  await navigator.clipboard.writeText(text).then(
+    () => set('Copied'), error => showCopyError(error, set));
+  setTimeout(() => set(''), 1600);
+}
+
+function showCopyError(error: unknown, set: (message: string) => void) {
+  console.warn('Demo clipboard write failed', error instanceof Error ? error.name : 'Unknown error');
+  set('Copy failed');
 }
 
 function Preview({state}: {state: State}) {

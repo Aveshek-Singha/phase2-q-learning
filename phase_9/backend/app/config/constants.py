@@ -1,4 +1,6 @@
-ORIGIN = "chrome-extension://jknbbpdipkfeeekjkkjfdanmdakmdahf"
+from app.config.defaults import DEFAULTS
+
+ORIGIN = DEFAULTS.extension_origin
 HEADER = "X-API-Key"
 ITEMS = "/items"
 HEALTH = "/health"
@@ -10,10 +12,6 @@ CONNECT_TIMEOUT = 3
 READ_TIMEOUT = 5
 RETRYABLE = frozenset({408, 429, 500, 502, 503, 504, 520, 521, 522, 523, 524})
 PREFER = "resolution=merge-duplicates,return=minimal"
-BASE = 2
-CAP = 60
-ATTEMPTS = 10
-POLL = 1
 MIN_KEY_LENGTH = 32
 BUSY_TIMEOUT = 5
 MAX_RETRY_AFTER = 86400

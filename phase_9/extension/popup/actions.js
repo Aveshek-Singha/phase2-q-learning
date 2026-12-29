@@ -1,11 +1,17 @@
 async function retryWaiting() {
   const button = element('retry');
-  button.disabled = true;
-  button.textContent = 'Retrying…';
+  setRetryState(button, true);
+  await retryAndRefresh().finally(() => setRetryState(button, false));
+}
+
+async function retryAndRefresh() {
   await navigator.locks.request(CONFIG.alarm, flush);
   await refresh();
-  button.textContent = 'Retry now';
-  button.disabled = false;
+}
+
+function setRetryState(button, isRetrying) {
+  button.disabled = isRetrying;
+  button.textContent = isRetrying ? 'Retryingâ€¦' : 'Retry now';
 }
 
 async function copyPreview() {

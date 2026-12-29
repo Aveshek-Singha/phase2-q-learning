@@ -12,11 +12,16 @@ function Help() {
   const ref = useRef<HTMLDialogElement>(null);
   return <><button onClick={() => ref.current?.showModal()}><Icon name="help"/>How it works</button>
     <dialog ref={ref} aria-label="How it works"><button aria-label="Close" onClick={() => ref.current?.close()}><Icon name="close"/></button>
-      <h2>How it works</h2>
+      <HelpContent/>
+    </dialog></>;
+}
+
+function HelpContent() {
+  return <><h2>How it works</h2>
       <p>In Chrome, select text on an HTTPS page and open Leafmark. With nothing selected, Leafmark uses the page title.</p>
       <p>Choose <b>Save capture</b> to send it to your local server. If the server is offline, Leafmark keeps a copy and retries automatically.</p>
       <p>Try <b>Offline</b> and then <b>Retry now</b> here. This demo simulates a restored connection. Sample history clears on reset or refresh.</p>
-    </dialog></>;
+    </>;
 }
 
 function Picker({state, choose}: Props) {
@@ -37,19 +42,32 @@ function Intro(props: Props) {
     <Picker {...props}/></section>;
 }
 
-function Demo() {
-  const [state, choose] = useState<State>(ready);
+function useDemo(state: State, choose: Props['choose']) {
   const [entries, update] = useState<Entry[]>([]);
-  useEffect(() => {
-    if (state !== saving) return;
-    const timer = setTimeout(() => choose(saved), delay);
-    return () => clearTimeout(timer);
-  }, [state]);
-  useEffect(() => {
-    if (state !== saved) return;
+  useEffect(() => advanceDemo(state, choose), [state, choose]);
+  useEffect(() => rememberDemo(state, update), [state, update]);
+  return entries;
+}
+
+function advanceDemo(state: State, choose: Props['choose']) {
+  if (state === saving) return scheduleSave(choose);
+}
+
+function scheduleSave(choose: Props['choose']) {
+  const timer = setTimeout(() => choose(saved), delay);
+  return () => clearTimeout(timer);
+}
+
+function rememberDemo(state: State, update: (apply: (list: Entry[]) => Entry[]) => void) {
+  if (state === saved) {
     const time = new Date().toLocaleTimeString();
     update(list => [{time, result: saved}, ...list].slice(0, 10));
-  }, [state]);
+  }
+}
+
+function Demo() {
+  const [state, choose] = useState<State>(ready);
+  const entries = useDemo(state, choose);
   return <main><Intro {...{state, choose}}/><Card {...{state, choose, entries}}/></main>;
 }
 

@@ -218,3 +218,17 @@ This follow-up used the Windows default resolver successfully. The
 temporary DNS workaround described above was used during the earlier
 run. The follow-up did not create or modify remote records. No
 independent candidate re-test is claimed.
+
+## Final review regression checks
+
+The final fixes restore the manual retry button after a rejected queue
+operation and load validated non-secret defaults from backend/config.json.
+The backend tests verify environment override precedence and reject
+credentials in the JSON file.
+
+Codex ran 58 backend tests with 96.86% coverage, 11 extension tests and
+the TypeScript and Vite production build. In a separate Chrome 159
+profile, a controlled queue error displayed the storage error message
+and restored the Retry now button. The automated retry regression also
+confirmed the capture remained queued. This run made no live Supabase
+write. See the earlier live evidence for the successful mirror and cleanup.

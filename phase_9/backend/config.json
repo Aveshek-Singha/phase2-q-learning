@@ -1,0 +1,10 @@
+{
+  "extension_origin": "chrome-extension://jknbbpdipkfeeekjkkjfdanmdakmdahf",
+  "database_path": "data/items.db",
+  "supabase_table": "captured_items",
+  "retry_base_seconds": 2,
+  "retry_max_delay_seconds": 60,
+  "retry_max_attempts": 10,
+  "worker_poll_seconds": 1,
+  "log_level": "INFO"
+}

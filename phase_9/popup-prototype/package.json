@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node --test tests/extension.test.js",
+    "test": "node --test",
     "build": "tsc --noEmit && vite build",
     "dev": "vite"
   },
