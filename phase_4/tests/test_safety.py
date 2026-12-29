@@ -9,7 +9,7 @@ from tests.corridors import CELLS, create_world, hide_from, stand_at
 from world import Visit
 
 
-def can_escape(column: int, moves: int, ghost: int) -> bool:
+def has_exit_route(column: int, moves: int, ghost: int) -> bool:
     world = create_world(stand_at(ghost))
     return has_escape(world, frozenset({Visit(CELLS[column], 0)}), moves)
 
@@ -49,13 +49,13 @@ class Steps(TestCase):
 
 class Escapes(TestCase):
     def test_two_free_cells_are_enough(self) -> None:
-        self.assertTrue(can_escape(0, 8, ghost=3))
+        self.assertTrue(has_exit_route(0, 8, ghost=3))
 
     def test_one_free_cell_is_a_trap(self) -> None:
-        self.assertFalse(can_escape(0, 1, ghost=2))
+        self.assertFalse(has_exit_route(0, 1, ghost=2))
 
     def test_no_moves_need_no_way(self) -> None:
-        self.assertTrue(can_escape(0, 0, ghost=2))
+        self.assertTrue(has_exit_route(0, 0, ghost=2))
 
     def test_highest_limit_works(self) -> None:
         """The way out goes back and forth between two cells."""

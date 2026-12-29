@@ -15,7 +15,10 @@ def list_ghost_motions(world: World, tick: int) -> Iterator[Motion]:
 def is_safe(world: World, start: Visit, end: Visit) -> bool:
     step = Motion(place_actor(start.cell), place_actor(end.cell))
     ghosts = list_ghost_motions(world, start.tick)
-    return not any(has_contact(step, ghost) for ghost in ghosts)
+    for ghost in ghosts:
+        if has_contact(step, ghost):
+            return False
+    return True
 
 
 def list_safe_steps(world: World, visit: Visit) -> tuple[Visit, ...]:

@@ -26,4 +26,7 @@ def list_barriers(blueprint: Blueprint) -> tuple[Box, ...]:
 
 def is_free(point: Point, barriers: tuple[Box, ...]) -> bool:
     actor = Box(point.left, point.top, ACTOR, ACTOR)
-    return not any(has_overlap(actor, barrier) for barrier in barriers)
+    for barrier in barriers:
+        if has_overlap(actor, barrier):
+            return False
+    return True
